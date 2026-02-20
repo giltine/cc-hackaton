@@ -15,8 +15,8 @@ const fontMono = Inconsolata({
 });
 
 export const metadata: Metadata = {
-  title: "Giltinė template",
-  description: "Template for MB Giltinė apps",
+  title: "Giltinė Control Center",
+  description: "System monitoring for Giltinė apps",
 };
 
 export default function RootLayout({
