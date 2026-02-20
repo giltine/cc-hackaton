@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev:next": "next dev -p 1101",
+    "dev:next": "next dev -p 1111",
     "dev:convex": "convex dev",
-    "dev": "next dev -p 1101 & convex dev",
+    "dev": "next dev -p 1111 & convex dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
