@@ -91,17 +91,12 @@ export function CcSidebarContent() {
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton>
-                    <Link href={item.url} onClick={handleItemClick}>
-                      <div className="flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize">
-                        <HugeiconsIcon
-                          icon={item.icon}
-                          strokeWidth={2}
-                          size={22}
-                        />
-                        <span>{item.title}</span>
-                      </div>
-                    </Link>
+                  <SidebarMenuButton
+                    render={<Link href={item.url} onClick={handleItemClick} />}
+                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
+                  >
+                    <HugeiconsIcon icon={item.icon} strokeWidth={2} size={22} />
+                    <span>{item.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -114,17 +109,18 @@ export function CcSidebarContent() {
             <SidebarMenu>
               {systems.map((system) => (
                 <SidebarMenuItem key={system.title}>
-                  <SidebarMenuButton>
-                    <Link href={system.url} onClick={handleItemClick}>
-                      <div className="flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize">
-                        <HugeiconsIcon
-                          icon={system.icon}
-                          strokeWidth={2}
-                          size={22}
-                        />
-                        <span>{system.title}</span>
-                      </div>
-                    </Link>
+                  <SidebarMenuButton
+                    render={
+                      <Link href={system.url} onClick={handleItemClick} />
+                    }
+                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
+                  >
+                    <HugeiconsIcon
+                      icon={system.icon}
+                      strokeWidth={2}
+                      size={22}
+                    />
+                    <span>{system.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -135,18 +131,16 @@ export function CcSidebarContent() {
       <SidebarFooter>
         <SidebarMenu className="divide-y border-t">
           <SidebarMenuItem>
-            <SidebarMenuButton>
-              <div
-                className="flex justify-start items-center gap-2 px-4 tracking-wider text-base"
-                onClick={handleLogout}
-              >
-                <HugeiconsIcon
-                  icon={LogoutCircle01Icon}
-                  strokeWidth={2}
-                  size={18}
-                />
-                <span>{auth("signOut")}</span>
-              </div>
+            <SidebarMenuButton
+              className="flex justify-start items-center gap-2 px-4 tracking-wider text-base"
+              onClick={handleLogout}
+            >
+              <HugeiconsIcon
+                icon={LogoutCircle01Icon}
+                strokeWidth={2}
+                size={18}
+              />
+              <span>{auth("signOut")}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
