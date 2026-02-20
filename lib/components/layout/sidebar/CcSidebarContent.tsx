@@ -1,6 +1,12 @@
 "use client";
 
-import { LogoutCircle01Icon, Home02Icon } from "@hugeicons/core-free-icons";
+import {
+  LogoutCircle01Icon,
+  Home02Icon,
+  Factory02Icon,
+  SkullIcon,
+  Calendar03Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -13,15 +19,16 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   useSidebar,
 } from "@/lib/components/shadcn/sidebar";
 
-export function TempSidebarContent() {
+export function CcSidebarContent() {
   const { setOpenMobile } = useSidebar();
-  const { routes, auth } = useTranslation();
+  const { routes, navigation, auth } = useTranslation();
 
   // Pre-fetch the id_token while user is logged in
   const idToken = useQuery(api.auth.getKeycloakIdToken);
@@ -53,6 +60,24 @@ export function TempSidebarContent() {
     },
   ];
 
+  const systems = [
+    // {
+    //   title: "Giltine",
+    //   url: "/in/giltine",
+    //   icon: SkullIcon,
+    // },
+    {
+      title: "ARDI",
+      url: "/in/ardi",
+      icon: Factory02Icon,
+    },
+    // {
+    //   title: "KPR",
+    //   url: "/in/kpr",
+    //   icon: Calendar03Icon,
+    // },
+  ];
+
   const handleItemClick = () => {
     // Close the sidebar on mobile when an item is clicked
     setOpenMobile(false);
@@ -75,6 +100,29 @@ export function TempSidebarContent() {
                           size={22}
                         />
                         <span>{item.title}</span>
+                      </div>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{navigation("systems")}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {systems.map((system) => (
+                <SidebarMenuItem key={system.title}>
+                  <SidebarMenuButton>
+                    <Link href={system.url} onClick={handleItemClick}>
+                      <div className="flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize">
+                        <HugeiconsIcon
+                          icon={system.icon}
+                          strokeWidth={2}
+                          size={22}
+                        />
+                        <span>{system.title}</span>
                       </div>
                     </Link>
                   </SidebarMenuButton>

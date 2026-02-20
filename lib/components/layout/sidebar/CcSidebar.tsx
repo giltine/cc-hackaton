@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import {
   SidebarContentSkeleton,
   SidebarHeaderSkeleton,
-  TempSidebarContent,
-  TempSidebarHeader,
+  CcSidebarContent,
+  CcSidebarHeader,
 } from "@/lib/components";
 import {
   Sidebar,
@@ -11,17 +11,17 @@ import {
   SidebarTrigger,
 } from "@/lib/components/shadcn/sidebar";
 
-export function TempSidebar() {
+export function CcSidebar() {
   return (
     <Sidebar>
       <SidebarTrigger className="absolute -right-7 md:hidden bg-sidebar" />
       <SidebarHeader>
         <Suspense fallback={<SidebarHeaderSkeleton />}>
-          <TempSidebarHeader />
+          <CcSidebarHeader />
         </Suspense>
       </SidebarHeader>
       <Suspense fallback={<SidebarContentSkeleton />}>
-        <TempSidebarContent />
+        <CcSidebarContent />
       </Suspense>
     </Sidebar>
   );

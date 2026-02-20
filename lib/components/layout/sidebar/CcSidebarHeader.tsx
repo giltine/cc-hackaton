@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Logo } from "@/lib/components";
 import { useSidebar } from "@/lib/components/shadcn/sidebar";
 
-export function TempSidebarHeader() {
+export function CcSidebarHeader() {
   const { setOpenMobile } = useSidebar();
 
   const handleLogoClick = () => {

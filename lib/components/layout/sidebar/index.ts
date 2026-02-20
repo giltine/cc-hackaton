@@ -1,3 +1,3 @@
-export { TempSidebar } from "./TempSidebar";
-export { TempSidebarContent } from "./TempSidebarContent";
-export { TempSidebarHeader } from "./TempSidebarHeader";
+export { CcSidebar } from "./CcSidebar";
+export { CcSidebarContent } from "./CcSidebarContent";
+export { CcSidebarHeader } from "./CcSidebarHeader";
