@@ -1,0 +1,14 @@
+{
+  "lsp": {
+    "vtsls": {
+      "settings": {},
+    },
+  },
+  "languages": {
+    "CSS": {
+      "format_on_save": "on",
+      "tab_size": 4,
+      "language_servers": ["tailwindcss-language-server"],
+    },
+  },
+}
