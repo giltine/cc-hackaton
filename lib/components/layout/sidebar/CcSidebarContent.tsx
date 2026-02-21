@@ -60,7 +60,7 @@ export function CcSidebarContent() {
     },
   ];
 
-  const systems = [
+  const projects = [
     // {
     //   title: "Giltine",
     //   url: "/in/giltine",
@@ -68,7 +68,7 @@ export function CcSidebarContent() {
     // },
     {
       title: "ARDI",
-      url: "/in/ardi",
+      url: "/in/projects/ardi",
       icon: Factory02Icon,
     },
     // {
@@ -104,23 +104,23 @@ export function CcSidebarContent() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>{navigation("systems")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{navigation("projects")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {systems.map((system) => (
-                <SidebarMenuItem key={system.title}>
+              {projects.map((project) => (
+                <SidebarMenuItem key={project.title}>
                   <SidebarMenuButton
                     render={
-                      <Link href={system.url} onClick={handleItemClick} />
+                      <Link href={project.url} onClick={handleItemClick} />
                     }
                     className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
                   >
                     <HugeiconsIcon
-                      icon={system.icon}
+                      icon={project.icon}
                       strokeWidth={2}
                       size={22}
                     />
-                    <span>{system.title}</span>
+                    <span>{project.title}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

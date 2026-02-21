@@ -10,8 +10,14 @@
 
 import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
+import type * as crons from "../crons.js";
+import type * as healthPush from "../healthPush.js";
 import type * as http from "../http.js";
-import type * as tasks from "../tasks.js";
+import type * as notificationReadState from "../notificationReadState.js";
+import type * as projects from "../projects.js";
+import type * as seed from "../seed.js";
+import type * as serviceHealth from "../serviceHealth.js";
+import type * as serviceTiles from "../serviceTiles.js";
 
 import type {
   ApiFromModules,
@@ -22,8 +28,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   authOptions: typeof authOptions;
+  crons: typeof crons;
+  healthPush: typeof healthPush;
   http: typeof http;
-  tasks: typeof tasks;
+  notificationReadState: typeof notificationReadState;
+  projects: typeof projects;
+  seed: typeof seed;
+  serviceHealth: typeof serviceHealth;
+  serviceTiles: typeof serviceTiles;
 }>;
 
 /**

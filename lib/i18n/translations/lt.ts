@@ -4,6 +4,7 @@ export const lt = {
     in: "administravimas",
     settings: "nustatymai",
     ardi: "ARDI",
+    projects: "projektai",
   },
   common: {
     loadingData: "Kraunami duomenys...",
@@ -104,7 +105,7 @@ export const lt = {
     pricing: "Kainos",
     contact: "Kontaktai",
     calendar: "Kalendorius",
-    systems: "Sistemos",
+    projects: "Projektai",
   },
   pages: {
     notFound: "Tokio puslapio nėra.",
