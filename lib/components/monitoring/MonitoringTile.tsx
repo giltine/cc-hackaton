@@ -37,15 +37,15 @@ export function MonitoringTile({ tile, health }: MonitoringTileProps) {
     >
       <Card
         className={cn(
-          "h-full w-full cursor-pointer transition-colors hover:bg-accent/50",
-          "flex flex-col items-center justify-center"
+          "h-full w-full cursor-pointer transition-shadow hover:ring-foreground/30",
+          "flex flex-col items-center justify-center",
         )}
       >
         <CardContent className="flex flex-col items-center justify-center gap-2 p-2">
           <div
             className={cn(
               "h-3 w-3 rounded-full",
-              HEALTH_COLORS[health] ?? HEALTH_COLORS.unknown
+              HEALTH_COLORS[health] ?? HEALTH_COLORS.unknown,
             )}
             aria-label={`Health status: ${health}`}
           />
