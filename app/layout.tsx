@@ -15,7 +15,7 @@ const fontMono = Inconsolata({
 });
 
 export const metadata: Metadata = {
-  title: "Giltinė Control Center",
+  title: "Giltinė Command Canvas",
   description: "System monitoring for Giltinė apps",
 };
 
