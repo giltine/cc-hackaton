@@ -1,16 +1,16 @@
 import { AdminPageWrapper } from "@/lib/components";
 import { MonitoringGrid } from "@/lib/components";
 
-export default async function ProjectPage({
+export default async function ModulePage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ moduleSlug: string }>;
 }) {
-  const { slug } = await params;
+  const { moduleSlug } = await params;
 
   return (
     <AdminPageWrapper>
-      <MonitoringGrid slug={slug} />
+      <MonitoringGrid moduleSlug={moduleSlug} />
     </AdminPageWrapper>
   );
 }

@@ -3,8 +3,9 @@ export const lt = {
     home: "namai",
     in: "administravimas",
     settings: "nustatymai",
-    ardi: "ARDI",
+    ardi: "ardi",
     projects: "projektai",
+    modules: "moduliai",
   },
   common: {
     loadingData: "Kraunami duomenys...",
@@ -106,6 +107,16 @@ export const lt = {
     contact: "Kontaktai",
     calendar: "Kalendorius",
     projects: "Projektai",
+    modules: "Moduliai",
+  },
+  projects: {
+    notFound: "Projektas nerastas.",
+    modules: "Moduliai",
+    noModulesYet: "Modulių dar nėra.",
+    noDescription: "Aprašymo nėra",
+    active: "Aktyvus",
+    building: "Kuriamas",
+    archived: "Archyvuotas",
   },
   pages: {
     notFound: "Tokio puslapio nėra.",

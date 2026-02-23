@@ -6,8 +6,9 @@ export const en: Translations = {
     home: "home",
     in: "administration",
     settings: "settings",
-    ardi: "ARDI",
+    ardi: "ardi",
     projects: "projects",
+    modules: "modules",
   },
   common: {
     loadingData: "Loading data...",
@@ -108,6 +109,16 @@ export const en: Translations = {
     contact: "Contact",
     calendar: "Calendar",
     projects: "Projects",
+    modules: "Modules",
+  },
+  projects: {
+    notFound: "Project not found.",
+    modules: "Modules",
+    noModulesYet: "No modules yet.",
+    noDescription: "No description",
+    active: "Active",
+    building: "Building",
+    archived: "Archived",
   },
   pages: {
     notFound: "Page not found.",

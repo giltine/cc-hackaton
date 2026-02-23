@@ -1,10 +1,13 @@
-import { Skeleton } from "@/lib/components/shadcn/skeleton";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Loading02Icon } from "@hugeicons/core-free-icons";
 
 export function MonitoringGridSkeleton() {
   return (
-    <div className="space-y-4">
-      <Skeleton className="h-7 w-32" />
-      <Skeleton className="h-144 w-3xl" />
+    <div className="min-h-144 grid place-items-center">
+      <HugeiconsIcon
+        icon={Loading02Icon}
+        className="size-12 animate-spin text-muted-foreground"
+      />
     </div>
   );
 }

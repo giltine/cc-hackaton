@@ -1,7 +1,7 @@
-import { query } from "./_generated/server";
+import { query } from "../_generated/server";
 import { v } from "convex/values";
 
-export const list = query({
+export const getAll = query({
   args: {},
   handler: async (ctx) => {
     const projects = await ctx.db.query("projects").collect();

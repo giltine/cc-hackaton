@@ -4,8 +4,9 @@ import {
   LogoutCircle01Icon,
   Home02Icon,
   Factory02Icon,
-  // SkullIcon,
-  // Calendar03Icon,
+  GridIcon,
+  TaskEdit01Icon,
+  DashboardSpeed01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { authClient } from "@/lib/auth-client";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 
 import {
   SidebarContent,
@@ -23,6 +25,9 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
   useSidebar,
 } from "@/lib/components/shadcn/sidebar";
 
@@ -30,11 +35,10 @@ export function CcSidebarContent() {
   const { setOpenMobile } = useSidebar();
   const { routes, navigation, auth } = useTranslation();
 
-  // Pre-fetch the id_token while user is logged in
   const idToken = useQuery(api.auth.getKeycloakIdToken);
+  const projects = useQuery(api.projects.queries.getAll);
 
   const handleLogout = async () => {
-    // Build Keycloak logout URL
     const issuerUrl = process.env.NEXT_PUBLIC_AUTH_KEYCLOAK_ISSUER;
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
     const logOutUrl = new URL(`${issuerUrl}/protocol/openid-connect/logout`);
@@ -44,42 +48,11 @@ export function CcSidebarContent() {
     }
     logOutUrl.searchParams.set("post_logout_redirect_uri", `${siteUrl}/signin`);
 
-    // Sign out of Better Auth (clears local session)
     await authClient.signOut();
-
-    // Redirect to Keycloak to terminate the SSO session
     window.location.href = logOutUrl.toString();
   };
 
-  // Menu items.
-  const items = [
-    {
-      title: routes("home"),
-      url: "/in",
-      icon: Home02Icon,
-    },
-  ];
-
-  const projects = [
-    // {
-    //   title: "Giltine",
-    //   url: "/in/giltine",
-    //   icon: SkullIcon,
-    // },
-    {
-      title: "ARDI",
-      url: "/in/projects/ardi",
-      icon: Factory02Icon,
-    },
-    // {
-    //   title: "KPR",
-    //   url: "/in/kpr",
-    //   icon: Calendar03Icon,
-    // },
-  ];
-
   const handleItemClick = () => {
-    // Close the sidebar on mobile when an item is clicked
     setOpenMobile(false);
   };
 
@@ -89,17 +62,15 @@ export function CcSidebarContent() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    render={<Link href={item.url} onClick={handleItemClick} />}
-                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
-                  >
-                    <HugeiconsIcon icon={item.icon} strokeWidth={2} size={22} />
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={<Link href="/in" onClick={handleItemClick} />}
+                  className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
+                >
+                  <HugeiconsIcon icon={Home02Icon} strokeWidth={2} size={22} />
+                  <span>{routes("home")}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -107,23 +78,39 @@ export function CcSidebarContent() {
           <SidebarGroupLabel>{navigation("projects")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {projects.map((project) => (
-                <SidebarMenuItem key={project.title}>
-                  <SidebarMenuButton
-                    render={
-                      <Link href={project.url} onClick={handleItemClick} />
-                    }
-                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
-                  >
-                    <HugeiconsIcon
-                      icon={project.icon}
-                      strokeWidth={2}
-                      size={22}
-                    />
-                    <span>{project.title}</span>
+              {projects === undefined ? (
+                <SidebarMenuItem>
+                  <SidebarMenuButton className="px-4 text-sm text-muted-foreground">
+                    <span>Loading...</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              ))}
+              ) : (
+                projects.map((project) => (
+                  <SidebarMenuItem key={project._id}>
+                    <SidebarMenuButton
+                      render={
+                        <Link
+                          href={`/in/projects/${project.slug}`}
+                          onClick={handleItemClick}
+                        />
+                      }
+                      className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
+                    >
+                      <HugeiconsIcon
+                        icon={Factory02Icon}
+                        strokeWidth={2}
+                        size={22}
+                      />
+                      <span>{project.name}</span>
+                    </SidebarMenuButton>
+                    <ProjectSubMenu
+                      projectSlug={project.slug}
+                      projectId={project._id}
+                      onItemClick={handleItemClick}
+                    />
+                  </SidebarMenuItem>
+                ))
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -146,5 +133,66 @@ export function CcSidebarContent() {
         </SidebarMenu>
       </SidebarFooter>
     </>
+  );
+}
+
+function ProjectSubMenu({
+  projectSlug,
+  projectId,
+  onItemClick,
+}: {
+  projectSlug: string;
+  projectId: Id<"projects">;
+  onItemClick: () => void;
+}) {
+  const modules = useQuery(api.modules.queries.getByProject, {
+    projectId,
+  });
+
+  return (
+    <SidebarMenuSub>
+      <SidebarMenuSubItem>
+        <SidebarMenuSubButton
+          render={
+            <Link href={`/in/projects/${projectSlug}`} onClick={onItemClick} />
+          }
+        >
+          <HugeiconsIcon
+            icon={DashboardSpeed01Icon}
+            strokeWidth={2}
+            size={16}
+          />
+          <span>Overview</span>
+        </SidebarMenuSubButton>
+      </SidebarMenuSubItem>
+      {modules?.map((mod) => (
+        <SidebarMenuSubItem key={mod._id}>
+          <SidebarMenuSubButton
+            render={
+              <Link
+                href={`/in/projects/${projectSlug}/modules/${mod.slug}`}
+                onClick={onItemClick}
+              />
+            }
+          >
+            <HugeiconsIcon icon={GridIcon} strokeWidth={2} size={16} />
+            <span>{mod.name}</span>
+          </SidebarMenuSubButton>
+        </SidebarMenuSubItem>
+      ))}
+      <SidebarMenuSubItem>
+        <SidebarMenuSubButton
+          render={
+            <Link
+              href={`/in/projects/${projectSlug}/issues`}
+              onClick={onItemClick}
+            />
+          }
+        >
+          <HugeiconsIcon icon={TaskEdit01Icon} strokeWidth={2} size={16} />
+          <span>Issues</span>
+        </SidebarMenuSubButton>
+      </SidebarMenuSubItem>
+    </SidebarMenuSub>
   );
 }

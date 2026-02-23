@@ -12,12 +12,12 @@ export const get = query({
   },
 });
 
-export const byProject = query({
-  args: { projectId: v.id("projects") },
+export const byModule = query({
+  args: { moduleId: v.id("modules") },
   handler: async (ctx, args) => {
     const tiles = await ctx.db
       .query("serviceTiles")
-      .withIndex("by_project", (q) => q.eq("projectId", args.projectId))
+      .withIndex("by_module", (q) => q.eq("moduleId", args.moduleId))
       .collect();
 
     const healthEntries = await Promise.all(
@@ -25,14 +25,14 @@ export const byProject = query({
         const health = await ctx.db
           .query("serviceHealthCache")
           .withIndex("by_service_key", (q) =>
-            q.eq("serviceKey", tile.serviceKey)
+            q.eq("serviceKey", tile.serviceKey),
           )
           .unique();
         return {
           serviceKey: tile.serviceKey,
           health: health ?? null,
         };
-      })
+      }),
     );
 
     return healthEntries;

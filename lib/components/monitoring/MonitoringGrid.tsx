@@ -3,52 +3,40 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { Card, CardContent } from "@/lib/components/shadcn/card";
 
 import { useHealthRefresh } from "@/lib/hooks";
 import { MonitoringGridSkeleton } from "./MonitoringGridSkeleton";
 import { MonitoringTile } from "./MonitoringTile";
 
-const CELL_SIZE = 96;
+const GRID_COLUMNS = 5;
+const GRID_ROWS = 9;
 
 interface MonitoringGridProps {
-  slug: string;
+  moduleSlug: string;
 }
 
-export function MonitoringGrid({ slug }: MonitoringGridProps) {
-  const project = useQuery(api.projects.getBySlug, { slug });
+export function MonitoringGrid({ moduleSlug }: MonitoringGridProps) {
+  const moduleData = useQuery(api.modules.queries.getBySlug, {
+    slug: moduleSlug,
+  });
 
-  if (project === undefined) {
+  if (moduleData === undefined) {
     return <MonitoringGridSkeleton />;
   }
 
-  if (project === null) {
-    return <div className="p-8 text-muted-foreground">Project not found.</div>;
+  if (moduleData === null) {
+    return <div className="p-8 text-muted-foreground">Module not found.</div>;
   }
 
-  return (
-    <MonitoringGridInner
-      projectId={project._id}
-      name={project.name}
-      gridColumns={project.gridColumns}
-      gridRows={project.gridRows}
-    />
-  );
+  return <MonitoringGridInner moduleId={moduleData._id} />;
 }
 
-function MonitoringGridInner({
-  projectId,
-  gridColumns,
-  gridRows,
-}: {
-  projectId: Id<"projects">;
-  name: string;
-  gridColumns: number;
-  gridRows: number;
-}) {
+function MonitoringGridInner({ moduleId }: { moduleId: Id<"modules"> }) {
   useHealthRefresh();
 
-  const tiles = useQuery(api.serviceTiles.byProject, { projectId });
-  const healthData = useQuery(api.serviceHealth.byProject, { projectId });
+  const tiles = useQuery(api.serviceTiles.byModule, { moduleId });
+  const healthData = useQuery(api.serviceHealth.byModule, { moduleId });
 
   if (tiles === undefined || healthData === undefined) {
     return <MonitoringGridSkeleton />;
@@ -59,29 +47,23 @@ function MonitoringGridInner({
   );
 
   return (
-    <div className="space-y-4">
-      <div className="relative overflow-x-auto">
-        <div
-          className="border border-border/50"
-          style={{
-            display: "grid",
-            gridTemplateColumns: `repeat(${gridColumns}, ${CELL_SIZE}px)`,
-            gridTemplateRows: `repeat(${gridRows}, ${CELL_SIZE}px)`,
-            backgroundImage:
-              `repeating-linear-gradient(90deg, transparent, transparent ${CELL_SIZE - 1}px, hsl(var(--border) / 0.2) ${CELL_SIZE - 1}px, hsl(var(--border) / 0.2) ${CELL_SIZE}px), ` +
-              `repeating-linear-gradient(0deg, transparent, transparent ${CELL_SIZE - 1}px, hsl(var(--border) / 0.2) ${CELL_SIZE - 1}px, hsl(var(--border) / 0.2) ${CELL_SIZE}px)`,
-          }}
-        >
-          {tiles.map((tile) => (
-            <MonitoringTile
-              key={tile._id}
-              tile={tile}
-              health={healthMap.get(tile.serviceKey) ?? "unknown"}
-              cellSize={CELL_SIZE}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
+    <Card className="w-full max-w-lg p-0">
+      <CardContent
+        className="grid gap-1 p-0"
+        style={{
+          gridTemplateColumns: `repeat(${GRID_COLUMNS}, 1fr)`,
+          gridTemplateRows: `repeat(${GRID_ROWS}, 1fr)`,
+          aspectRatio: `${GRID_COLUMNS} / ${GRID_ROWS}`,
+        }}
+      >
+        {tiles.map((tile) => (
+          <MonitoringTile
+            key={tile._id}
+            tile={tile}
+            health={healthMap.get(tile.serviceKey) ?? "unknown"}
+          />
+        ))}
+      </CardContent>
+    </Card>
   );
 }

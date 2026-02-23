@@ -15,7 +15,6 @@ interface MonitoringTileProps {
     height: number;
   };
   health: string;
-  cellSize: number;
 }
 
 const HEALTH_COLORS: Record<string, string> = {
@@ -38,10 +37,10 @@ export function MonitoringTile({ tile, health }: MonitoringTileProps) {
       <Card
         className={cn(
           "h-full w-full cursor-pointer transition-shadow hover:ring-foreground/30",
-          "flex flex-col items-center justify-center",
+          "flex flex-col items-center justify-center p-0",
         )}
       >
-        <CardContent className="flex flex-col items-center justify-center gap-2 p-2">
+        <CardContent className="flex flex-col items-center justify-center gap-2 p-0">
           <div
             className={cn(
               "h-3 w-3 rounded-full",

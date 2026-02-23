@@ -78,6 +78,10 @@ export function getTranslation(locale: Locale) {
     return t(`pages.${key}`);
   };
 
+  const projects = (key: keyof Translations["projects"]): string => {
+    return t(`projects.${key}`);
+  };
+
   return {
     t,
     locale,
@@ -89,5 +93,6 @@ export function getTranslation(locale: Locale) {
     connection,
     navigation,
     pages,
+    projects,
   };
 }
