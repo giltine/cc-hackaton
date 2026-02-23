@@ -1,4 +1,7 @@
-import type { ServiceHealthData } from "@/lib/types/health";
+import type {
+  ServiceHealthData,
+  HealthNotification,
+} from "@/lib/types/health";
 
 const EMPTY_DATA: ServiceHealthData = {
   lastHeartbeat: null,
@@ -19,4 +22,17 @@ export function parseHealthData(
       ? parsed.notifications
       : [],
   };
+}
+
+export function parseNotifications(
+  dataString: string | undefined | null,
+): HealthNotification[] {
+  if (!dataString) return [];
+
+  try {
+    const parsed = JSON.parse(dataString);
+    return Array.isArray(parsed.notifications) ? parsed.notifications : [];
+  } catch {
+    return [];
+  }
 }

@@ -28,3 +28,20 @@ export interface ServiceHealthData {
 }
 
 export type HealthStatus = "healthy" | "degraded" | "offline" | "unknown";
+
+export interface TileDetailProps {
+  health: HealthStatus;
+  rawData: string;
+}
+
+export interface ArdiCrmContainer {
+  name: string;
+  containerId?: string;
+  status: "running" | "stopped" | "error" | "unknown";
+  uptime?: string;
+}
+
+export interface ArdiCrmHealthData {
+  containers: ArdiCrmContainer[];
+  lastCheckedAt?: string;
+}

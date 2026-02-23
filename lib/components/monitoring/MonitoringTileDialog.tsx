@@ -13,9 +13,12 @@ import {
   DialogDescription,
 } from "@/lib/components/shadcn/dialog";
 import { Separator } from "@/lib/components/shadcn/separator";
-import { parseHealthData, safeAwait } from "@/lib/utils";
+import { parseNotifications, safeAwait, cn } from "@/lib/utils";
 import type { HealthStatus } from "@/lib/types/health";
-import { MonitoringTileHealthSummary } from "./MonitoringTileHealthSummary";
+import {
+  tileDetailRegistry,
+  GenericTileDetail,
+} from "./tile-details";
 import { MonitoringTileNotificationList } from "./MonitoringTileNotificationList";
 
 interface MonitoringTileDialogProps {
@@ -28,6 +31,20 @@ interface MonitoringTileDialogProps {
     tileType: string;
   };
 }
+
+const STATUS_STYLES: Record<
+  HealthStatus,
+  { bg: string; text: string; label: string }
+> = {
+  healthy: { bg: "bg-green-500/10", text: "text-green-600", label: "Healthy" },
+  degraded: {
+    bg: "bg-yellow-500/10",
+    text: "text-yellow-600",
+    label: "Degraded",
+  },
+  offline: { bg: "bg-red-500/10", text: "text-red-600", label: "Offline" },
+  unknown: { bg: "bg-gray-500/10", text: "text-gray-500", label: "Unknown" },
+};
 
 export function MonitoringTileDialog({
   open,
@@ -65,9 +82,14 @@ export function MonitoringTileDialog({
     doMark();
   }, [open, user?._id, tile.serviceKey, markViewed]);
 
-  const healthData = parseHealthData(healthRecord?.data);
+  const rawData = healthRecord?.data ?? "";
   const healthStatus = (healthRecord?.health ?? "unknown") as HealthStatus;
   const lastViewedAt = readState?.lastViewedAt ?? 0;
+  const notifications = parseNotifications(rawData);
+  const status = STATUS_STYLES[healthStatus] ?? STATUS_STYLES.unknown;
+
+  const DetailComponent =
+    tileDetailRegistry[tile.tileType] ?? GenericTileDetail;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -79,17 +101,29 @@ export function MonitoringTileDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <MonitoringTileHealthSummary health={healthStatus} data={healthData} />
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 text-xs font-medium",
+              status.bg,
+              status.text,
+            )}
+          >
+            {status.label}
+          </span>
+        </div>
+
+        <DetailComponent health={healthStatus} rawData={rawData} />
 
         <Separator />
 
         <div>
           <h3 className="mb-2 text-xs font-medium text-muted-foreground">
-            Notifications ({healthData.notifications.length})
+            Notifications ({notifications.length})
           </h3>
           <div className="max-h-64 overflow-y-auto">
             <MonitoringTileNotificationList
-              notifications={healthData.notifications}
+              notifications={notifications}
               lastViewedAt={lastViewedAt}
             />
           </div>

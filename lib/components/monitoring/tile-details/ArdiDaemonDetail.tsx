@@ -1,27 +1,8 @@
 "use client";
 
-import type { ServiceHealthData, HealthStatus } from "@/lib/types/health";
-import { cn } from "@/lib/utils";
+import { parseHealthData } from "@/lib/utils";
 import { Separator } from "@/lib/components/shadcn/separator";
-
-interface MonitoringTileHealthSummaryProps {
-  health: HealthStatus;
-  data: ServiceHealthData;
-}
-
-const STATUS_STYLES: Record<
-  HealthStatus,
-  { bg: string; text: string; label: string }
-> = {
-  healthy: { bg: "bg-green-500/10", text: "text-green-600", label: "Healthy" },
-  degraded: {
-    bg: "bg-yellow-500/10",
-    text: "text-yellow-600",
-    label: "Degraded",
-  },
-  offline: { bg: "bg-red-500/10", text: "text-red-600", label: "Offline" },
-  unknown: { bg: "bg-gray-500/10", text: "text-gray-500", label: "Unknown" },
-};
+import type { TileDetailProps } from "@/lib/types/health";
 
 function formatRelativeTime(isoString: string): string {
   const date = new Date(isoString);
@@ -37,26 +18,11 @@ function formatRelativeTime(isoString: string): string {
   return `${diffDays}d ago`;
 }
 
-export function MonitoringTileHealthSummary({
-  health,
-  data,
-}: MonitoringTileHealthSummaryProps) {
-  const status = STATUS_STYLES[health] ?? STATUS_STYLES.unknown;
+export function ArdiDaemonDetail({ rawData }: TileDetailProps) {
+  const data = parseHealthData(rawData);
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <span
-          className={cn(
-            "rounded-full px-2 py-0.5 text-xs font-medium",
-            status.bg,
-            status.text,
-          )}
-        >
-          {status.label}
-        </span>
-      </div>
-
       <div>
         <h4 className="mb-1 text-xs font-medium text-muted-foreground">
           Last Heartbeat
