@@ -93,7 +93,11 @@ export function IssueDetailsForm({
             >
               <FormControl>
                 <SelectTrigger>
-                  <SelectValue placeholder={t("selectPriority")} />
+                  <SelectValue placeholder={t("selectPriority")}>
+                    {field.value
+                      ? t(field.value as "low" | "medium" | "high")
+                      : t("selectPriority")}
+                  </SelectValue>
                 </SelectTrigger>
               </FormControl>
               <SelectContent>

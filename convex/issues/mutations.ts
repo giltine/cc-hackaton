@@ -2,6 +2,7 @@ import { mutation } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { v } from "convex/values";
 import { lexicalContentValidator } from "../schemas/common";
+import { authComponent } from "../auth";
 
 export const create = mutation({
   args: {
@@ -147,6 +148,9 @@ export const createComment = mutation({
     comment: lexicalContentValidator,
   },
   handler: async (ctx, args) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) throw new Error("Not authenticated");
+
     const issue = await ctx.db.get(args.issueId);
     if (!issue) throw new Error("Issue not found");
 
@@ -154,7 +158,7 @@ export const createComment = mutation({
     return await ctx.db.insert("issueComments", {
       issueId: args.issueId,
       content: args.comment,
-      createdBy: "", // TODO: get from auth
+      createdBy: user._id as string,
       createdAt: now,
       updatedAt: now,
     });
@@ -170,6 +174,9 @@ export const addFile = mutation({
     mimeType: v.string(),
   },
   handler: async (ctx, args) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) throw new Error("Not authenticated");
+
     const issue = await ctx.db.get(args.issueId);
     if (!issue) throw new Error("Issue not found");
 
@@ -179,7 +186,7 @@ export const addFile = mutation({
       name: args.name,
       size: args.size,
       mimeType: args.mimeType,
-      createdBy: "", // TODO: get from auth
+      createdBy: user._id as string,
       createdAt: Date.now(),
     });
   },

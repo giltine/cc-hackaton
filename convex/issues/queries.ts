@@ -145,10 +145,14 @@ export const getCommentsByIssueId = query({
 
     const commentsWithUsers = await Promise.all(
       comments.map(async (comment) => {
-        const user = await authComponent.getAnyUserById(ctx, comment.createdBy);
+        let authorName = "Unknown User";
+        if (comment.createdBy) {
+          const user = await authComponent.getAnyUserById(ctx, comment.createdBy);
+          authorName = user?.name ?? "Unknown User";
+        }
         return {
           ...comment,
-          authorName: user?.name ?? "Unknown User",
+          authorName,
         };
       }),
     );
