@@ -127,4 +127,83 @@ export const en: Translations = {
   pages: {
     notFound: "Page not found.",
   },
+  issues: {
+    // List view
+    loading: "Loading...",
+    noIssuesFound: "No issues found",
+    all: "All",
+    toDo: "To Do",
+    inProgress: "In Progress",
+    needsChecking: "Needs Checking",
+    done: "Done",
+
+    // Priority
+    priority: "Priority",
+    high: "High",
+    medium: "Medium",
+    low: "Low",
+
+    // Status
+    status: "Status",
+    todo: "To Do",
+    in_progress: "In Progress",
+    needs_checking: "Needs Checking",
+
+    // Actions
+    actions: "Actions",
+    edit: "Edit",
+    delete: "Delete",
+    confirmDelete: "Are you sure you want to delete this issue?",
+
+    // Sorting
+    sortBy: "Sort by",
+    prioritySort: "Priority",
+    newest: "Newest",
+
+    // Table headers
+    title: "Title",
+    created: "Created",
+
+    // Accessibility
+    openMenu: "Open menu",
+
+    // Create dialog
+    newIssue: "New Issue",
+    createIssue: "Create Issue",
+    createIssueDescription: "Fill out the form to create a new issue",
+    titlePlaceholder: "Enter issue title",
+    description: "Description",
+    descriptionPlaceholder: "Enter issue description...",
+    selectPriority: "Select priority",
+    createSuccess: "Issue created successfully",
+    createError: "Failed to create issue",
+
+    // Edit dialog
+    editIssue: "Edit Issue",
+    editIssueDescription: "Update the issue details",
+    updateSuccess: "Issue updated successfully",
+    updateError: "Failed to update issue",
+    saveFirst: "Please save the issue first before uploading files",
+
+    // Tabs
+    details: "Details",
+    files: "Files",
+    comments: "Comments",
+    devSection: "Dev",
+
+    writeAComment: "Write a comment...",
+    noComments: "No comments",
+    noFilesUploaded: "No files uploaded",
+
+    dropFilesHere: "Drop files here",
+    clickOrDragFilesToUpload: "Click or drag files to upload",
+
+    fileTypes: "Images, PDF, DOCX, XLSX",
+    statusManagement: "Status Management",
+    createdBy: "Created By",
+    markAsCompleted: "Completed",
+    markingAsCompleted: "Marking as completed...",
+    markAsCompletedSuccess: "Issue marked as completed",
+    markAsCompletedError: "Failed to mark issue as completed",
+  },
 };

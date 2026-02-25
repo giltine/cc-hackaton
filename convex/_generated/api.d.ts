@@ -30,6 +30,7 @@ import type * as schemas_common from "../schemas/common.js";
 import type * as seed from "../seed.js";
 import type * as serviceHealth from "../serviceHealth.js";
 import type * as serviceTiles from "../serviceTiles.js";
+import type * as storage from "../storage.js";
 
 import type {
   ApiFromModules,
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   serviceHealth: typeof serviceHealth;
   serviceTiles: typeof serviceTiles;
+  storage: typeof storage;
 }>;
 
 /**

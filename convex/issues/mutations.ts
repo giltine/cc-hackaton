@@ -46,6 +46,14 @@ export const update = mutation({
     title: v.optional(v.string()),
     content: v.optional(lexicalContentValidator),
     plainText: v.optional(v.string()),
+    status: v.optional(
+      v.union(
+        v.literal("open"),
+        v.literal("in_progress"),
+        v.literal("resolved"),
+        v.literal("closed"),
+      ),
+    ),
     priority: v.optional(
       v.union(
         v.literal("low"),
@@ -107,5 +115,62 @@ export const logHours = mutation({
       loggedHours: (issue.loggedHours ?? 0) + args.hours,
       updatedAt: Date.now(),
     });
+  },
+});
+
+export const createComment = mutation({
+  args: {
+    issueId: v.id("issues"),
+    comment: lexicalContentValidator,
+  },
+  handler: async (ctx, args) => {
+    const issue = await ctx.db.get(args.issueId);
+    if (!issue) throw new Error("Issue not found");
+
+    const now = Date.now();
+    return await ctx.db.insert("issueComments", {
+      issueId: args.issueId,
+      content: args.comment,
+      createdBy: "", // TODO: get from auth
+      createdAt: now,
+      updatedAt: now,
+    });
+  },
+});
+
+export const addFile = mutation({
+  args: {
+    issueId: v.id("issues"),
+    storageId: v.id("_storage"),
+    name: v.string(),
+    size: v.number(),
+    mimeType: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const issue = await ctx.db.get(args.issueId);
+    if (!issue) throw new Error("Issue not found");
+
+    return await ctx.db.insert("issueFiles", {
+      issueId: args.issueId,
+      storageId: args.storageId,
+      name: args.name,
+      size: args.size,
+      mimeType: args.mimeType,
+      createdBy: "", // TODO: get from auth
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const removeFile = mutation({
+  args: { id: v.id("issueFiles") },
+  handler: async (ctx, { id }) => {
+    const file = await ctx.db.get(id);
+    if (!file) throw new Error("File not found");
+
+    await ctx.storage.delete(file.storageId);
+    await ctx.db.delete(id);
+
+    return id;
   },
 });

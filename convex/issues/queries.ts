@@ -1,5 +1,6 @@
 import { query } from "../_generated/server";
 import { v } from "convex/values";
+import { authComponent } from "../auth";
 
 export const getByProject = query({
   args: {
@@ -50,6 +51,99 @@ export const getByBoard = query({
 export const getById = query({
   args: { id: v.id("issues") },
   handler: async (ctx, args) => {
-    return await ctx.db.get(args.id);
+    const issue = await ctx.db.get(args.id);
+    if (!issue) return null;
+
+    const creator = await authComponent.getAnyUserById(ctx, issue.createdBy);
+
+    return {
+      ...issue,
+      creatorName: creator?.name ?? "Unknown User",
+    };
+  },
+});
+
+export const list = query({
+  args: {
+    status: v.optional(
+      v.union(
+        v.literal("open"),
+        v.literal("in_progress"),
+        v.literal("resolved"),
+        v.literal("closed"),
+      ),
+    ),
+    sortBy: v.optional(v.union(v.literal("priority"), v.literal("recent"))),
+  },
+  handler: async (ctx, { status, sortBy = "recent" }) => {
+    let issuesQuery;
+
+    if (status) {
+      issuesQuery = ctx.db
+        .query("issues")
+        .withIndex("by_status", (q) => q.eq("status", status));
+    } else {
+      issuesQuery = ctx.db.query("issues").order("desc");
+    }
+
+    let issues = await issuesQuery.collect();
+
+    if (sortBy === "recent") {
+      issues = issues.sort((a, b) => b._creationTime - a._creationTime);
+    }
+
+    return issues;
+  },
+});
+
+export const getCommentsByIssueId = query({
+  args: { issueId: v.id("issues") },
+  handler: async (ctx, { issueId }) => {
+    const comments = await ctx.db
+      .query("issueComments")
+      .withIndex("by_issue", (q) => q.eq("issueId", issueId))
+      .order("desc")
+      .collect();
+
+    const commentsWithUsers = await Promise.all(
+      comments.map(async (comment) => {
+        const user = await authComponent.getAnyUserById(ctx, comment.createdBy);
+        return {
+          ...comment,
+          authorName: user?.name ?? "Unknown User",
+        };
+      }),
+    );
+
+    return commentsWithUsers;
+  },
+});
+
+export const getFilesByIssueId = query({
+  args: { issueId: v.id("issues") },
+  handler: async (ctx, { issueId }) => {
+    return await ctx.db
+      .query("issueFiles")
+      .withIndex("by_issue", (q) => q.eq("issueId", issueId))
+      .collect();
+  },
+});
+
+export const getFileUrls = query({
+  args: { issueId: v.id("issues") },
+  handler: async (ctx, { issueId }) => {
+    const files = await ctx.db
+      .query("issueFiles")
+      .withIndex("by_issue", (q) => q.eq("issueId", issueId))
+      .collect();
+
+    const urlMap: Record<string, string | null> = {};
+
+    for (const file of files) {
+      const url = await ctx.storage.getUrl(file.storageId);
+      urlMap[file._id] = url;
+    }
+
+    return urlMap;
   },
 });

@@ -125,6 +125,86 @@ export const lt = {
   pages: {
     notFound: "Tokio puslapio nėra.",
   },
+  issues: {
+    // List view
+    loading: "Kraunasi...",
+    noIssuesFound: "Užduočių nerasta",
+    all: "Visos",
+    toDo: "Reikia atlikti",
+    inProgress: "Vykdoma",
+    needsChecking: "Reikia patikrinti",
+    done: "Atlikta",
+
+    // Priority
+    priority: "Prioritetas",
+    high: "Aukštas",
+    medium: "Vidutinis",
+    low: "Žemas",
+
+    // Status
+    status: "Būsena",
+    todo: "Reikia atlikti",
+    in_progress: "Vykdoma",
+    needs_checking: "Reikia patikrinti",
+
+    // Actions
+    actions: "Veiksmai",
+    edit: "Redaguoti",
+    delete: "Trinti",
+    confirmDelete: "Ar tikrai norite ištrinti šią užduotį?",
+
+    // Sorting
+    sortBy: "Rūšiuoti pagal",
+    prioritySort: "Prioritetas",
+    newest: "Naujausios",
+
+    // Table headers
+    title: "Pavadinimas",
+    created: "Sukurta",
+
+    // Accessibility
+    openMenu: "Atidaryti meniu",
+
+    // Create dialog
+    newIssue: "Nauja",
+    createIssue: "Sukurti užduotį",
+    createIssueDescription: "Užpildykite formą, kad sukurtumėte naują užduotį",
+    titlePlaceholder: "Įveskite užduoties pavadinimą",
+    description: "Aprašymas",
+    descriptionPlaceholder: "Įveskite užduoties aprašymą...",
+    selectPriority: "Pasirinkite prioritetą",
+    createSuccess: "Užduotis sėkmingai sukurta",
+    createError: "Nepavyko sukurti užduoties",
+
+    // Edit dialog
+    editIssue: "Redaguoti užduotį",
+    editIssueDescription: "Atnaujinkite užduoties informaciją",
+    updateSuccess: "Užduotis sėkmingai atnaujinta",
+    updateError: "Nepavyko atnaujinti užduoties",
+    saveFirst: "Pirmiausiai išsaugokite užduotį",
+    noFilesUploaded: "Nėra įkeltų failų",
+
+    // Tabs
+    details: "Detalės",
+    files: "Failai",
+    comments: "Komentarai",
+    devSection: "Dev",
+
+    writeAComment: "Parašykite komentarą...",
+    noComments: "Nėra komentarų",
+
+    dropFilesHere: "Tempkite failus čia",
+    clickOrDragFilesToUpload: "Spustelėkite čia arba tempkite failus",
+
+    fileTypes: "Paveikslėliai, PDF, DOCX, XLSX",
+
+    statusManagement: "Būsenos valdymas",
+    createdBy: "Sukūrė",
+    markAsCompleted: "Atlikta",
+    markingAsCompleted: "Žymima kaip atlikta...",
+    markAsCompletedSuccess: "Užduotis pažymėta kaip atlikta",
+    markAsCompletedError: "Nepavyko pažymėti užduoties kaip atliktos",
+  },
 } as const;
 
 type DeepTranslation<T> = {

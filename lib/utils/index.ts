@@ -4,3 +4,4 @@ export { parseHealthData, parseNotifications } from "./parseHealthData";
 export { isValidPosition } from "./gridCollision";
 export * from "./lexical";
 export { sanitizeUrl } from "./sanitizeUrl";
+export { timeZone } from "./timeZone";

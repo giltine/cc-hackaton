@@ -116,6 +116,16 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_issue", ["issueId"]),
 
+  issueFiles: defineTable({
+    issueId: v.id("issues"),
+    storageId: v.id("_storage"),
+    name: v.string(),
+    size: v.number(),
+    mimeType: v.string(),
+    createdBy: v.string(),
+    createdAt: v.number(),
+  }).index("by_issue", ["issueId"]),
+
   boards: defineTable({
     projectId: v.id("projects"),
     moduleId: v.optional(v.id("modules")),
