@@ -1,10 +1,13 @@
 import { internalMutation } from "../_generated/server";
 import { v } from "convex/values";
+import type { Id } from "../_generated/dataModel";
 import { lexicalContentValidator } from "../schemas/common";
 
 export const receivePush = internalMutation({
   args: {
     sourceSystem: v.string(),
+    projectSlug: v.string(),
+    moduleSlug: v.optional(v.string()),
     issues: v.array(
       v.object({
         externalId: v.string(),
@@ -12,10 +15,10 @@ export const receivePush = internalMutation({
         content: v.optional(lexicalContentValidator),
         plainText: v.optional(v.string()),
         status: v.union(
-          v.literal("open"),
+          v.literal("todo"),
           v.literal("in_progress"),
-          v.literal("resolved"),
-          v.literal("closed"),
+          v.literal("needs_checking"),
+          v.literal("done"),
         ),
         priority: v.union(
           v.literal("low"),
@@ -27,12 +30,36 @@ export const receivePush = internalMutation({
         createdBy: v.string(),
       }),
     ),
-    projectId: v.id("projects"),
-    moduleId: v.optional(v.id("modules")),
+    deletedExternalIds: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const now = Date.now();
 
+    // Resolve project slug to ID
+    const project = await ctx.db
+      .query("projects")
+      .withIndex("by_slug", (q) => q.eq("slug", args.projectSlug))
+      .unique();
+
+    if (!project) {
+      console.error(`receivePush: unknown project slug "${args.projectSlug}"`);
+      return;
+    }
+
+    // Optionally resolve module slug to ID
+    let moduleId: Id<"modules"> | undefined = undefined;
+    if (args.moduleSlug) {
+      const slug = args.moduleSlug;
+      const module_ = await ctx.db
+        .query("modules")
+        .withIndex("by_slug", (q) => q.eq("slug", slug))
+        .unique();
+      if (module_) {
+        moduleId = module_._id;
+      }
+    }
+
+    // Upsert issues
     for (const issue of args.issues) {
       const existing = await ctx.db
         .query("issues")
@@ -48,12 +75,13 @@ export const receivePush = internalMutation({
           plainText: issue.plainText,
           status: issue.status,
           priority: issue.priority,
+          deletedAtSource: false,
           updatedAt: now,
         });
       } else {
         await ctx.db.insert("issues", {
-          projectId: args.projectId,
-          moduleId: args.moduleId,
+          projectId: project._id,
+          moduleId,
           title: issue.title,
           content: issue.content,
           plainText: issue.plainText,
@@ -64,9 +92,28 @@ export const receivePush = internalMutation({
           externalId: issue.externalId,
           source: "external",
           sourceSystem: args.sourceSystem,
+          deletedAtSource: false,
           createdAt: now,
           updatedAt: now,
         });
+      }
+    }
+
+    // Handle soft-deletes
+    if (args.deletedExternalIds && args.deletedExternalIds.length > 0) {
+      for (const extId of args.deletedExternalIds) {
+        const existing = await ctx.db
+          .query("issues")
+          .withIndex("by_external_id", (q) => q.eq("externalId", extId))
+          .unique();
+
+        if (existing) {
+          await ctx.db.patch(existing._id, {
+            status: "done",
+            deletedAtSource: true,
+            updatedAt: now,
+          });
+        }
       }
     }
 

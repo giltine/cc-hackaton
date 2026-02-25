@@ -50,10 +50,10 @@ export function IssueDevSection({
   };
 
   const statuses: IssueStatus[] = [
-    "open",
+    "todo",
     "in_progress",
-    "resolved",
-    "closed",
+    "needs_checking",
+    "done",
   ];
 
   return (

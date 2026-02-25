@@ -38,6 +38,7 @@ interface LexicalProps {
   onChange?: (value: LexicalContent) => void;
   placeholder?: string;
   className?: string;
+  editable?: boolean;
 }
 
 export function LexicalEditor({
@@ -46,6 +47,7 @@ export function LexicalEditor({
   onChange,
   placeholder,
   className,
+  editable = true,
 }: LexicalProps) {
   // Create a stable stringified version of content for comparison
   const contentString = useMemo(() => {
@@ -67,8 +69,9 @@ export function LexicalEditor({
       onError: () => {},
       nodes: [HeadingNode, LinkNode, AutoLinkNode],
       editorState: contentString || undefined,
+      editable,
     };
-  }, [namespace, contentString]);
+  }, [namespace, contentString, editable]);
 
   const handleEditorChange = (editorState: EditorState) => {
     // Convert EditorState to serialized JSON
@@ -95,7 +98,7 @@ export function LexicalEditor({
   return (
     <LexicalComposer initialConfig={initialConfig}>
       <div className="space-y-2">
-        <LexicalToolbarPlugin />
+        {editable && <LexicalToolbarPlugin />}
         <div className="relative">
           <RichTextPlugin
             contentEditable={

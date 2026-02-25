@@ -25,9 +25,14 @@ import { LexicalEditor } from "@/lib/components";
 interface IssueDetailsFormProps {
   form: UseFormReturn<IssueFormData>;
   editorKey: number;
+  readOnlyContent?: boolean;
 }
 
-export function IssueDetailsForm({ form, editorKey }: IssueDetailsFormProps) {
+export function IssueDetailsForm({
+  form,
+  editorKey,
+  readOnlyContent,
+}: IssueDetailsFormProps) {
   const { issues: t } = useTranslation();
 
   return (
@@ -40,7 +45,11 @@ export function IssueDetailsForm({ form, editorKey }: IssueDetailsFormProps) {
           <FormItem>
             <FormLabel required>{t("title")}</FormLabel>
             <FormControl>
-              <Input {...field} placeholder={t("titlePlaceholder")} />
+              <Input
+                {...field}
+                placeholder={t("titlePlaceholder")}
+                readOnly={readOnlyContent}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>
@@ -62,6 +71,7 @@ export function IssueDetailsForm({ form, editorKey }: IssueDetailsFormProps) {
                 namespace="issue-description"
                 placeholder={t("descriptionPlaceholder")}
                 className="min-h-32"
+                editable={!readOnlyContent}
               />
             </FormControl>
             <FormMessage />

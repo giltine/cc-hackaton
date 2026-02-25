@@ -12,6 +12,8 @@ import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
 import type * as boards_mutations from "../boards/mutations.js";
 import type * as boards_queries from "../boards/queries.js";
+import type * as cc_pushBack from "../cc/pushBack.js";
+import type * as cc_pushBackQueries from "../cc/pushBackQueries.js";
 import type * as crons from "../crons.js";
 import type * as healthPush from "../healthPush.js";
 import type * as http from "../http.js";
@@ -43,6 +45,8 @@ declare const fullApi: ApiFromModules<{
   authOptions: typeof authOptions;
   "boards/mutations": typeof boards_mutations;
   "boards/queries": typeof boards_queries;
+  "cc/pushBack": typeof cc_pushBack;
+  "cc/pushBackQueries": typeof cc_pushBackQueries;
   crons: typeof crons;
   healthPush: typeof healthPush;
   http: typeof http;

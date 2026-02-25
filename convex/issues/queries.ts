@@ -7,10 +7,10 @@ export const getByProject = query({
     projectId: v.id("projects"),
     status: v.optional(
       v.union(
-        v.literal("open"),
+        v.literal("todo"),
         v.literal("in_progress"),
-        v.literal("resolved"),
-        v.literal("closed"),
+        v.literal("needs_checking"),
+        v.literal("done"),
       ),
     ),
   },
@@ -67,10 +67,10 @@ export const list = query({
   args: {
     status: v.optional(
       v.union(
-        v.literal("open"),
+        v.literal("todo"),
         v.literal("in_progress"),
-        v.literal("resolved"),
-        v.literal("closed"),
+        v.literal("needs_checking"),
+        v.literal("done"),
       ),
     ),
     sortBy: v.optional(v.union(v.literal("priority"), v.literal("recent"))),
@@ -87,6 +87,44 @@ export const list = query({
     }
 
     let issues = await issuesQuery.collect();
+
+    if (sortBy === "recent") {
+      issues = issues.sort((a, b) => b._creationTime - a._creationTime);
+    }
+
+    return issues;
+  },
+});
+
+export const listByProjectSlug = query({
+  args: {
+    projectSlug: v.string(),
+    status: v.optional(
+      v.union(
+        v.literal("todo"),
+        v.literal("in_progress"),
+        v.literal("needs_checking"),
+        v.literal("done"),
+      ),
+    ),
+    sortBy: v.optional(v.union(v.literal("priority"), v.literal("recent"))),
+  },
+  handler: async (ctx, { projectSlug, status, sortBy = "recent" }) => {
+    const project = await ctx.db
+      .query("projects")
+      .withIndex("by_slug", (q) => q.eq("slug", projectSlug))
+      .unique();
+
+    if (!project) return [];
+
+    let issues = await ctx.db
+      .query("issues")
+      .withIndex("by_project", (q) => q.eq("projectId", project._id))
+      .collect();
+
+    if (status) {
+      issues = issues.filter((i) => i.status === status);
+    }
 
     if (sortBy === "recent") {
       issues = issues.sort((a, b) => b._creationTime - a._creationTime);

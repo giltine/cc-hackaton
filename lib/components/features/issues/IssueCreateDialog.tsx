@@ -6,11 +6,16 @@ import { Button } from "@/lib/components/shadcn/button";
 import { useTranslation } from "@/lib/hooks";
 import { IssueFormDialog } from "./IssueFormDialog";
 
-export function IssueCreateDialog() {
+interface IssueCreateDialogProps {
+  projectSlug: string;
+}
+
+export function IssueCreateDialog({ projectSlug }: IssueCreateDialogProps) {
   const { issues: t } = useTranslation();
 
   return (
     <IssueFormDialog
+      projectSlug={projectSlug}
       trigger={
         <Button>
           <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} size={16} />

@@ -43,6 +43,7 @@ import { IssueDetailsForm } from "./IssueDetailsForm";
 
 interface IssueFormDialogProps {
   issueId?: Id<"issues">;
+  projectSlug?: string;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -50,6 +51,7 @@ interface IssueFormDialogProps {
 
 export function IssueFormDialog({
   issueId,
+  projectSlug,
   trigger,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
@@ -80,6 +82,14 @@ export function IssueFormDialog({
     issueId ? { id: issueId } : "skip",
   );
 
+  // Resolve project slug to project for create flow
+  const project = useQuery(
+    api.projects.queries.getBySlug,
+    projectSlug ? { slug: projectSlug } : "skip",
+  );
+
+  const isExternalIssue = existingIssue?.source === "external";
+
   const createIssueMutation = useMutation(api.issues.mutations.create);
   const updateIssueMutation = useMutation(api.issues.mutations.update);
 
@@ -87,7 +97,7 @@ export function IssueFormDialog({
   const canMarkCompleted =
     isEditMode &&
     existingIssue &&
-    existingIssue.status === "resolved" &&
+    existingIssue.status === "needs_checking" &&
     existingIssue.createdBy === currentUserId;
 
   const form = useForm<IssueFormData>({
@@ -150,6 +160,12 @@ export function IssueFormDialog({
       setIsOpen(false);
     } else {
       // Create new issue
+      if (!project?._id) {
+        toast.error(t("createError"));
+        setIsSubmitting(false);
+        return;
+      }
+
       const [, error] = await safeAwait(
         createIssueMutation({
           title: data.title,
@@ -163,11 +179,10 @@ export function IssueFormDialog({
               version: 1,
             },
           },
-          status: "open",
+          status: "todo",
           priority: data.priority,
-          // TODO: these should come from context
-          projectId: "" as Id<"projects">,
-          createdBy: "",
+          projectId: project._id,
+          createdBy: currentUserId ?? "",
         }),
       );
 
@@ -194,7 +209,7 @@ export function IssueFormDialog({
     const [, error] = await safeAwait(
       updateIssueMutation({
         id: issueId,
-        status: "closed",
+        status: "done",
       }),
     );
 
@@ -281,7 +296,11 @@ export function IssueFormDialog({
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-4"
               >
-                <IssueDetailsForm form={form} editorKey={editorKey} />
+                <IssueDetailsForm
+                  form={form}
+                  editorKey={editorKey}
+                  readOnlyContent={isExternalIssue}
+                />
 
                 <DialogFooter>
                   {canMarkCompleted && (
@@ -341,7 +360,7 @@ export function IssueFormDialog({
                 <TabsContent value="dev" className="mt-0">
                   <IssueDevSection
                     issueId={issueId}
-                    currentStatus={existingIssue?.status || "open"}
+                    currentStatus={existingIssue?.status || "todo"}
                   />
                 </TabsContent>
               )}
@@ -364,7 +383,9 @@ export function IssueFormDialog({
   // Otherwise render with trigger
   return (
     <Dialog open={isOpen} onOpenChange={handleDialogClose}>
-      <DialogTrigger render={<div></div>}>{trigger}</DialogTrigger>
+      <DialogTrigger nativeButton={false} render={<div></div>}>
+        {trigger}
+      </DialogTrigger>
       {dialogContent}
     </Dialog>
   );

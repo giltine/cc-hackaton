@@ -1,4 +1,5 @@
 import { mutation } from "../_generated/server";
+import { internal } from "../_generated/api";
 import { v } from "convex/values";
 import { lexicalContentValidator } from "../schemas/common";
 
@@ -11,10 +12,10 @@ export const create = mutation({
     content: v.optional(lexicalContentValidator),
     plainText: v.optional(v.string()),
     status: v.union(
-      v.literal("open"),
+      v.literal("todo"),
       v.literal("in_progress"),
-      v.literal("resolved"),
-      v.literal("closed"),
+      v.literal("needs_checking"),
+      v.literal("done"),
     ),
     priority: v.union(
       v.literal("low"),
@@ -48,10 +49,10 @@ export const update = mutation({
     plainText: v.optional(v.string()),
     status: v.optional(
       v.union(
-        v.literal("open"),
+        v.literal("todo"),
         v.literal("in_progress"),
-        v.literal("resolved"),
-        v.literal("closed"),
+        v.literal("needs_checking"),
+        v.literal("done"),
       ),
     ),
     priority: v.optional(
@@ -75,6 +76,18 @@ export const update = mutation({
       }
     }
     await ctx.db.patch(id, updates);
+
+    // Push status/priority changes back to source system
+    if (args.status !== undefined || args.priority !== undefined) {
+      const updatedIssue = await ctx.db.get(id);
+      if (updatedIssue?.source === "external") {
+        await ctx.scheduler.runAfter(
+          0,
+          internal.cc.pushBack.pushStatusToSource,
+          { issueId: id },
+        );
+      }
+    }
   },
 });
 
@@ -82,10 +95,10 @@ export const updateStatus = mutation({
   args: {
     id: v.id("issues"),
     status: v.union(
-      v.literal("open"),
+      v.literal("todo"),
       v.literal("in_progress"),
-      v.literal("resolved"),
-      v.literal("closed"),
+      v.literal("needs_checking"),
+      v.literal("done"),
     ),
   },
   handler: async (ctx, args) => {
@@ -93,6 +106,16 @@ export const updateStatus = mutation({
       status: args.status,
       updatedAt: Date.now(),
     });
+
+    // Push status change back to source system
+    const issue = await ctx.db.get(args.id);
+    if (issue?.source === "external") {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.cc.pushBack.pushStatusToSource,
+        { issueId: args.id },
+      );
+    }
   },
 });
 

@@ -74,10 +74,10 @@ export default defineSchema({
     plainText: v.optional(v.string()),
 
     status: v.union(
-      v.literal("open"),
+      v.literal("todo"),
       v.literal("in_progress"),
-      v.literal("resolved"),
-      v.literal("closed"),
+      v.literal("needs_checking"),
+      v.literal("done"),
     ),
     priority: v.union(
       v.literal("low"),
@@ -90,6 +90,7 @@ export default defineSchema({
     externalId: v.optional(v.string()),
     source: v.union(v.literal("cc"), v.literal("external")),
     sourceSystem: v.optional(v.string()),
+    deletedAtSource: v.optional(v.boolean()),
 
     assigneeId: v.optional(v.string()),
     reportedBy: v.optional(v.string()),

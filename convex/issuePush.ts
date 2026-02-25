@@ -10,20 +10,21 @@ export const handleIssuePush = httpAction(async (ctx, request) => {
   }
 
   const body = await request.json();
+  const { sourceSystem, projectSlug, moduleSlug, issues, deletedExternalIds } =
+    body;
 
-  const { sourceSystem, issues, projectId, moduleId } = body;
-
-  if (!sourceSystem || !Array.isArray(issues) || !projectId) {
-    return new Response("Bad Request: missing sourceSystem, issues, or projectId", {
+  if (!sourceSystem || !projectSlug) {
+    return new Response("Bad Request: missing sourceSystem or projectSlug", {
       status: 400,
     });
   }
 
   await ctx.runMutation(internal.issues.sync.receivePush, {
     sourceSystem,
-    issues,
-    projectId,
-    moduleId,
+    projectSlug,
+    moduleSlug,
+    issues: issues ?? [],
+    deletedExternalIds: deletedExternalIds ?? [],
   });
 
   return new Response(null, { status: 204 });

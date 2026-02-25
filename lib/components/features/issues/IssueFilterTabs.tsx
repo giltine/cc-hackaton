@@ -11,7 +11,8 @@ import {
 } from "@/lib/components/shadcn/select";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 
-type IssueStatus = "open" | "in_progress" | "resolved" | "closed";
+type IssueStatus = "todo" | "in_progress" | "needs_checking" | "done";
+
 type IssueFilter = IssueStatus | "all";
 
 export function IssueFilterTabs() {
@@ -21,19 +22,19 @@ export function IssueFilterTabs() {
   const searchParams = useSearchParams();
 
   const TABS: { label: string; value: IssueFilter }[] = [
-    { label: t("open"), value: "open" },
+    { label: t("toDo"), value: "todo" },
     { label: t("inProgress"), value: "in_progress" },
-    { label: t("resolved"), value: "resolved" },
-    { label: t("closed"), value: "closed" },
+    { label: t("needsChecking"), value: "needs_checking" },
+    { label: t("done"), value: "done" },
     { label: t("all"), value: "all" },
   ];
 
-  const statusFilter = searchParams.get("status") || "open";
-  const validFilters = ["all", "open", "in_progress", "resolved", "closed"];
+  const statusFilter = searchParams.get("status") || "todo";
+  const validFilters = ["all", "todo", "in_progress", "needs_checking", "done"];
 
   const currentStatus: IssueFilter = validFilters.includes(statusFilter)
     ? (statusFilter as IssueFilter)
-    : "open";
+    : "todo";
 
   const handleTabChange = (value: string) => {
     const params = new URLSearchParams(searchParams);
@@ -60,7 +61,12 @@ export function IssueFilterTabs() {
 
       {/* Dropdown for smaller screens */}
       <div className="@5xl/main:hidden block">
-        <Select value={currentStatus} onValueChange={(value) => { if (value) handleTabChange(value); }}>
+        <Select
+          value={currentStatus}
+          onValueChange={(value) => {
+            if (value) handleTabChange(value);
+          }}
+        >
           <SelectTrigger className="w-full min-w-48">
             <SelectValue>{currentTab?.label}</SelectValue>
           </SelectTrigger>

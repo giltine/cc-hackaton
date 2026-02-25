@@ -3,6 +3,7 @@ export { IssueFilterTabs } from "./IssueFilterTabs";
 export { IssueSortToggle } from "./IssueSortToggle";
 export { IssuePriorityBadge } from "./IssuePriorityBadge";
 export { IssueStatusBadge } from "./IssueStatusBadge";
+export { IssueSourceBadge } from "./IssueSourceBadge";
 export { IssueCreateDialog } from "./IssueCreateDialog";
 export { IssueFormDialog } from "./IssueFormDialog";
 export { IssueDetailsForm } from "./IssueDetailsForm";
