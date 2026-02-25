@@ -6,6 +6,8 @@ export const lt = {
     ardi: "ardi",
     projects: "projektai",
     modules: "moduliai",
+    boards: "kanban",
+    issues: "užduotys",
   },
   common: {
     loadingData: "Kraunami duomenys...",
@@ -108,6 +110,8 @@ export const lt = {
     calendar: "Kalendorius",
     projects: "Projektai",
     modules: "Moduliai",
+    boards: "Kanban",
+    issues: "Užduotys",
   },
   projects: {
     notFound: "Projektas nerastas.",

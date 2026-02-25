@@ -9,6 +9,8 @@ export const en: Translations = {
     ardi: "ardi",
     projects: "projects",
     modules: "modules",
+    boards: "boards",
+    issues: "issues",
   },
   common: {
     loadingData: "Loading data...",
@@ -110,6 +112,8 @@ export const en: Translations = {
     calendar: "Calendar",
     projects: "Projects",
     modules: "Modules",
+    boards: "Boards",
+    issues: "Issues",
   },
   projects: {
     notFound: "Project not found.",
