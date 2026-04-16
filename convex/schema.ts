@@ -1,177 +1,154 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { lexicalContentValidator } from "./schemas/common";
 
 export default defineSchema({
-  // Umbrella level — e.g. "ARDI"
   projects: defineTable({
-    name: v.string(),
-    slug: v.string(),
-    description: v.optional(v.string()),
-    order: v.number(),
+    org: v.string(),
+    repo: v.string(),
+    displayName: v.string(),
+    hasDokploy: v.boolean(),
+    devAppUrl: v.optional(v.string()),
+    labelIds: v.optional(v.record(v.string(), v.number())),
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_slug", ["slug"]),
+  }).index("by_org_repo", ["org", "repo"]),
 
-  // Deployable units within a project — e.g. "ARDI CRM", "Backup Orchestrator"
-  modules: defineTable({
+  environments: defineTable({
     projectId: v.id("projects"),
     name: v.string(),
-    slug: v.string(),
-    description: v.optional(v.string()),
-    order: v.number(),
-    gridColumns: v.number(),
-    gridRows: v.number(),
-    status: v.union(
-      v.literal("active"),
-      v.literal("building"),
-      v.literal("archived"),
+    kind: v.union(
+      v.literal("production"),
+      v.literal("dev"),
+      v.literal("local"),
     ),
+    isPrBranchTarget: v.boolean(),
+
+    // Dokploy resource IDs (populated when the environment is provisioned)
+    dokployProjectId: v.optional(v.string()),
+    dokployEnvironmentId: v.optional(v.string()),
+    dokployNextjsServiceId: v.optional(v.string()),
+    dokployConvexServiceId: v.optional(v.string()),
+    dokployPostgresServiceId: v.optional(v.string()),
+
+    // Public URLs
+    appUrl: v.optional(v.string()),
+    convexUrl: v.optional(v.string()),
+
+    // Deployment state (updated by presas after each deploy)
+    currentBranch: v.optional(v.string()),
+    lastDeployedAt: v.optional(v.number()),
+    lastDeployStatus: v.optional(v.string()),
+
     createdAt: v.number(),
     updatedAt: v.number(),
   })
-    .index("by_slug", ["slug"])
-    .index("by_project", ["projectId"]),
+    .index("by_project", ["projectId"])
+    .index("by_pr_target", ["projectId", "isPrBranchTarget"]),
 
-  serviceTiles: defineTable({
-    moduleId: v.id("modules"),
-    name: v.string(),
-    serviceKey: v.string(),
-    tileType: v.string(),
-    gridX: v.number(),
-    gridY: v.number(),
-    width: v.number(),
-    height: v.number(),
-    config: v.optional(v.string()),
+  users: defineTable({
+    keycloakSub: v.optional(v.string()),
+    telegramChatId: v.optional(v.number()),
+    displayName: v.string(),
     createdAt: v.number(),
-    updatedAt: v.number(),
   })
-    .index("by_module", ["moduleId"])
-    .index("by_service_key", ["serviceKey"]),
+    .index("by_keycloak", ["keycloakSub"])
+    .index("by_telegram", ["telegramChatId"]),
 
-  serviceHealthCache: defineTable({
-    serviceKey: v.string(),
-    health: v.string(),
-    data: v.string(),
-    source: v.string(),
-    fetchedAt: v.number(),
-  }).index("by_service_key", ["serviceKey"]),
-
-  notificationReadState: defineTable({
-    userId: v.string(),
-    serviceKey: v.string(),
-    lastViewedAt: v.number(),
-  }).index("by_user_service", ["userId", "serviceKey"]),
-
-  // Issues — can belong to a project and optionally scoped to a module/board
-  issues: defineTable({
+  issueSnapshots: defineTable({
     projectId: v.id("projects"),
-    moduleId: v.optional(v.id("modules")),
-    boardId: v.optional(v.id("boards")),
-
+    forgejoIndex: v.number(),
     title: v.string(),
-    content: v.optional(lexicalContentValidator),
-    plainText: v.optional(v.string()),
-
-    status: v.union(
-      v.literal("todo"),
-      v.literal("in_progress"),
-      v.literal("needs_checking"),
-      v.literal("done"),
-    ),
-    priority: v.union(
-      v.literal("low"),
-      v.literal("medium"),
-      v.literal("high"),
-      v.literal("critical"),
-    ),
-    boardColumn: v.optional(v.string()),
-
-    externalId: v.optional(v.string()),
-    source: v.union(v.literal("cc"), v.literal("external")),
-    sourceSystem: v.optional(v.string()),
-    deletedAtSource: v.optional(v.boolean()),
-
-    assigneeId: v.optional(v.string()),
-    reportedBy: v.optional(v.string()),
-
-    estimatedHours: v.optional(v.number()),
-    loggedHours: v.optional(v.number()),
-
-    createdBy: v.string(),
-    createdAt: v.number(),
-    updatedAt: v.number(),
+    state: v.union(v.literal("open"), v.literal("closed")),
+    labels: v.array(v.string()),
+    body: v.string(),
+    refreshedAt: v.number(),
   })
-    .index("by_project", ["projectId"])
-    .index("by_module", ["moduleId"])
-    .index("by_board", ["boardId"])
-    .index("by_status", ["status"])
-    .index("by_external_id", ["externalId"]),
+    .index("by_project_state", ["projectId", "state"])
+    .index("by_project_index", ["projectId", "forgejoIndex"]),
 
-  issueComments: defineTable({
-    issueId: v.id("issues"),
-    content: lexicalContentValidator,
-    plainText: v.optional(v.string()),
-    createdBy: v.string(),
-    createdAt: v.number(),
-    updatedAt: v.number(),
-  }).index("by_issue", ["issueId"]),
-
-  issueFiles: defineTable({
-    issueId: v.id("issues"),
-    storageId: v.id("_storage"),
-    name: v.string(),
-    size: v.number(),
-    mimeType: v.string(),
-    createdBy: v.string(),
-    createdAt: v.number(),
-  }).index("by_issue", ["issueId"]),
-
-  boards: defineTable({
+  batchRuns: defineTable({
     projectId: v.id("projects"),
-    moduleId: v.optional(v.id("modules")),
-    name: v.string(),
-    columns: v.string(),
-    createdBy: v.string(),
-    createdAt: v.number(),
-    updatedAt: v.number(),
-  })
-    .index("by_project", ["projectId"])
-    .index("by_module", ["moduleId"]),
-
-  notes: defineTable({
-    projectId: v.id("projects"),
-    moduleId: v.optional(v.id("modules")),
-    issueId: v.optional(v.id("issues")),
-
-    title: v.optional(v.string()),
-    content: lexicalContentValidator,
-    plainText: v.optional(v.string()),
-
-    visibility: v.union(v.literal("private"), v.literal("team")),
-
-    linkedEntities: v.optional(v.array(v.string())),
-
-    createdBy: v.string(),
-    createdAt: v.number(),
-    updatedAt: v.number(),
-  })
-    .index("by_project", ["projectId"])
-    .index("by_module", ["moduleId"])
-    .index("by_issue", ["issueId"])
-    .index("by_created_by", ["createdBy"]),
-
-  issueSyncState: defineTable({
-    sourceSystem: v.string(),
-    lastSyncedAt: v.number(),
-    lastPushReceivedAt: v.optional(v.number()),
-    syncStatus: v.union(
-      v.literal("ok"),
-      v.literal("syncing"),
-      v.literal("error"),
+    kind: v.union(
+      v.literal("run"),
+      v.literal("fix"),
+      v.literal("resume"),
+      v.literal("review"),
+      v.literal("triage"),
+      v.literal("unpack"),
+      v.literal("deploy"),
+      v.literal("rebuild"),
+      v.literal("discard"),
     ),
+    params: v.object({
+      issues: v.optional(v.array(v.number())),
+      prNumber: v.optional(v.number()),
+      branch: v.optional(v.string()),
+      tool: v.optional(v.string()),
+      skipIssues: v.optional(v.array(v.number())),
+      environmentId: v.optional(v.id("environments")),
+    }),
+    state: v.union(
+      v.literal("pending"),
+      v.literal("claimed"),
+      v.literal("running"),
+      v.literal("completed"),
+      v.literal("failed"),
+      v.literal("halted"),
+    ),
+    requestedBy: v.id("users"),
+    requestedFrom: v.union(v.literal("cc"), v.literal("telegram")),
+    executorId: v.optional(v.string()),
+    createdAt: v.number(),
+    claimedAt: v.optional(v.number()),
+    startedAt: v.optional(v.number()),
+    completedAt: v.optional(v.number()),
+    vairasExitCode: v.optional(v.number()),
+    branchName: v.optional(v.string()),
+    prNumber: v.optional(v.number()),
     errorMessage: v.optional(v.string()),
+  })
+    .index("by_state_created", ["state", "createdAt"])
+    .index("by_project", ["projectId"])
+    .index("by_pr_number", ["projectId", "prNumber"]),
+
+  runLogs: defineTable({
+    batchRunId: v.id("batchRuns"),
+    chunk: v.string(),
+    seq: v.number(),
     createdAt: v.number(),
-    updatedAt: v.number(),
-  }).index("by_source", ["sourceSystem"]),
+  }).index("by_batch_seq", ["batchRunId", "seq"]),
+
+  notifications: defineTable({
+    kind: v.union(
+      v.literal("batch_complete"),
+      v.literal("batch_failed"),
+      v.literal("review_ready"),
+      v.literal("triage_ready"),
+      v.literal("needs_attention"),
+      v.literal("crash_recovery"),
+    ),
+    batchRunId: v.optional(v.id("batchRuns")),
+    title: v.string(),
+    body: v.string(),
+    actions: v.optional(
+      v.array(
+        v.object({
+          label: v.string(),
+          kind: v.string(),
+          params: v.any(),
+        }),
+      ),
+    ),
+    deliveredTo: v.array(
+      v.union(
+        v.literal("cc"),
+        v.literal("telegram"),
+        v.literal("ntfy"),
+      ),
+    ),
+    readAt: v.optional(v.number()),
+    createdAt: v.number(),
+  })
+    .index("by_created", ["createdAt"])
+    .index("by_unread", ["readAt", "createdAt"]),
 });
