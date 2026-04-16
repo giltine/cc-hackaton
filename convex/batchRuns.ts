@@ -1,29 +1,35 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 
+const kindValidator = v.union(
+  v.literal("run"),
+  v.literal("fix"),
+  v.literal("resume"),
+  v.literal("review"),
+  v.literal("triage"),
+  v.literal("unpack"),
+  v.literal("deploy"),
+  v.literal("rebuild"),
+  v.literal("discard"),
+);
+
+const paramsValidator = v.object({
+  issues: v.optional(v.array(v.number())),
+  prNumber: v.optional(v.number()),
+  branch: v.optional(v.string()),
+  tool: v.optional(v.string()),
+  skipIssues: v.optional(v.array(v.number())),
+  environmentId: v.optional(v.id("environments")),
+});
+
+const requestedFromValidator = v.union(v.literal("cc"), v.literal("telegram"));
+
 const batchRunValidator = v.object({
   _id: v.id("batchRuns"),
   _creationTime: v.number(),
   projectId: v.id("projects"),
-  kind: v.union(
-    v.literal("run"),
-    v.literal("fix"),
-    v.literal("resume"),
-    v.literal("review"),
-    v.literal("triage"),
-    v.literal("unpack"),
-    v.literal("deploy"),
-    v.literal("rebuild"),
-    v.literal("discard"),
-  ),
-  params: v.object({
-    issues: v.optional(v.array(v.number())),
-    prNumber: v.optional(v.number()),
-    branch: v.optional(v.string()),
-    tool: v.optional(v.string()),
-    skipIssues: v.optional(v.array(v.number())),
-    environmentId: v.optional(v.id("environments")),
-  }),
+  kind: kindValidator,
+  params: paramsValidator,
   state: v.union(
     v.literal("pending"),
     v.literal("claimed"),
@@ -33,7 +39,7 @@ const batchRunValidator = v.object({
     v.literal("halted"),
   ),
   requestedBy: v.id("users"),
-  requestedFrom: v.union(v.literal("cc"), v.literal("telegram")),
+  requestedFrom: requestedFromValidator,
   executorId: v.optional(v.string()),
   createdAt: v.number(),
   claimedAt: v.optional(v.number()),
@@ -140,5 +146,27 @@ export const complete = mutation({
       completedAt: Date.now(),
     });
     return null;
+  },
+});
+
+/**
+ * Insert a new pending batchRun.
+ * Called by stampas Telegram handlers to enqueue work.
+ */
+export const enqueue = mutation({
+  args: {
+    projectId: v.id("projects"),
+    kind: kindValidator,
+    params: paramsValidator,
+    requestedBy: v.id("users"),
+    requestedFrom: requestedFromValidator,
+  },
+  returns: v.id("batchRuns"),
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("batchRuns", {
+      ...args,
+      state: "pending",
+      createdAt: Date.now(),
+    });
   },
 });
