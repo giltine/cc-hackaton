@@ -27,10 +27,6 @@ export const recordDeploy = mutation({
     status: v.string(),
   },
   handler: async (ctx, { id, branch, status }) => {
-    const row = await ctx.db.get(id);
-    if (!row) {
-      throw new Error(`environment ${id} not found`);
-    }
     await ctx.db.patch(id, {
       currentBranch: branch,
       lastDeployedAt: Date.now(),
