@@ -170,3 +170,61 @@ export const enqueue = mutation({
     });
   },
 });
+
+/**
+ * Find batchRuns that this executor claimed or started running but
+ * never completed. Called on executor startup to discover crash debris.
+ */
+export const listStuckForExecutor = query({
+  args: { executorId: v.string() },
+  returns: v.array(batchRunValidator),
+  handler: async (ctx, { executorId }) => {
+    const [claimed, running] = await Promise.all([
+      ctx.db
+        .query("batchRuns")
+        .withIndex("by_state_created", (q) => q.eq("state", "claimed"))
+        .collect(),
+      ctx.db
+        .query("batchRuns")
+        .withIndex("by_state_created", (q) => q.eq("state", "running"))
+        .collect(),
+    ]);
+    return [...claimed, ...running].filter(
+      (r) => r.executorId === executorId,
+    );
+  },
+});
+
+/**
+ * Halt any claimed or running batchRuns for a given project.
+ * Called by the stampas /discard handler. Returns the count halted
+ * so the handler can report it back to Telegram.
+ */
+export const halt = mutation({
+  args: {
+    projectId: v.id("projects"),
+    reason: v.string(),
+  },
+  returns: v.number(),
+  handler: async (ctx, { projectId, reason }) => {
+    const stuck = await ctx.db
+      .query("batchRuns")
+      .withIndex("by_project", (q) => q.eq("projectId", projectId))
+      .filter((q) =>
+        q.or(
+          q.eq(q.field("state"), "claimed"),
+          q.eq(q.field("state"), "running"),
+        ),
+      )
+      .collect();
+    const now = Date.now();
+    for (const row of stuck) {
+      await ctx.db.patch(row._id, {
+        state: "halted",
+        errorMessage: reason,
+        completedAt: now,
+      });
+    }
+    return stuck.length;
+  },
+});
