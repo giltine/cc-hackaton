@@ -54,18 +54,6 @@ export default defineSchema({
     .index("by_keycloak", ["keycloakSub"])
     .index("by_telegram", ["telegramChatId"]),
 
-  issueSnapshots: defineTable({
-    projectId: v.id("projects"),
-    forgejoIndex: v.number(),
-    title: v.string(),
-    state: v.union(v.literal("open"), v.literal("closed")),
-    labels: v.array(v.string()),
-    body: v.string(),
-    refreshedAt: v.number(),
-  })
-    .index("by_project_state", ["projectId", "state"])
-    .index("by_project_index", ["projectId", "forgejoIndex"]),
-
   batchRuns: defineTable({
     projectId: v.id("projects"),
     kind: v.union(
