@@ -148,9 +148,16 @@ Delegates to: `internal.stampas.batchRunsListStuckForExecutor`.
 
 #### `POST /api/stampas/notifications/list-undelivered`
 Delegates to: `internal.stampas.notificationsListUndelivered`.
+
+`limit` bounds the number of unread-notification rows read from Convex
+before the server-side filter drops ones already delivered to this
+`channel`. Because the filter runs after `.take(limit)`, a caller may get
+fewer than `limit` undelivered rows back — if many unread notifications
+are piled up for *other* channels, over-request or iterate.
+
 ```json
 // request
-{ "channel": "telegram" }
+{ "channel": "telegram", "limit": 50 }
 // response 200
 { "notifications": [ { ...notification }, ... ] }
 ```
