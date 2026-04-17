@@ -182,16 +182,18 @@ export const listStuckForExecutor = query({
     const [claimed, running] = await Promise.all([
       ctx.db
         .query("batchRuns")
-        .withIndex("by_state_created", (q) => q.eq("state", "claimed"))
+        .withIndex("by_executor_state", (q) =>
+          q.eq("executorId", executorId).eq("state", "claimed"),
+        )
         .collect(),
       ctx.db
         .query("batchRuns")
-        .withIndex("by_state_created", (q) => q.eq("state", "running"))
+        .withIndex("by_executor_state", (q) =>
+          q.eq("executorId", executorId).eq("state", "running"),
+        )
         .collect(),
     ]);
-    return [...claimed, ...running].filter(
-      (r) => r.executorId === executorId,
-    );
+    return [...claimed, ...running];
   },
 });
 

@@ -108,6 +108,7 @@ export default defineSchema({
     errorMessage: v.optional(v.string()),
   })
     .index("by_state_created", ["state", "createdAt"])
+    .index("by_executor_state", ["executorId", "state"])
     .index("by_project", ["projectId"])
     .index("by_pr_number", ["projectId", "prNumber"]),
 
