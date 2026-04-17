@@ -1,13 +1,14 @@
 /**
  * Internal-only query/mutation functions invoked from the
  * /api/stampas/* HTTP routes (see ./routes.ts). These are the only
- * path stampas uses to mutate batchRuns, runLogs, projects, and users;
- * the previously-public mirror exports were deleted in Phase 3. See
- * docs/stampas-http-api.md Section 5.
+ * path stampas uses to mutate batchRuns, runLogs, projects, and telegram
+ * identities; the previously-public mirror exports were deleted in
+ * Phase 3. See docs/stampas-http-api.md Section 5.
  */
 
 import { v } from "convex/values";
 import { internalMutation, internalQuery } from "../_generated/server";
+import { components } from "../_generated/api";
 
 // ---------- shared validators ----------
 
@@ -48,7 +49,7 @@ const batchRunValidator = v.object({
     v.literal("failed"),
     v.literal("halted"),
   ),
-  requestedBy: v.id("users"),
+  requestedBy: v.string(),
   requestedFrom: requestedFromValidator,
   executorId: v.optional(v.string()),
   createdAt: v.number(),
@@ -91,25 +92,55 @@ export const projectsEnsureByOrgRepo = internalMutation({
   },
 });
 
-// ---------- users ----------
+// ---------- telegramIdentities ----------
 
-export const usersEnsureByTelegramChatId = internalMutation({
+/**
+ * Resolve (or create) the better-auth user corresponding to a Telegram chat.
+ *
+ * Returns the better-auth `user._id` as a string. On first contact from a
+ * chat, creates a minimal better-auth user row (via the component adapter)
+ * and links it through `telegramIdentities`. The synthetic email keeps
+ * better-auth's required-fields contract satisfied without colliding with
+ * real Keycloak users; when the same person later signs in via Keycloak,
+ * that flow creates a separate better-auth user — linking the two is
+ * tracked separately (out of scope here).
+ */
+export const telegramIdentitiesEnsure = internalMutation({
   args: {
     telegramChatId: v.number(),
     displayName: v.string(),
   },
-  returns: v.id("users"),
+  returns: v.string(),
   handler: async (ctx, { telegramChatId, displayName }) => {
     const existing = await ctx.db
-      .query("users")
+      .query("telegramIdentities")
       .withIndex("by_telegram", (q) => q.eq("telegramChatId", telegramChatId))
       .first();
-    if (existing) return existing._id;
-    return await ctx.db.insert("users", {
+    if (existing) return existing.userId;
+
+    const now = Date.now();
+    const created = (await ctx.runMutation(
+      components.betterAuth.adapter.create,
+      {
+        input: {
+          model: "user",
+          data: {
+            name: displayName,
+            email: `telegram-${telegramChatId}@telegram.cc.giltine.internal`,
+            emailVerified: false,
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+      },
+    )) as { _id: string };
+
+    await ctx.db.insert("telegramIdentities", {
+      userId: created._id,
       telegramChatId,
-      displayName,
-      createdAt: Date.now(),
+      createdAt: now,
     });
+    return created._id;
   },
 });
 
@@ -299,7 +330,7 @@ export const batchRunsEnqueue = internalMutation({
     projectId: v.id("projects"),
     kind: kindValidator,
     params: paramsValidator,
-    requestedBy: v.id("users"),
+    requestedBy: v.string(),
     requestedFrom: requestedFromValidator,
   },
   returns: v.id("batchRuns"),

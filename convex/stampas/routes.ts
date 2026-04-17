@@ -122,9 +122,9 @@ export const projectsEnsureByOrgRepo = route(
   (id) => ({ id }),
 );
 
-export const usersEnsureByTelegramChatId = route(
+export const telegramIdentitiesEnsure = route(
   "mutation",
-  internal.stampas.internal.usersEnsureByTelegramChatId,
+  internal.stampas.internal.telegramIdentitiesEnsure,
   (id) => ({ id }),
 );
 

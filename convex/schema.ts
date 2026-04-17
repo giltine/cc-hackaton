@@ -45,14 +45,18 @@ export default defineSchema({
     .index("by_project", ["projectId"])
     .index("by_pr_target", ["projectId", "isPrBranchTarget"]),
 
-  users: defineTable({
-    keycloakSub: v.optional(v.string()),
-    telegramChatId: v.optional(v.number()),
-    displayName: v.string(),
+  // Links a Telegram chat to a better-auth user. Keycloak-sub lookups go
+  // through better-auth's `account` table instead; Telegram isn't an OIDC
+  // provider, so it gets its own extension table. `userId` is a raw
+  // string because better-auth's `user` table lives in a separate Convex
+  // component namespace and is not addressable via `v.id("user")`.
+  telegramIdentities: defineTable({
+    userId: v.string(),
+    telegramChatId: v.number(),
     createdAt: v.number(),
   })
-    .index("by_keycloak", ["keycloakSub"])
-    .index("by_telegram", ["telegramChatId"]),
+    .index("by_telegram", ["telegramChatId"])
+    .index("by_user", ["userId"]),
 
   batchRuns: defineTable({
     projectId: v.id("projects"),
@@ -83,7 +87,7 @@ export default defineSchema({
       v.literal("failed"),
       v.literal("halted"),
     ),
-    requestedBy: v.id("users"),
+    requestedBy: v.string(), // better-auth user._id
     requestedFrom: v.union(v.literal("cc"), v.literal("telegram")),
     executorId: v.optional(v.string()),
     createdAt: v.number(),

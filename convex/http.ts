@@ -11,8 +11,8 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
   ["/api/stampas/projects/get-by-id", stampas.projectsGetById],
   ["/api/stampas/projects/ensure-by-org-repo", stampas.projectsEnsureByOrgRepo],
   [
-    "/api/stampas/users/ensure-by-telegram-chat-id",
-    stampas.usersEnsureByTelegramChatId,
+    "/api/stampas/telegram-identities/ensure",
+    stampas.telegramIdentitiesEnsure,
   ],
   ["/api/stampas/batch-runs/list-pending", stampas.batchRunsListPending],
   [
