@@ -157,13 +157,19 @@ Delegates to: `internal.stampas.projectsEnsureByOrgRepo`.
 { "id": "j97c..." }
 ```
 
-#### `POST /api/stampas/users/ensure-by-telegram-chat-id`
-Delegates to: `internal.stampas.usersEnsureByTelegramChatId`.
+#### `POST /api/stampas/telegram-identities/ensure`
+Delegates to: `internal.stampas.telegramIdentitiesEnsure`.
+
+Resolves (or creates) the better-auth user corresponding to a Telegram
+chat. Returns the better-auth `user._id` as a string — note that this is
+_not_ a `v.id(...)` into the main app's schema, because better-auth's
+tables live in a separate Convex component namespace.
+
 ```json
 // request
 { "telegramChatId": 123456789, "displayName": "Ignas" }
 // response 200
-{ "id": "j8a2..." }
+{ "id": "<better-auth user._id string>" }
 ```
 
 #### `POST /api/stampas/batch-runs/enqueue`
@@ -262,8 +268,9 @@ convex/
                          # stampas/internal.ts; if `getByOrgRepo` is still
                          # unused, delete it; otherwise keep as `query()`
                          # (frontend will eventually need it)
-  users.ts               # `ensureByTelegramChatId` moved into
-                         # stampas/internal.ts; file deleted if empty
+  users.ts               # DELETED — legacy `users` table eliminated in
+                         # giltine/cc#25; see `telegramIdentitiesEnsure`
+                         # in stampas/internal.ts for the replacement.
 ```
 
 Rationale for moving the function bodies into `convex/stampas/internal.ts`
@@ -273,8 +280,9 @@ have?" answerable by `ls convex/stampas/` and makes future audits easier.
 The function bodies themselves are mostly unchanged.
 
 Alternative considered: keep `batchRuns.ts`/`runLogs.ts` and just convert
-exports to `internalMutation`. Rejected because `projects.ts`/`users.ts` will
-keep additional non-stampas exports as the frontend grows, and mixing
+exports to `internalMutation`. Rejected because `projects.ts` (and other
+future per-entity files) will keep additional non-stampas exports as the
+frontend grows, and mixing
 internal-stampas-only with public-frontend functions in the same file makes
 the auth boundary fuzzy. Co-locating internal-stampas exports under
 `convex/stampas/` keeps the boundary obvious.
@@ -334,7 +342,7 @@ const stampasRoutes: Array<[string, typeof stampas.claim]> = [
   ["/api/stampas/ping",                          stampas.ping],
   ["/api/stampas/projects/get-by-id",            stampas.projectsGetById],
   ["/api/stampas/projects/ensure-by-org-repo",   stampas.projectsEnsureByOrgRepo],
-  ["/api/stampas/users/ensure-by-telegram-chat-id", stampas.usersEnsureByTelegramChatId],
+  ["/api/stampas/telegram-identities/ensure",    stampas.telegramIdentitiesEnsure],
   ["/api/stampas/batch-runs/list-pending",       stampas.batchRunsListPending],
   ["/api/stampas/batch-runs/list-stuck-for-executor", stampas.batchRunsListStuckForExecutor],
   ["/api/stampas/batch-runs/claim",              stampas.batchRunsClaim],
