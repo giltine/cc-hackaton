@@ -163,3 +163,15 @@ export const runLogsAppend = route(
   internal.stampas.internal.runLogsAppend,
   () => ({ ok: true }),
 );
+
+export const notificationsListUndelivered = route(
+  "query",
+  internal.stampas.internal.notificationsListUndelivered,
+  (notifications) => ({ notifications }),
+);
+
+export const notificationsMarkDelivered = route(
+  "mutation",
+  internal.stampas.internal.notificationsMarkDelivered,
+  () => ({ ok: true }),
+);
