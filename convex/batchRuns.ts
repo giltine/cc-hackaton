@@ -117,6 +117,57 @@ export const markRunning = mutation({
   },
 });
 
+type CompleteArgs = {
+  state: "completed" | "failed" | "halted";
+  vairasExitCode?: number;
+  branchName?: string;
+  prNumber?: number;
+  errorMessage?: string;
+};
+
+function composeNotificationTitle(
+  slug: string,
+  args: CompleteArgs,
+): string {
+  if (args.state === "completed") return `✅ Run completed: ${slug}`;
+  if (args.state === "failed") return `❌ Run failed: ${slug}`;
+  return `⚠️ Run halted: ${slug}`;
+}
+
+function composeNotificationBody(
+  slug: string,
+  row: { params: { issues?: number[] } },
+  args: CompleteArgs,
+): string {
+  const lines: string[] = [];
+  const issues = row.params.issues;
+  if (issues && issues.length > 0) {
+    lines.push(
+      `Issues: ${issues.map((n) => `#${n}`).join(", ")}`,
+    );
+  }
+  if (args.branchName) {
+    lines.push(`Branch: ${args.branchName}`);
+  }
+  if (args.state === "completed") {
+    if (args.prNumber !== undefined) {
+      lines.push(`PR: ${slug}#${args.prNumber}`);
+    }
+    if (args.vairasExitCode !== undefined) {
+      lines.push(`Exit code: ${args.vairasExitCode}`);
+    }
+  } else if (args.state === "failed") {
+    if (args.errorMessage) {
+      lines.push(`Error: ${args.errorMessage}`);
+    }
+  } else {
+    if (args.errorMessage) {
+      lines.push(`Reason: ${args.errorMessage}`);
+    }
+  }
+  return lines.join("\n");
+}
+
 /**
  * Record terminal state for a batchRun.
  * Called by the executor after the work finishes (success or failure).
@@ -141,9 +192,34 @@ export const complete = mutation({
     if (!row) {
       throw new Error(`batchRun ${id} not found`);
     }
+    if (
+      row.state === "completed" ||
+      row.state === "failed" ||
+      row.state === "halted"
+    ) {
+      return null;
+    }
+    const now = Date.now();
     await ctx.db.patch(id, {
       ...rest,
-      completedAt: Date.now(),
+      completedAt: now,
+    });
+
+    const project = await ctx.db.get(row.projectId);
+    const slug = project ? `${project.org}/${project.repo}` : "unknown";
+    const kind =
+      args.state === "completed"
+        ? "batch_complete"
+        : args.state === "failed"
+          ? "batch_failed"
+          : "needs_attention";
+    await ctx.db.insert("notifications", {
+      kind,
+      batchRunId: id,
+      title: composeNotificationTitle(slug, rest),
+      body: composeNotificationBody(slug, row, rest),
+      deliveredTo: [],
+      createdAt: now,
     });
     return null;
   },
