@@ -390,3 +390,73 @@ export const runLogsAppend = internalMutation({
     });
   },
 });
+
+// ---------- notifications ----------
+
+const channelValidator = v.union(
+  v.literal("cc"),
+  v.literal("telegram"),
+  v.literal("ntfy"),
+);
+
+const notificationValidator = v.object({
+  _id: v.id("notifications"),
+  _creationTime: v.number(),
+  kind: v.union(
+    v.literal("batch_complete"),
+    v.literal("batch_failed"),
+    v.literal("review_ready"),
+    v.literal("triage_ready"),
+    v.literal("needs_attention"),
+    v.literal("crash_recovery"),
+  ),
+  batchRunId: v.optional(v.id("batchRuns")),
+  title: v.string(),
+  body: v.string(),
+  actions: v.optional(
+    v.array(
+      v.object({
+        label: v.string(),
+        kind: v.string(),
+        params: v.any(),
+      }),
+    ),
+  ),
+  deliveredTo: v.array(channelValidator),
+  readAt: v.optional(v.number()),
+  createdAt: v.number(),
+});
+
+export const notificationsListUndelivered = internalQuery({
+  args: { channel: channelValidator },
+  returns: v.array(notificationValidator),
+  handler: async (ctx, { channel }) => {
+    const unread = await ctx.db
+      .query("notifications")
+      .withIndex("by_unread", (q) => q.eq("readAt", undefined))
+      .order("asc")
+      .collect();
+    return unread.filter((n) => !n.deliveredTo.includes(channel));
+  },
+});
+
+export const notificationsMarkDelivered = internalMutation({
+  args: {
+    id: v.id("notifications"),
+    channel: channelValidator,
+  },
+  returns: v.null(),
+  handler: async (ctx, { id, channel }) => {
+    const row = await ctx.db.get(id);
+    if (!row) {
+      throw new Error(`notification ${id} not found`);
+    }
+    if (row.deliveredTo.includes(channel)) {
+      return null;
+    }
+    await ctx.db.patch(id, {
+      deliveredTo: [...row.deliveredTo, channel],
+    });
+    return null;
+  },
+});

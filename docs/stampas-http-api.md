@@ -146,6 +146,15 @@ Delegates to: `internal.stampas.batchRunsListStuckForExecutor`.
 { "runs": [ { ...batchRun }, ... ] }
 ```
 
+#### `POST /api/stampas/notifications/list-undelivered`
+Delegates to: `internal.stampas.notificationsListUndelivered`.
+```json
+// request
+{ "channel": "telegram" }
+// response 200
+{ "notifications": [ { ...notification }, ... ] }
+```
+
 ### Mutations
 
 #### `POST /api/stampas/projects/ensure-by-org-repo`
@@ -234,6 +243,15 @@ Delegates to: `internal.stampas.runLogsAppend`.
 ```json
 // request
 { "batchRunId": "j5d1...", "chunk": "stdout text...", "seq": 42 }
+// response 200
+{ "ok": true }
+```
+
+#### `POST /api/stampas/notifications/mark-delivered`
+Delegates to: `internal.stampas.notificationsMarkDelivered`.
+```json
+// request
+{ "id": "j9a2...", "channel": "telegram" }
 // response 200
 { "ok": true }
 ```
