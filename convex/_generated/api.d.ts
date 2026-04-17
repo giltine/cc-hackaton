@@ -14,6 +14,7 @@ import type * as batchRuns from "../batchRuns.js";
 import type * as crons from "../crons.js";
 import type * as environments from "../environments.js";
 import type * as http from "../http.js";
+import type * as notifications from "../notifications.js";
 import type * as projects from "../projects.js";
 import type * as runLogs from "../runLogs.js";
 import type * as stampas_auth from "../stampas/auth.js";
@@ -34,6 +35,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   environments: typeof environments;
   http: typeof http;
+  notifications: typeof notifications;
   projects: typeof projects;
   runLogs: typeof runLogs;
   "stampas/auth": typeof stampas_auth;
