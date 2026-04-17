@@ -1,11 +1,8 @@
 /**
  * Internal-only query/mutation functions invoked from the
- * /api/stampas/* HTTP routes (see ./routes.ts).
- *
- * Bodies mirror the existing public `mutation()` / `query()` exports in
- * ../batchRuns.ts, ../runLogs.ts, ../projects.ts, and ../users.ts. Those
- * public exports intentionally stay live during Phase 1; they will be
- * deleted in Phase 3 after stampas has cut over to the HTTP routes. See
+ * /api/stampas/* HTTP routes (see ./routes.ts). These are the only
+ * path stampas uses to mutate batchRuns, runLogs, projects, and users;
+ * the previously-public mirror exports were deleted in Phase 3. See
  * docs/stampas-http-api.md Section 5.
  */
 
