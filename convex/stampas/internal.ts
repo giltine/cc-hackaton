@@ -428,14 +428,14 @@ const notificationValidator = v.object({
 });
 
 export const notificationsListUndelivered = internalQuery({
-  args: { channel: channelValidator },
+  args: { channel: channelValidator, limit: v.number() },
   returns: v.array(notificationValidator),
-  handler: async (ctx, { channel }) => {
+  handler: async (ctx, { channel, limit }) => {
     const unread = await ctx.db
       .query("notifications")
       .withIndex("by_unread", (q) => q.eq("readAt", undefined))
       .order("asc")
-      .collect();
+      .take(limit);
     return unread.filter((n) => !n.deliveredTo.includes(channel));
   },
 });
