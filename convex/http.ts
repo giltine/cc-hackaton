@@ -1,8 +1,34 @@
-import { httpRouter } from "convex/server";
+import { httpRouter, type PublicHttpAction } from "convex/server";
 import { authComponent, createAuth } from "./auth";
+import * as stampas from "./stampas/routes";
 
 const http = httpRouter();
 
 authComponent.registerRoutes(http, createAuth);
+
+const stampasRoutes: Array<[string, PublicHttpAction]> = [
+  ["/api/stampas/ping", stampas.ping],
+  ["/api/stampas/projects/get-by-id", stampas.projectsGetById],
+  ["/api/stampas/projects/ensure-by-org-repo", stampas.projectsEnsureByOrgRepo],
+  [
+    "/api/stampas/users/ensure-by-telegram-chat-id",
+    stampas.usersEnsureByTelegramChatId,
+  ],
+  ["/api/stampas/batch-runs/list-pending", stampas.batchRunsListPending],
+  [
+    "/api/stampas/batch-runs/list-stuck-for-executor",
+    stampas.batchRunsListStuckForExecutor,
+  ],
+  ["/api/stampas/batch-runs/claim", stampas.batchRunsClaim],
+  ["/api/stampas/batch-runs/mark-running", stampas.batchRunsMarkRunning],
+  ["/api/stampas/batch-runs/complete", stampas.batchRunsComplete],
+  ["/api/stampas/batch-runs/enqueue", stampas.batchRunsEnqueue],
+  ["/api/stampas/batch-runs/halt", stampas.batchRunsHalt],
+  ["/api/stampas/run-logs/append", stampas.runLogsAppend],
+];
+
+for (const [path, handler] of stampasRoutes) {
+  http.route({ path, method: "POST", handler });
+}
 
 export default http;
