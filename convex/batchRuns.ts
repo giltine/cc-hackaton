@@ -192,6 +192,13 @@ export const complete = mutation({
     if (!row) {
       throw new Error(`batchRun ${id} not found`);
     }
+    if (
+      row.state === "completed" ||
+      row.state === "failed" ||
+      row.state === "halted"
+    ) {
+      return null;
+    }
     const now = Date.now();
     await ctx.db.patch(id, {
       ...rest,
