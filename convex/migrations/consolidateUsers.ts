@@ -89,6 +89,21 @@ export const run = internalMutation({
         }
       }
 
+      if (!newUserId && row.telegramChatId !== undefined) {
+        // If stampas handled a Telegram message between deploy and this
+        // migration running, `telegramIdentitiesEnsure` already created a
+        // better-auth user with the same synthetic email pattern we'd use
+        // below. Reuse that identity to avoid a unique-email collision and
+        // to keep the identity from being split across two users.
+        const existingIdentity = await ctx.db
+          .query("telegramIdentities")
+          .withIndex("by_telegram", (q) =>
+            q.eq("telegramChatId", row.telegramChatId as number),
+          )
+          .first();
+        if (existingIdentity) newUserId = existingIdentity.userId;
+      }
+
       if (!newUserId) {
         const syntheticEmail = row.telegramChatId
           ? `telegram-${row.telegramChatId}@telegram.cc.giltine.internal`
