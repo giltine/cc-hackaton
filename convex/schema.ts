@@ -9,6 +9,7 @@ export default defineSchema({
     hasDokploy: v.boolean(),
     devAppUrl: v.optional(v.string()),
     labelIds: v.optional(v.record(v.string(), v.number())),
+    rebuildable: v.optional(v.boolean()),
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_org_repo", ["org", "repo"]),
