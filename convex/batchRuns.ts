@@ -106,10 +106,15 @@ export const enqueueFromCC = mutation({
  * terminal state (`completed`, `failed`, `halted`) as "idle" (clickable).
  * A `null` return means "no matching run has ever been enqueued".
  *
- * Walks the existing `by_pr_number` index in descending `_creationTime` order
- * and returns the first match on `kind`. `prNumber` is rare enough per
- * project that the scan is cheap; this avoids a compound index on
- * `(projectId, prNumber, kind)`.
+ * Walks the `by_project` index in descending `_creationTime` order and filters
+ * on `kind` + `params.prNumber` in the handler. We can't use the
+ * `by_pr_number` index here because the top-level `prNumber` field is only
+ * patched on terminal transitions (in `batchRunsComplete`), and only for
+ * kinds that produce a PR — so pending/claimed/running rows inserted by
+ * `enqueueFromCC` (which populates `params.prNumber` but not the top-level
+ * field) would be invisible to an index scan. Per-project volume is bounded
+ * enough that this scan is cheap, and it also correctly matches rows written
+ * through any future code path that forgets to mirror the field.
  */
 export const latestByProjectKindPr = query({
   args: {
@@ -128,13 +133,13 @@ export const latestByProjectKindPr = query({
   handler: async (ctx, { projectId, kind, prNumber }) => {
     const rows = await ctx.db
       .query("batchRuns")
-      .withIndex("by_pr_number", (q) =>
-        q.eq("projectId", projectId).eq("prNumber", prNumber),
-      )
+      .withIndex("by_project", (q) => q.eq("projectId", projectId))
       .order("desc")
       .collect();
 
-    const match = rows.find((r) => r.kind === kind);
+    const match = rows.find(
+      (r) => r.kind === kind && r.params.prNumber === prNumber,
+    );
     if (!match) return null;
     return {
       _id: match._id,
