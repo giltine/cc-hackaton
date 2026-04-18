@@ -137,7 +137,7 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
               onValueChange={(value) =>
                 setSelectedRepo(typeof value === "string" ? value : null)
               }
-              disabled={loading || !repos}
+              disabled={loading || !repos || existingProjects === undefined}
             >
               <SelectTrigger className="w-full">
                 <SelectValue
@@ -182,7 +182,12 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!selectedRepo || submitting || loading}
+            disabled={
+              !selectedRepo ||
+              submitting ||
+              loading ||
+              existingProjects === undefined
+            }
           >
             {submitting ? common("adding") : common("add")}
           </Button>
