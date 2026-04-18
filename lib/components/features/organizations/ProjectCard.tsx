@@ -7,6 +7,7 @@ import {
   GitPullRequestIcon,
   Loading03Icon,
   LinkCircle02Icon,
+  ReloadIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@/convex/_generated/api";
@@ -16,6 +17,7 @@ import { safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -70,6 +72,11 @@ export function ProjectCard({ project }: Props) {
         <CardDescription>
           {project.org}/{project.repo}
         </CardDescription>
+        {project.rebuildable === true && (
+          <CardAction>
+            <RebuildButton projectId={project._id} t={projectCard} />
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent>
         <div className="flex min-h-10 flex-wrap gap-2">
@@ -208,6 +215,52 @@ function EnqueueButton({
       ) : (
         label
       )}
+    </Button>
+  );
+}
+
+type RebuildButtonProps = {
+  projectId: Doc<"projects">["_id"];
+  t: (key: string) => string;
+};
+
+function RebuildButton({ projectId, t }: RebuildButtonProps) {
+  const activeRebuild = useQuery(api.batchRuns.activeRebuildByProject, {
+    projectId,
+  });
+  const enqueueRebuild = useMutation(api.batchRuns.enqueueRebuild);
+
+  const inFlight = activeRebuild !== undefined && activeRebuild !== null;
+
+  const handleClick = async () => {
+    const [, err] = await safeAwait(enqueueRebuild({ projectId }));
+    if (err) {
+      toast.error(err.message || t("enqueueError"));
+      return;
+    }
+    toast.success(t("rebuildEnqueued"));
+  };
+
+  const label = inFlight ? t("rebuilding") : t("rebuild");
+
+  return (
+    <Button
+      size="xs"
+      variant="outline"
+      onClick={() => void handleClick()}
+      disabled={inFlight}
+      aria-label={label}
+    >
+      {inFlight ? (
+        <HugeiconsIcon
+          icon={Loading03Icon}
+          className="animate-spin"
+          aria-hidden="true"
+        />
+      ) : (
+        <HugeiconsIcon icon={ReloadIcon} aria-hidden="true" />
+      )}
+      {label}
     </Button>
   );
 }

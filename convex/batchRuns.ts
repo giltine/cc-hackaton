@@ -17,8 +17,9 @@
  * prematurely risks forcing future changes to be bigger than they need to be.
  */
 
-import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { ConvexError, v, type Infer } from "convex/values";
+import { mutation, query, type QueryCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
 
 const kindValidator = v.union(
@@ -50,6 +51,32 @@ const batchRunStateValidator = v.union(
   v.literal("failed"),
   v.literal("halted"),
 );
+
+type BatchRunState = Infer<typeof batchRunStateValidator>;
+
+const IN_FLIGHT_STATES: ReadonlySet<BatchRunState> = new Set<BatchRunState>([
+  "pending",
+  "claimed",
+  "running",
+]);
+
+/**
+ * Find the current in-flight rebuild for a project, if any. Shared by
+ * `enqueueRebuild` (to reject overlapping requests) and `activeRebuildByProject`
+ * (to drive UI disabled state) so both views agree on what "active" means.
+ */
+async function findActiveRebuild(ctx: QueryCtx, projectId: Id<"projects">) {
+  const rows = await ctx.db
+    .query("batchRuns")
+    .withIndex("by_project", (q) => q.eq("projectId", projectId))
+    .order("desc")
+    .collect();
+  return (
+    rows.find(
+      (r) => r.kind === "rebuild" && IN_FLIGHT_STATES.has(r.state),
+    ) ?? null
+  );
+}
 
 /**
  * Enqueue a `pending` batchRuns row on behalf of the currently-authenticated
@@ -94,6 +121,69 @@ export const enqueueFromCC = mutation({
       requestedFrom: "cc",
       createdAt: Date.now(),
     });
+  },
+});
+
+/**
+ * Enqueue a `rebuild` batchRun. The `tool` param is derived server-side from
+ * `project.repo` so clients can't spoof which tool gets rebuilt — only
+ * projects flagged `rebuildable` can be enqueued at all.
+ */
+export const enqueueRebuild = mutation({
+  args: {
+    projectId: v.id("projects"),
+  },
+  returns: v.id("batchRuns"),
+  handler: async (ctx, { projectId }) => {
+    const [user, project] = await Promise.all([
+      authComponent.safeGetAuthUser(ctx),
+      ctx.db.get(projectId),
+    ]);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
+    }
+    if (!project) {
+      throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
+    }
+    if (project.rebuildable !== true) {
+      throw new ConvexError({ code: "NOT_REBUILDABLE" });
+    }
+
+    const active = await findActiveRebuild(ctx, projectId);
+    if (active) {
+      throw new ConvexError({ code: "REBUILD_IN_FLIGHT" });
+    }
+
+    return await ctx.db.insert("batchRuns", {
+      projectId,
+      kind: "rebuild",
+      params: { tool: project.repo },
+      state: "pending",
+      requestedBy: user._id as string,
+      requestedFrom: "cc",
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const activeRebuildByProject = query({
+  args: { projectId: v.id("projects") },
+  returns: v.union(
+    v.object({
+      _id: v.id("batchRuns"),
+      state: batchRunStateValidator,
+      createdAt: v.number(),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, { projectId }) => {
+    const match = await findActiveRebuild(ctx, projectId);
+    if (!match) return null;
+    return {
+      _id: match._id,
+      state: match.state,
+      createdAt: match.createdAt,
+    };
   },
 });
 
