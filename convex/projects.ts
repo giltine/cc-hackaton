@@ -14,8 +14,13 @@ const projectValidator = v.object({
   updatedAt: v.number(),
 });
 
+/**
+ * Look up a single project by its org/repo pair.
+ * Returns `null` when no project is registered for that pair.
+ */
 export const getByOrgRepo = query({
   args: { org: v.string(), repo: v.string() },
+  returns: v.union(projectValidator, v.null()),
   handler: async (ctx, { org, repo }) => {
     return await ctx.db
       .query("projects")
