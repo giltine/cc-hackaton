@@ -7,8 +7,13 @@
  */
 
 import { v } from "convex/values";
-import { internalMutation, internalQuery } from "../_generated/server";
+import {
+  internalMutation,
+  internalQuery,
+  type MutationCtx,
+} from "../_generated/server";
 import { components } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 
 // ---------- shared validators ----------
 
@@ -272,6 +277,39 @@ function composeNotificationBody(
   return lines.join("\n");
 }
 
+/**
+ * Insert a notification for a terminal batchRun transition. Shared by both
+ * `batchRunsComplete` (executor-driven) and `batchRunsHalt`
+ * (/discard-driven) so every terminal transition produces exactly one
+ * notification.
+ */
+async function insertTerminalNotification(
+  ctx: MutationCtx,
+  params: {
+    batchRunId: Id<"batchRuns">;
+    slug: string;
+    row: { params: { issues?: number[] } };
+    args: CompleteArgs;
+    now: number;
+  },
+): Promise<void> {
+  const { batchRunId, slug, row, args, now } = params;
+  const kind =
+    args.state === "completed"
+      ? "batch_complete"
+      : args.state === "failed"
+        ? "batch_failed"
+        : "needs_attention";
+  await ctx.db.insert("notifications", {
+    kind,
+    batchRunId,
+    title: composeNotificationTitle(slug, args),
+    body: composeNotificationBody(slug, row, args),
+    deliveredTo: [],
+    createdAt: now,
+  });
+}
+
 export const batchRunsComplete = internalMutation({
   args: {
     id: v.id("batchRuns"),
@@ -307,19 +345,12 @@ export const batchRunsComplete = internalMutation({
 
     const project = await ctx.db.get(row.projectId);
     const slug = project ? `${project.org}/${project.repo}` : "unknown";
-    const kind =
-      args.state === "completed"
-        ? "batch_complete"
-        : args.state === "failed"
-          ? "batch_failed"
-          : "needs_attention";
-    await ctx.db.insert("notifications", {
-      kind,
+    await insertTerminalNotification(ctx, {
       batchRunId: id,
-      title: composeNotificationTitle(slug, rest),
-      body: composeNotificationBody(slug, row, rest),
-      deliveredTo: [],
-      createdAt: now,
+      slug,
+      row,
+      args: rest,
+      now,
     });
     return null;
   },
@@ -361,11 +392,20 @@ export const batchRunsHalt = internalMutation({
       )
       .collect();
     const now = Date.now();
+    const project = await ctx.db.get(projectId);
+    const slug = project ? `${project.org}/${project.repo}` : "unknown";
     for (const row of stuck) {
       await ctx.db.patch(row._id, {
         state: "halted",
         errorMessage: reason,
         completedAt: now,
+      });
+      await insertTerminalNotification(ctx, {
+        batchRunId: row._id,
+        slug,
+        row,
+        args: { state: "halted", errorMessage: reason },
+        now,
       });
     }
     return stuck.length;
