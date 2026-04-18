@@ -3,11 +3,12 @@
 import { v } from "convex/values";
 import { action } from "./_generated/server";
 
+// Archived repos are filtered out by listOrgRepos, so this summary
+// intentionally omits an `archived` field — every repo here is active.
 export type ForgejoRepoSummary = {
   name: string;
   fullName: string;
   description: string;
-  archived: boolean;
   private: boolean;
 };
 
@@ -60,7 +61,6 @@ export const listOrgRepos = action({
           name: r.name,
           fullName: r.full_name,
           description: r.description ?? "",
-          archived: r.archived,
           private: r.private,
         });
       }
