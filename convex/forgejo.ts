@@ -25,6 +25,7 @@ export const listOrgRepos = action({
     const results: ForgejoRepoSummary[] = [];
     let page = 1;
     const limit = 50;
+    const maxPages = 20;
 
     // Paginate until Forgejo returns fewer than `limit` rows
     while (true) {
@@ -66,7 +67,13 @@ export const listOrgRepos = action({
 
       if (batch.length < limit) break;
       page++;
-      if (page > 20) break; // safety stop — no org will have 1000+ repos
+      if (page > maxPages) {
+        throw new Error(
+          `Forgejo /orgs/${org}/repos pagination exceeded safety cap ` +
+            `of ${maxPages} pages (${maxPages * limit} repos). ` +
+            `Raise maxPages in listOrgRepos if this is expected.`,
+        );
+      }
     }
 
     return results.sort((a, b) => a.name.localeCompare(b.name));
