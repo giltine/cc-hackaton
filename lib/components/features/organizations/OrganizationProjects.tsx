@@ -6,13 +6,7 @@ import { api } from "@/convex/_generated/api";
 import type { Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { Button } from "@/lib/components/shadcn/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/lib/components/shadcn/card";
-import { AddProjectDialog } from "@/lib/components";
+import { AddProjectDialog, ProjectCard } from "@/lib/components";
 
 type Props = {
   org: Org;
@@ -40,16 +34,9 @@ export function OrganizationProjects({ org }: Props) {
           {organizations("noProjectsYet")}
         </p>
       ) : (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-2">
           {projects.map((project) => (
-            <Card key={project._id} size="sm">
-              <CardHeader>
-                <CardTitle>{project.displayName}</CardTitle>
-                <CardDescription>
-                  {project.org}/{project.repo}
-                </CardDescription>
-              </CardHeader>
-            </Card>
+            <ProjectCard key={project._id} project={project} />
           ))}
         </div>
       )}

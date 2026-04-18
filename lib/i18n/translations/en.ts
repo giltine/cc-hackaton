@@ -130,6 +130,17 @@ export const en: Translations = {
     createSuccess: "Project added",
     createError: "Failed to add project",
   },
+  projectCard: {
+    review: "Review",
+    triage: "Triage",
+    openOnForgejo: "Open on Forgejo",
+    openPrOnForgejo: "Open PR #{n} on Forgejo",
+    prPrefix: "PR",
+    reviewEnqueued: "Review enqueued",
+    triageEnqueued: "Triage enqueued",
+    enqueueError: "Failed to enqueue",
+    inFlight: "In progress…",
+  },
   projects: {
     notFound: "Project not found.",
     modules: "Modules",

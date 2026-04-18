@@ -128,6 +128,17 @@ export const lt = {
     createSuccess: "Projektas sėkmingai pridėtas",
     createError: "Nepavyko pridėti projekto",
   },
+  projectCard: {
+    review: "Peržiūrėti",
+    triage: "Triažuoti",
+    openOnForgejo: "Atidaryti Forgejo",
+    openPrOnForgejo: "Atidaryti PR #{n} Forgejo",
+    prPrefix: "PR",
+    reviewEnqueued: "Peržiūra įtraukta į eilę",
+    triageEnqueued: "Triažas įtrauktas į eilę",
+    enqueueError: "Nepavyko įtraukti į eilę",
+    inFlight: "Vykdoma…",
+  },
   projects: {
     notFound: "Projektas nerastas.",
     modules: "Moduliai",
