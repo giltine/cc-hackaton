@@ -1,6 +1,10 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
+/**
+ * Shape of a `projects` document as returned from queries.
+ * Must stay in sync with the `projects` table in `convex/schema.ts`.
+ */
 const projectValidator = v.object({
   _id: v.id("projects"),
   _creationTime: v.number(),
