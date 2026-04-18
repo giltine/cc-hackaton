@@ -71,20 +71,18 @@ export function ProjectCard({ project }: Props) {
           {project.org}/{project.repo}
         </CardDescription>
       </CardHeader>
-      {pullRequests && pullRequests.length > 0 && (
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {pullRequests.map((pr) => (
-              <PullRequestSubCard
-                key={pr.number}
-                projectId={project._id}
-                pr={pr}
-                t={projectCard}
-              />
-            ))}
-          </div>
-        </CardContent>
-      )}
+      <CardContent>
+        <div className="flex min-h-10 flex-wrap gap-2">
+          {pullRequests?.map((pr) => (
+            <PullRequestSubCard
+              key={pr.number}
+              projectId={project._id}
+              pr={pr}
+              t={projectCard}
+            />
+          ))}
+        </div>
+      </CardContent>
     </Card>
   );
 }
