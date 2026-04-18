@@ -1,7 +1,8 @@
 "use node";
 
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { action } from "./_generated/server";
+import { authComponent } from "./auth";
 
 // Archived repos are filtered out by listOrgRepos, so this summary
 // intentionally omits an `archived` field — every repo here is active.
@@ -90,9 +91,14 @@ export type ForgejoPullRequestSummary = {
 export const listOpenPullRequests = action({
   args: { org: v.string(), repo: v.string() },
   handler: async (
-    _ctx,
+    ctx,
     { org, repo },
   ): Promise<ForgejoPullRequestSummary[]> => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
+    }
+
     const baseUrl = process.env.FORGEJO_URL;
     const token = process.env.FORGEJO_TOKEN;
     if (!baseUrl || !token) {
