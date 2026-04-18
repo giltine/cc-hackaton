@@ -6,7 +6,7 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import {
   GitPullRequestIcon,
   Loading03Icon,
-  SquareArrowUpRightIcon,
+  LinkCircle02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@/convex/_generated/api";
@@ -142,22 +142,26 @@ function PullRequestSubCard({ projectId, pr, t }: PullRequestSubCardProps) {
         className="text-muted-foreground"
         aria-hidden="true"
       />
-      <span className="font-mono text-xs font-medium tabular-nums">
-        #{pr.number}
-      </span>
-      <a
-        href={pr.htmlUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-muted-foreground hover:text-foreground inline-flex items-center"
+      <Button
+        size="xs"
+        variant="outline"
+        nativeButton={false}
+        render={
+          <a
+            href={pr.htmlUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={externalLinkLabel}
+          />
+        }
       >
+        <span className="font-mono tabular-nums">#{pr.number}</span>
         <HugeiconsIcon
-          icon={SquareArrowUpRightIcon}
-          size={14}
+          icon={LinkCircle02Icon}
+          className="size-3.5"
           aria-hidden="true"
         />
-        <span className="sr-only">{externalLinkLabel}</span>
-      </a>
+      </Button>
       <EnqueueButton
         label={t("review")}
         inFlightLabel={t("inFlight")}
