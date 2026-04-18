@@ -28,10 +28,10 @@ type Repo = { name: string };
 type Props = {
   org: string;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChangeAction: (open: boolean) => void;
 };
 
-export function AddProjectDialog({ org, open, onOpenChange }: Props) {
+export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
   const { common, organizations } = useTranslation();
 
   const listOrgRepos = useAction(api.forgejo.listOrgRepos);
@@ -94,7 +94,7 @@ export function AddProjectDialog({ org, open, onOpenChange }: Props) {
 
     toast.success(organizations("createSuccess"));
     setSelectedRepo(null);
-    onOpenChange(false);
+    onOpenChangeAction(false);
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -102,7 +102,7 @@ export function AddProjectDialog({ org, open, onOpenChange }: Props) {
       setSelectedRepo(null);
       setSubmitError(null);
     }
-    onOpenChange(next);
+    onOpenChangeAction(next);
   };
 
   return (
@@ -129,7 +129,7 @@ export function AddProjectDialog({ org, open, onOpenChange }: Props) {
             </div>
           ) : (
             <Select
-              value={selectedRepo ?? undefined}
+              value={selectedRepo}
               onValueChange={(value) =>
                 setSelectedRepo(typeof value === "string" ? value : null)
               }

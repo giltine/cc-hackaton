@@ -80,7 +80,7 @@ export function CcSidebarContent() {
                         onClick={handleItemClick}
                       />
                     }
-                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
+                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base"
                   >
                     <HugeiconsIcon
                       icon={Folder01Icon}

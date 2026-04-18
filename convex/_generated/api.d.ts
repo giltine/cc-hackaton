@@ -14,6 +14,7 @@ import type * as crons from "../crons.js";
 import type * as environments from "../environments.js";
 import type * as forgejo from "../forgejo.js";
 import type * as http from "../http.js";
+import type * as migrations_consolidateUsers from "../migrations/consolidateUsers.js";
 import type * as notifications from "../notifications.js";
 import type * as projects from "../projects.js";
 import type * as stampas_auth from "../stampas/auth.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   environments: typeof environments;
   forgejo: typeof forgejo;
   http: typeof http;
+  "migrations/consolidateUsers": typeof migrations_consolidateUsers;
   notifications: typeof notifications;
   projects: typeof projects;
   "stampas/auth": typeof stampas_auth;
