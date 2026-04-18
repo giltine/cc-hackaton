@@ -133,10 +133,13 @@ export const en: Translations = {
   projectCard: {
     review: "Review",
     triage: "Triage",
+    rebuild: "Rebuild",
+    rebuilding: "Rebuilding…",
     openOnForgejo: "Open on Forgejo",
     openPrOnForgejo: "Open PR #{n} on Forgejo",
     reviewEnqueued: "Review enqueued",
     triageEnqueued: "Triage enqueued",
+    rebuildEnqueued: "Rebuild enqueued",
     enqueueError: "Failed to enqueue",
     inFlight: "In progress…",
   },

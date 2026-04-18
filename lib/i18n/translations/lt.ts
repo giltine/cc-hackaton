@@ -131,10 +131,13 @@ export const lt = {
   projectCard: {
     review: "Peržiūrėti",
     triage: "Triažuoti",
+    rebuild: "Perkurti",
+    rebuilding: "Perkuriama…",
     openOnForgejo: "Atidaryti Forgejo",
     openPrOnForgejo: "Atidaryti PR #{n} Forgejo",
     reviewEnqueued: "Peržiūra įtraukta į eilę",
     triageEnqueued: "Triažas įtrauktas į eilę",
+    rebuildEnqueued: "Perkūrimas įtrauktas į eilę",
     enqueueError: "Nepavyko įtraukti į eilę",
     inFlight: "Vykdoma…",
   },
