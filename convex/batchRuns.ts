@@ -1,0 +1,150 @@
+/**
+ * Public Convex API for the CC frontend to enqueue and observe `batchRuns`
+ * rows. This module is the browser-authenticated counterpart to the
+ * stampas-only `internalMutation`s in `convex/stampas/internal.ts`:
+ *
+ *   - `convex/stampas/internal.ts` — server-to-server, called only from
+ *     `/api/stampas/*` HTTP routes gated by the shared-secret header.
+ *   - `convex/batchRuns.ts` (this file) — browser clients with a better-auth
+ *     session (Keycloak-backed). Identity comes from the session, never from
+ *     the caller's arguments.
+ *
+ * IMPORTANT: `kindValidator` and `paramsValidator` below duplicate the
+ * definitions in `convex/stampas/internal.ts`. If either side changes shape,
+ * both files must be updated. A shared source-of-truth module could replace
+ * the duplication, but the two call sites have different semantics (internal
+ * vs. public, spoofable vs. session-derived identity), so coupling them
+ * prematurely risks forcing future changes to be bigger than they need to be.
+ */
+
+import { ConvexError, v } from "convex/values";
+import { mutation, query } from "./_generated/server";
+import { authComponent } from "./auth";
+
+const kindValidator = v.union(
+  v.literal("run"),
+  v.literal("fix"),
+  v.literal("resume"),
+  v.literal("review"),
+  v.literal("triage"),
+  v.literal("unpack"),
+  v.literal("deploy"),
+  v.literal("rebuild"),
+  v.literal("discard"),
+);
+
+const paramsValidator = v.object({
+  issues: v.optional(v.array(v.number())),
+  prNumber: v.optional(v.number()),
+  branch: v.optional(v.string()),
+  tool: v.optional(v.string()),
+  skipIssues: v.optional(v.array(v.number())),
+  environmentId: v.optional(v.id("environments")),
+});
+
+const batchRunStateValidator = v.union(
+  v.literal("pending"),
+  v.literal("claimed"),
+  v.literal("running"),
+  v.literal("completed"),
+  v.literal("failed"),
+  v.literal("halted"),
+);
+
+/**
+ * Enqueue a `pending` batchRuns row on behalf of the currently-authenticated
+ * CC user.
+ *
+ * Invariants:
+ *   - `requestedBy` is derived from the session (`authComponent.safeGetAuthUser`);
+ *     callers cannot spoof identity.
+ *   - `requestedFrom` is always `"cc"` — this is the browser-authenticated
+ *     entry point, not the telegram or stampas path.
+ *
+ * Throws `ConvexError({ code: "UNAUTHENTICATED" })` if no session is present,
+ * and `ConvexError({ code: "PROJECT_NOT_FOUND" })` if the projectId does not
+ * resolve. Authorization beyond "is there a session" is intentionally out of
+ * scope; role-based gating is a separate future concern.
+ */
+export const enqueueFromCC = mutation({
+  args: {
+    projectId: v.id("projects"),
+    kind: kindValidator,
+    params: paramsValidator,
+  },
+  returns: v.id("batchRuns"),
+  handler: async (ctx, { projectId, kind, params }) => {
+    const [user, project] = await Promise.all([
+      authComponent.safeGetAuthUser(ctx),
+      ctx.db.get(projectId),
+    ]);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
+    }
+    if (!project) {
+      throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
+    }
+
+    return await ctx.db.insert("batchRuns", {
+      projectId,
+      kind,
+      params,
+      state: "pending",
+      requestedBy: user._id as string,
+      requestedFrom: "cc",
+      createdAt: Date.now(),
+    });
+  },
+});
+
+/**
+ * Return the most recent `batchRuns` row for a given
+ * `{projectId, kind, prNumber}` triple, or `null` if no such row exists.
+ *
+ * Used by the CC frontend to gate button state: callers treat `pending`,
+ * `claimed`, and `running` as "in flight" (disable + spinner) and any
+ * terminal state (`completed`, `failed`, `halted`) as "idle" (clickable).
+ * A `null` return means "no matching run has ever been enqueued".
+ *
+ * Walks the `by_project` index in descending `_creationTime` order and filters
+ * on `kind` + `params.prNumber` in the handler. We can't use the
+ * `by_pr_number` index here because the top-level `prNumber` field is only
+ * patched on terminal transitions (in `batchRunsComplete`), and only for
+ * kinds that produce a PR — so pending/claimed/running rows inserted by
+ * `enqueueFromCC` (which populates `params.prNumber` but not the top-level
+ * field) would be invisible to an index scan. Per-project volume is bounded
+ * enough that this scan is cheap, and it also correctly matches rows written
+ * through any future code path that forgets to mirror the field.
+ */
+export const latestByProjectKindPr = query({
+  args: {
+    projectId: v.id("projects"),
+    kind: kindValidator,
+    prNumber: v.number(),
+  },
+  returns: v.union(
+    v.object({
+      _id: v.id("batchRuns"),
+      state: batchRunStateValidator,
+      createdAt: v.number(),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, { projectId, kind, prNumber }) => {
+    const rows = await ctx.db
+      .query("batchRuns")
+      .withIndex("by_project", (q) => q.eq("projectId", projectId))
+      .order("desc")
+      .collect();
+
+    const match = rows.find(
+      (r) => r.kind === kind && r.params.prNumber === prNumber,
+    );
+    if (!match) return null;
+    return {
+      _id: match._id,
+      state: match.state,
+      createdAt: match.createdAt,
+    };
+  },
+});
