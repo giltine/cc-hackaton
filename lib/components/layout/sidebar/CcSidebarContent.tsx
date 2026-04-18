@@ -1,18 +1,24 @@
 "use client";
 
-import { LogoutCircle01Icon, Home02Icon } from "@hugeicons/core-free-icons";
+import {
+  LogoutCircle01Icon,
+  Home02Icon,
+  Folder01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { ORGS } from "@/lib/constants/orgs";
 
 import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -21,7 +27,7 @@ import {
 
 export function CcSidebarContent() {
   const { setOpenMobile } = useSidebar();
-  const { routes, auth } = useTranslation();
+  const { routes, auth, organizations } = useTranslation();
 
   const idToken = useQuery(api.auth.getKeycloakIdToken);
 
@@ -58,6 +64,33 @@ export function CcSidebarContent() {
                   <span>{routes("home")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>{organizations("title")}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {ORGS.map((org) => (
+                <SidebarMenuItem key={org}>
+                  <SidebarMenuButton
+                    render={
+                      <Link
+                        href={`/in/organizations/${org}`}
+                        onClick={handleItemClick}
+                      />
+                    }
+                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base"
+                  >
+                    <HugeiconsIcon
+                      icon={Folder01Icon}
+                      strokeWidth={2}
+                      size={20}
+                    />
+                    <span>{org}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

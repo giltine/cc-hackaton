@@ -82,6 +82,12 @@ export function getTranslation(locale: Locale) {
     return t(`projects.${key}`);
   };
 
+  const organizations = (
+    key: keyof Translations["organizations"],
+  ): string => {
+    return t(`organizations.${key}`);
+  };
+
   const issues = (key: keyof Translations["issues"]): string => {
     return t(`issues.${key}`);
   };
@@ -98,6 +104,7 @@ export function getTranslation(locale: Locale) {
     navigation,
     pages,
     projects,
+    organizations,
     issues,
   };
 }

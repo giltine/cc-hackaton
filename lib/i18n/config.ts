@@ -5,7 +5,7 @@ import { en } from "./translations/en";
 export type Locale = "lt" | "en";
 
 export const locales: Locale[] = ["lt", "en"];
-export const defaultLocale: Locale = "lt";
+export const defaultLocale: Locale = "en";
 
 export const translations: Record<Locale, Translations> = {
   lt,
