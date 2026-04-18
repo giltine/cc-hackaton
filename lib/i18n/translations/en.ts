@@ -11,6 +11,7 @@ export const en: Translations = {
     modules: "modules",
     boards: "boards",
     issues: "issues",
+    organizations: "organizations",
   },
   common: {
     loadingData: "Loading data...",
@@ -114,6 +115,20 @@ export const en: Translations = {
     modules: "Modules",
     boards: "Boards",
     issues: "Issues",
+  },
+  organizations: {
+    title: "Organizations",
+    noProjectsYet: "No projects yet.",
+    addProject: "Add project",
+    addProjectDescription:
+      "Select a repository from Forgejo to register as a project.",
+    selectRepository: "Select repository",
+    repositoryPlaceholder: "Choose one...",
+    alreadyRegistered: "Already registered",
+    loadingRepositories: "Loading repositories...",
+    failedToLoad: "Failed to load repositories",
+    createSuccess: "Project added",
+    createError: "Failed to add project",
   },
   projects: {
     notFound: "Project not found.",

@@ -1,0 +1,189 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useAction, useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useTranslation } from "@/lib/hooks/useTranslation";
+import { safeAwait } from "@/lib/utils";
+import { Button } from "@/lib/components/shadcn/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/lib/components/shadcn/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/lib/components/shadcn/select";
+
+type Repo = { name: string };
+
+type Props = {
+  org: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function AddProjectDialog({ org, open, onOpenChange }: Props) {
+  const { common, organizations } = useTranslation();
+
+  const listOrgRepos = useAction(api.forgejo.listOrgRepos);
+  const createProject = useMutation(api.projects.create);
+  const existingProjects = useQuery(api.projects.listByOrg, { org });
+
+  const [repos, setRepos] = useState<Repo[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const fetchRepos = useCallback(
+    async (isCancelled: () => boolean) => {
+      setLoading(true);
+      setLoadError(null);
+      const [data, err] = await safeAwait(listOrgRepos({ org }));
+      if (isCancelled()) return;
+      if (err) {
+        setLoadError(err.message || organizations("failedToLoad"));
+        setRepos(null);
+      } else {
+        setRepos(data ?? []);
+      }
+      setLoading(false);
+    },
+    [listOrgRepos, org, organizations],
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void (async () => {
+      await fetchRepos(() => cancelled);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, fetchRepos]);
+
+  const registeredNames = new Set((existingProjects ?? []).map((p) => p.repo));
+
+  const handleSubmit = async () => {
+    if (!selectedRepo) return;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    const [, err] = await safeAwait(
+      createProject({ org, repo: selectedRepo, displayName: selectedRepo }),
+    );
+
+    setSubmitting(false);
+
+    if (err) {
+      setSubmitError(err.message || organizations("createError"));
+      toast.error(organizations("createError"));
+      return;
+    }
+
+    toast.success(organizations("createSuccess"));
+    setSelectedRepo(null);
+    onOpenChange(false);
+  };
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setSelectedRepo(null);
+      setSubmitError(null);
+    }
+    onOpenChange(next);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{organizations("addProject")}</DialogTitle>
+          <DialogDescription>
+            {organizations("addProjectDescription")}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          {loadError ? (
+            <div className="space-y-2">
+              <p className="text-destructive text-xs">{loadError}</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void fetchRepos(() => false)}
+              >
+                {common("update")}
+              </Button>
+            </div>
+          ) : (
+            <Select
+              value={selectedRepo ?? undefined}
+              onValueChange={(value) =>
+                setSelectedRepo(typeof value === "string" ? value : null)
+              }
+              disabled={loading || !repos}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue
+                  placeholder={
+                    loading
+                      ? organizations("loadingRepositories")
+                      : organizations("repositoryPlaceholder")
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {(repos ?? []).map((repo) => {
+                  const isRegistered = registeredNames.has(repo.name);
+                  return (
+                    <SelectItem
+                      key={repo.name}
+                      value={repo.name}
+                      disabled={isRegistered}
+                    >
+                      {isRegistered
+                        ? `${repo.name} — ${organizations("alreadyRegistered")}`
+                        : repo.name}
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
+          )}
+
+          {submitError && (
+            <p className="text-destructive text-xs">{submitError}</p>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            disabled={submitting}
+          >
+            {common("cancel")}
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={!selectedRepo || submitting || loading}
+          >
+            {submitting ? common("adding") : common("add")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

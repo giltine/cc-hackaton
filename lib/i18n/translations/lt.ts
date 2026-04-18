@@ -8,6 +8,7 @@ export const lt = {
     modules: "moduliai",
     boards: "kanban",
     issues: "užduotys",
+    organizations: "organizacijos",
   },
   common: {
     loadingData: "Kraunami duomenys...",
@@ -112,6 +113,20 @@ export const lt = {
     modules: "Moduliai",
     boards: "Kanban",
     issues: "Užduotys",
+  },
+  organizations: {
+    title: "Organizacijos",
+    noProjectsYet: "Kol kas nėra projektų.",
+    addProject: "Pridėti projektą",
+    addProjectDescription:
+      "Pasirinkite repozitoriją iš Forgejo, kurią norite pridėti kaip projektą.",
+    selectRepository: "Pasirinkite repozitoriją",
+    repositoryPlaceholder: "Pasirinkite...",
+    alreadyRegistered: "Jau pridėtas",
+    loadingRepositories: "Kraunamos repozitorijos...",
+    failedToLoad: "Nepavyko įkelti repozitorijų",
+    createSuccess: "Projektas sėkmingai pridėtas",
+    createError: "Nepavyko pridėti projekto",
   },
   projects: {
     notFound: "Projektas nerastas.",

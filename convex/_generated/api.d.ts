@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
 import type * as crons from "../crons.js";
 import type * as environments from "../environments.js";
+import type * as forgejo from "../forgejo.js";
 import type * as http from "../http.js";
 import type * as notifications from "../notifications.js";
 import type * as projects from "../projects.js";
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   authOptions: typeof authOptions;
   crons: typeof crons;
   environments: typeof environments;
+  forgejo: typeof forgejo;
   http: typeof http;
   notifications: typeof notifications;
   projects: typeof projects;

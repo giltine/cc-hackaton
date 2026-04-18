@@ -30,6 +30,10 @@ export function useTranslation() {
   );
   const pages = useCallback((key: string) => t(`pages.${key}`, key), [t]);
   const projects = useCallback((key: string) => t(`projects.${key}`, key), [t]);
+  const organizations = useCallback(
+    (key: string) => t(`organizations.${key}`, key),
+    [t],
+  );
   const issues = useCallback((key: string) => t(`issues.${key}`, key), [t]);
 
   return useMemo(
@@ -48,6 +52,7 @@ export function useTranslation() {
       pages,
       issues,
       projects,
+      organizations,
     }),
     [
       t,
@@ -63,6 +68,7 @@ export function useTranslation() {
       pages,
       issues,
       projects,
+      organizations,
     ],
   );
 }
