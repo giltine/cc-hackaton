@@ -6,7 +6,7 @@
  * Phase 3. See docs/stampas-http-api.md Section 5.
  */
 
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
 import {
   internalMutation,
   internalQuery,
@@ -29,6 +29,20 @@ const kindValidator = v.union(
   v.literal("rebuild"),
   v.literal("discard"),
 );
+
+type Kind = Infer<typeof kindValidator>;
+
+const KIND_LABELS: Record<Kind, string> = {
+  run: "Run",
+  fix: "Fix",
+  resume: "Resume",
+  review: "Review",
+  triage: "Triage",
+  unpack: "Unpack",
+  deploy: "Deploy",
+  rebuild: "Rebuild",
+  discard: "Discard",
+};
 
 const paramsValidator = v.object({
   issues: v.optional(v.array(v.number())),
@@ -236,12 +250,14 @@ type CompleteArgs = {
 };
 
 function composeNotificationTitle(
+  kind: Kind,
   slug: string,
   args: CompleteArgs,
 ): string {
-  if (args.state === "completed") return `✅ Run completed: ${slug}`;
-  if (args.state === "failed") return `❌ Run failed: ${slug}`;
-  return `⚠️ Run halted: ${slug}`;
+  const label = KIND_LABELS[kind];
+  if (args.state === "completed") return `✅ ${label} completed: ${slug}`;
+  if (args.state === "failed") return `❌ ${label} failed: ${slug}`;
+  return `⚠️ ${label} halted: ${slug}`;
 }
 
 function composeNotificationBody(
@@ -289,7 +305,7 @@ async function insertTerminalNotification(
   params: {
     batchRunId: Id<"batchRuns">;
     slug: string;
-    row: { params: { issues?: number[] } };
+    row: { kind: Kind; params: { issues?: number[] } };
     args: CompleteArgs;
     now: number;
   },
@@ -304,7 +320,7 @@ async function insertTerminalNotification(
   await ctx.db.insert("notifications", {
     kind,
     batchRunId,
-    title: composeNotificationTitle(slug, args),
+    title: composeNotificationTitle(row.kind, slug, args),
     body: composeNotificationBody(slug, row, args),
     deliveredTo: [],
     createdAt: now,
