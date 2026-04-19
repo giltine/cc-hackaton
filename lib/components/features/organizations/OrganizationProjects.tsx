@@ -44,11 +44,19 @@ export function OrganizationProjects({ org }: Props) {
     });
   }, [projects]);
 
-  useEffect(() => {
-    // Reset on org change so the previous org's PRs don't leak through
-    // if two orgs share a repo.
+  // Reset when the org or repo set changes so the previous org's PRs don't
+  // leak through if two orgs share a repo.
+  const resetKey =
+    uniqueRepos === null
+      ? `${org}:pending`
+      : `${org}:${uniqueRepos.map((r) => repoKey(r.org, r.repo)).join(",")}`;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (resetKey !== prevResetKey) {
     setPullRequestsByRepo(null);
+    setPrevResetKey(resetKey);
+  }
 
+  useEffect(() => {
     if (uniqueRepos === null) return;
     if (uniqueRepos.length === 0) {
       setPullRequestsByRepo({});
