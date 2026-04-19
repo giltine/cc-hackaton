@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
 /**
@@ -67,7 +67,7 @@ export const create = mutation({
       .withIndex("by_org_repo", (q) => q.eq("org", org).eq("repo", repo))
       .first();
     if (existing) {
-      throw new Error(`Project ${org}/${repo} is already registered`);
+      throw new ConvexError({ code: "ALREADY_EXISTS", entity: "project" });
     }
     const now = Date.now();
     return await ctx.db.insert("projects", {
