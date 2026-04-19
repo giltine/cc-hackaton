@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { useAction, useMutation, useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
   GitPullRequestIcon,
   Loading03Icon,
@@ -12,6 +11,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
+import type { ForgejoPullRequestSummary } from "@/convex/forgejo";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
@@ -26,44 +26,14 @@ import {
 
 type Props = {
   project: Doc<"projects">;
-};
-
-type PullRequest = {
-  number: number;
-  title: string;
-  htmlUrl: string;
-  updatedAt: number;
+  // null = PRs still loading; [] = loaded with no open PRs or fetch failed
+  pullRequests: ForgejoPullRequestSummary[] | null;
 };
 
 const IN_FLIGHT_STATES = new Set(["pending", "claimed", "running"]);
 
-export function ProjectCard({ project }: Props) {
+export function ProjectCard({ project, pullRequests }: Props) {
   const { projectCard } = useTranslation();
-  const listOpenPullRequests = useAction(api.forgejo.listOpenPullRequests);
-
-  const [pullRequests, setPullRequests] = useState<PullRequest[] | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const [data, err] = await safeAwait(
-        listOpenPullRequests({ org: project.org, repo: project.repo }),
-      );
-      if (cancelled) return;
-      if (err) {
-        console.error(
-          `Failed to load PRs for ${project.org}/${project.repo}:`,
-          err,
-        );
-        setPullRequests([]);
-        return;
-      }
-      setPullRequests(data ?? []);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [listOpenPullRequests, project.org, project.repo]);
 
   return (
     <Card size="sm">
@@ -96,7 +66,7 @@ export function ProjectCard({ project }: Props) {
 
 type PullRequestSubCardProps = {
   projectId: Doc<"projects">["_id"];
-  pr: PullRequest;
+  pr: ForgejoPullRequestSummary;
   t: (key: string) => string;
 };
 

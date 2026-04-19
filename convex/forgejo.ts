@@ -88,6 +88,79 @@ export type ForgejoPullRequestSummary = {
   updatedAt: number;
 };
 
+const repoKey = (org: string, repo: string) => `${org}/${repo}`;
+
+async function fetchOpenPullRequests(
+  baseUrl: string,
+  token: string,
+  org: string,
+  repo: string,
+): Promise<ForgejoPullRequestSummary[]> {
+  const results: ForgejoPullRequestSummary[] = [];
+  let page = 1;
+  const limit = 50;
+  const maxPages = 20;
+
+  // Paginate until Forgejo returns fewer than `limit` rows
+  while (true) {
+    const url = new URL(`${baseUrl}/api/v1/repos/${org}/${repo}/pulls`);
+    url.searchParams.set("state", "open");
+    url.searchParams.set("limit", String(limit));
+    url.searchParams.set("page", String(page));
+    url.searchParams.set("sort", "recentupdate");
+
+    const res = await fetch(url.toString(), {
+      headers: {
+        Authorization: `token ${token}`,
+        Accept: "application/json",
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(
+        `Forgejo /repos/${org}/${repo}/pulls failed: ${res.status} ${res.statusText}`,
+      );
+    }
+
+    const batch = (await res.json()) as Array<{
+      number: number;
+      title: string;
+      html_url: string;
+      updated_at: string;
+      state: string;
+    }>;
+
+    for (const pr of batch) {
+      if (pr.state !== "open") continue;
+      let updatedAt = Date.parse(pr.updated_at);
+      if (Number.isNaN(updatedAt)) {
+        console.warn(
+          `Forgejo PR ${org}/${repo}#${pr.number} has unparseable updated_at: ${pr.updated_at}`,
+        );
+        updatedAt = Date.now();
+      }
+      results.push({
+        number: pr.number,
+        title: pr.title,
+        htmlUrl: pr.html_url,
+        updatedAt,
+      });
+    }
+
+    if (batch.length < limit) break;
+    page++;
+    if (page > maxPages) {
+      throw new Error(
+        `Forgejo /repos/${org}/${repo}/pulls pagination exceeded safety cap ` +
+          `of ${maxPages} pages (${maxPages * limit} PRs). ` +
+          `Raise maxPages in fetchOpenPullRequests if this is expected.`,
+      );
+    }
+  }
+
+  return results.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
 export const listOpenPullRequests = action({
   args: { org: v.string(), repo: v.string() },
   handler: async (
@@ -107,68 +180,49 @@ export const listOpenPullRequests = action({
       );
     }
 
-    const results: ForgejoPullRequestSummary[] = [];
-    let page = 1;
-    const limit = 50;
-    const maxPages = 20;
+    return fetchOpenPullRequests(baseUrl, token, org, repo);
+  },
+});
 
-    // Paginate until Forgejo returns fewer than `limit` rows
-    while (true) {
-      const url = new URL(`${baseUrl}/api/v1/repos/${org}/${repo}/pulls`);
-      url.searchParams.set("state", "open");
-      url.searchParams.set("limit", String(limit));
-      url.searchParams.set("page", String(page));
-      url.searchParams.set("sort", "recentupdate");
-
-      const res = await fetch(url.toString(), {
-        headers: {
-          Authorization: `token ${token}`,
-          Accept: "application/json",
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error(
-          `Forgejo /repos/${org}/${repo}/pulls failed: ${res.status} ${res.statusText}`,
-        );
-      }
-
-      const batch = (await res.json()) as Array<{
-        number: number;
-        title: string;
-        html_url: string;
-        updated_at: string;
-        state: string;
-      }>;
-
-      for (const pr of batch) {
-        if (pr.state !== "open") continue;
-        let updatedAt = Date.parse(pr.updated_at);
-        if (Number.isNaN(updatedAt)) {
-          console.warn(
-            `Forgejo PR ${org}/${repo}#${pr.number} has unparseable updated_at: ${pr.updated_at}`,
-          );
-          updatedAt = Date.now();
-        }
-        results.push({
-          number: pr.number,
-          title: pr.title,
-          htmlUrl: pr.html_url,
-          updatedAt,
-        });
-      }
-
-      if (batch.length < limit) break;
-      page++;
-      if (page > maxPages) {
-        throw new Error(
-          `Forgejo /repos/${org}/${repo}/pulls pagination exceeded safety cap ` +
-            `of ${maxPages} pages (${maxPages * limit} PRs). ` +
-            `Raise maxPages in listOpenPullRequests if this is expected.`,
-        );
-      }
+// Batched variant: fetches PRs for multiple repos in a single call.
+// Returns a map keyed by `org/repo` so callers can look up PRs per project
+// without firing one action per ProjectCard on the org page.
+export const listOpenPullRequestsForRepos = action({
+  args: {
+    repos: v.array(v.object({ org: v.string(), repo: v.string() })),
+  },
+  handler: async (
+    ctx,
+    { repos },
+  ): Promise<Record<string, ForgejoPullRequestSummary[]>> => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
     }
 
-    return results.sort((a, b) => b.updatedAt - a.updatedAt);
+    const baseUrl = process.env.FORGEJO_URL;
+    const token = process.env.FORGEJO_TOKEN;
+    if (!baseUrl || !token) {
+      throw new Error(
+        "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
+      );
+    }
+
+    // Dedupe: multiple projects can point at the same repo
+    const unique = new Map<string, { org: string; repo: string }>();
+    for (const r of repos) {
+      unique.set(repoKey(r.org, r.repo), r);
+    }
+
+    const entries = await Promise.all(
+      Array.from(unique.values()).map(
+        async ({ org, repo }): Promise<[string, ForgejoPullRequestSummary[]]> => {
+          const prs = await fetchOpenPullRequests(baseUrl, token, org, repo);
+          return [repoKey(org, repo), prs];
+        },
+      ),
+    );
+
+    return Object.fromEntries(entries);
   },
 });
