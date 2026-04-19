@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { channelValidator } from "./notificationChannels";
 
 export default defineSchema({
   projects: defineTable({
@@ -133,13 +134,7 @@ export default defineSchema({
         }),
       ),
     ),
-    deliveredTo: v.array(
-      v.union(
-        v.literal("cc"),
-        v.literal("telegram"),
-        v.literal("ntfy"),
-      ),
-    ),
+    deliveredTo: v.array(channelValidator),
     readAt: v.optional(v.number()),
     createdAt: v.number(),
   })

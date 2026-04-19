@@ -1,20 +1,6 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
-
-const channelValidator = v.union(
-  v.literal("cc"),
-  v.literal("telegram"),
-  v.literal("ntfy"),
-);
-
-// Active delivery channels — the drain in markDelivered fires once every
-// active channel has acked. Expand this list as new consumers come online:
-//   - "cc":      Phase 1 CC frontend notifications (not yet implemented)
-//   - "ntfy":    tracked in giltine/vairas#9 (not yet deployed)
-// Keeping this list accurate to what's actually consuming is load-bearing:
-// listing a channel that never acks means readAt is never set, the row
-// never drops out of by_unread, and the notification queue fails to drain.
-const ALL_CHANNELS = ["telegram"] as const;
+import { ALL_CHANNELS, channelValidator } from "./notificationChannels";
 
 const notificationValidator = v.object({
   _id: v.id("notifications"),
