@@ -7,6 +7,8 @@ const channelValidator = v.union(
   v.literal("ntfy"),
 );
 
+const ALL_CHANNELS = ["cc", "telegram", "ntfy"] as const;
+
 const notificationValidator = v.object({
   _id: v.id("notifications"),
   _creationTime: v.number(),
@@ -54,8 +56,9 @@ export const listUndelivered = query({
 
 /**
  * Mark a notification as delivered to `channel`. Idempotent — safe to
- * retry if a delivery ack races. Does not set `readAt`; that is a
- * separate user-action concern.
+ * retry if a delivery ack races. Once `deliveredTo` covers every channel
+ * in `ALL_CHANNELS`, automatically sets `readAt` so the row drops out of
+ * `by_unread` and the queue drains.
  */
 export const markDelivered = mutation({
   args: {
@@ -71,8 +74,12 @@ export const markDelivered = mutation({
     if (row.deliveredTo.includes(channel)) {
       return null;
     }
+    const deliveredTo = [...row.deliveredTo, channel];
     await ctx.db.patch(id, {
-      deliveredTo: [...row.deliveredTo, channel],
+      deliveredTo,
+      ...(deliveredTo.length === ALL_CHANNELS.length
+        ? { readAt: Date.now() }
+        : {}),
     });
     return null;
   },
