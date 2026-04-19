@@ -72,7 +72,6 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
     return () => {
       // Cancel any in-flight fetch (effect-triggered or retry-triggered) by
       // bumping the shared token so its stale check short-circuits.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       fetchTokenRef.current++;
     };
   }, [open, fetchRepos]);
