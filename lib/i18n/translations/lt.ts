@@ -124,6 +124,7 @@ export const lt = {
     repositoryPlaceholder: "Pasirinkite...",
     alreadyRegistered: "Jau pridėtas",
     loadingRepositories: "Kraunamos repozitorijos...",
+    checkingRegistered: "Tikrinami pridėti projektai...",
     failedToLoad: "Nepavyko įkelti repozitorijų",
     createSuccess: "Projektas sėkmingai pridėtas",
     createError: "Nepavyko pridėti projekto",

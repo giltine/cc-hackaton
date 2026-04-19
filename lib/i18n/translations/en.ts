@@ -126,6 +126,7 @@ export const en: Translations = {
     repositoryPlaceholder: "Choose one...",
     alreadyRegistered: "Already registered",
     loadingRepositories: "Loading repositories...",
+    checkingRegistered: "Checking registered projects...",
     failedToLoad: "Failed to load repositories",
     createSuccess: "Project added",
     createError: "Failed to add project",

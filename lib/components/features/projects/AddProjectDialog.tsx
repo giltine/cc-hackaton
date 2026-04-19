@@ -143,7 +143,9 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
                   placeholder={
                     loading
                       ? organizations("loadingRepositories")
-                      : organizations("repositoryPlaceholder")
+                      : existingProjects === undefined
+                        ? organizations("checkingRegistered")
+                        : organizations("repositoryPlaceholder")
                   }
                 />
               </SelectTrigger>
