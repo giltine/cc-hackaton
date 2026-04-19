@@ -7,6 +7,15 @@ const channelValidator = v.union(
   v.literal("ntfy"),
 );
 
+// Active delivery channels — the drain in markDelivered fires once every
+// active channel has acked. Expand this list as new consumers come online:
+//   - "cc":      Phase 1 CC frontend notifications (not yet implemented)
+//   - "ntfy":    tracked in giltine/vairas#9 (not yet deployed)
+// Keeping this list accurate to what's actually consuming is load-bearing:
+// listing a channel that never acks means readAt is never set, the row
+// never drops out of by_unread, and the notification queue fails to drain.
+const ALL_CHANNELS = ["telegram"] as const;
+
 const notificationValidator = v.object({
   _id: v.id("notifications"),
   _creationTime: v.number(),
@@ -54,8 +63,9 @@ export const listUndelivered = query({
 
 /**
  * Mark a notification as delivered to `channel`. Idempotent — safe to
- * retry if a delivery ack races. Does not set `readAt`; that is a
- * separate user-action concern.
+ * retry if a delivery ack races. Once `deliveredTo` covers every channel
+ * in `ALL_CHANNELS`, automatically sets `readAt` so the row drops out of
+ * `by_unread` and the queue drains.
  */
 export const markDelivered = mutation({
   args: {
@@ -71,8 +81,12 @@ export const markDelivered = mutation({
     if (row.deliveredTo.includes(channel)) {
       return null;
     }
+    const deliveredTo = [...row.deliveredTo, channel];
     await ctx.db.patch(id, {
-      deliveredTo: [...row.deliveredTo, channel],
+      deliveredTo,
+      ...(deliveredTo.length === ALL_CHANNELS.length
+        ? { readAt: Date.now() }
+        : {}),
     });
     return null;
   },
