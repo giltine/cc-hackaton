@@ -68,11 +68,12 @@ export const markDelivered = mutation({
       return null;
     }
     const deliveredTo = [...row.deliveredTo, channel];
+    const fullyDelivered = ALL_CHANNELS.every((ch) =>
+      deliveredTo.includes(ch),
+    );
     await ctx.db.patch(id, {
       deliveredTo,
-      ...(deliveredTo.length === ALL_CHANNELS.length
-        ? { readAt: Date.now() }
-        : {}),
+      ...(fullyDelivered ? { readAt: Date.now() } : {}),
     });
     return null;
   },
