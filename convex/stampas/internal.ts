@@ -519,3 +519,35 @@ export const notificationsMarkDelivered = internalMutation({
     return null;
   },
 });
+
+/**
+ * One-shot migration: backfill `readAt` on rows that are already fully
+ * delivered to every channel in `ALL_CHANNELS` but predate the drain
+ * logic in `notificationsMarkDelivered`. Without this, those rows sit in
+ * `by_unread` forever and saturate `notificationsListUndelivered`'s take
+ * window, starving newer undelivered rows. Safe to re-run; also drains
+ * rows that become newly fully-delivered if `ALL_CHANNELS` is expanded.
+ */
+export const notificationsBackfillReadAt = internalMutation({
+  args: {},
+  returns: v.object({
+    scanned: v.number(),
+    patched: v.number(),
+  }),
+  handler: async (ctx) => {
+    const unread = await ctx.db
+      .query("notifications")
+      .withIndex("by_unread", (q) => q.eq("readAt", undefined))
+      .collect();
+    let patched = 0;
+    for (const row of unread) {
+      const fullyDelivered = ALL_CHANNELS.every((channel) =>
+        row.deliveredTo.includes(channel),
+      );
+      if (!fullyDelivered) continue;
+      await ctx.db.patch(row._id, { readAt: row.createdAt });
+      patched++;
+    }
+    return { scanned: unread.length, patched };
+  },
+});
