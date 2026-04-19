@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -45,31 +45,34 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchRepos = useCallback(
-    async (isCancelled: () => boolean) => {
-      setLoading(true);
-      setLoadError(null);
-      const [data, err] = await safeAwait(listOrgRepos({ org }));
-      if (isCancelled()) return;
-      if (err) {
-        setLoadError(err.message || organizations("failedToLoad"));
-        setRepos(null);
-      } else {
-        setRepos(data ?? []);
-      }
-      setLoading(false);
-    },
-    [listOrgRepos, org, organizations],
-  );
+  const fetchTokenRef = useRef(0);
+
+  const fetchRepos = useCallback(async () => {
+    const token = ++fetchTokenRef.current;
+    const isStale = () => fetchTokenRef.current !== token;
+
+    setLoading(true);
+    setLoadError(null);
+    const [data, err] = await safeAwait(listOrgRepos({ org }));
+    if (isStale()) return;
+    if (err) {
+      setLoadError(err.message || organizations("failedToLoad"));
+      setRepos(null);
+    } else {
+      setRepos(data ?? []);
+    }
+    setLoading(false);
+  }, [listOrgRepos, org, organizations]);
 
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
     void (async () => {
-      await fetchRepos(() => cancelled);
+      await fetchRepos();
     })();
     return () => {
-      cancelled = true;
+      // Cancel any in-flight fetch (effect-triggered or retry-triggered) by
+      // bumping the shared token so its stale check short-circuits.
+      fetchTokenRef.current++;
     };
   }, [open, fetchRepos]);
 
@@ -122,7 +125,7 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => void fetchRepos(() => false)}
+                onClick={() => void fetchRepos()}
               >
                 {common("update")}
               </Button>
@@ -133,7 +136,7 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
               onValueChange={(value) =>
                 setSelectedRepo(typeof value === "string" ? value : null)
               }
-              disabled={loading || !repos}
+              disabled={loading || !repos || existingProjects === undefined}
             >
               <SelectTrigger className="w-full">
                 <SelectValue
@@ -178,7 +181,12 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={!selectedRepo || submitting || loading}
+            disabled={
+              !selectedRepo ||
+              submitting ||
+              loading ||
+              existingProjects === undefined
+            }
           >
             {submitting ? common("adding") : common("add")}
           </Button>
