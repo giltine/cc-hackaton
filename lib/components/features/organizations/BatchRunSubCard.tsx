@@ -37,6 +37,13 @@ export function BatchRunSubCard({ projectId, run, t }: Props) {
   const inFlight = IN_FLIGHT_STATES.has(run.state);
   const failed = run.state === "failed";
 
+  // Once the Convex subscription reflects the new state after a successful
+  // resume/discard, clear `requested` so the buttons work again if the run
+  // transitions back to "failed" later.
+  if (!failed && requested !== null) {
+    setRequested(null);
+  }
+
   const issues = run.params.issues ?? [];
   const issuesLabel = issues.map((n) => `#${n}`).join(",");
 
@@ -50,7 +57,8 @@ export function BatchRunSubCard({ projectId, run, t }: Props) {
       toast.error(err.message || t("enqueueError"));
       return;
     }
-    setRequested(null);
+    // Leave `requested` set so the buttons stay disabled until the Convex
+    // subscription pushes the new state and the `failed` guard hides them.
     toast.success(
       action === "resume" ? t("resumeEnqueued") : t("discardEnqueued"),
     );
