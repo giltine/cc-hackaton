@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Giltinė Command Canvas",
     short_name: "cc",
     description: "System monitoring for Giltinė apps",
