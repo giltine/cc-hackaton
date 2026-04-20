@@ -125,6 +125,15 @@ export default defineSchema({
     .index("by_org_repo", ["org", "repo"])
     .index("by_org_repo_number", ["org", "repo", "number"]),
 
+  // Last-reconciled-at watermark for the client-triggered `reconcileOrg`
+  // action. Rate-limits org-page-mount reconciles so rapid navigation
+  // doesn't hammer Forgejo + Convex. Only written by `reconcileOrg`; the
+  // 10-minute `backfillAll` cron and the webhook path don't touch it.
+  orgReconcileState: defineTable({
+    org: v.string(),
+    lastReconciledAt: v.number(),
+  }).index("by_org", ["org"]),
+
   runLogs: defineTable({
     batchRunId: v.id("batchRuns"),
     chunk: v.string(),
