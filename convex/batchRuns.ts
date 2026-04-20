@@ -208,13 +208,9 @@ async function transitionFailedRunToPending(
     throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
   }
 
-  const row = await ctx.db
-    .query("batchRuns")
-    .withIndex("by_project_kind_state", (q) =>
-      q.eq("projectId", projectId).eq("kind", "run").eq("state", "failed"),
-    )
-    .order("desc")
-    .first();
+  const row = await findMostRecentByProjectKindStates(ctx, projectId, "run", [
+    "failed",
+  ]);
   if (!row) {
     throw new ConvexError({ code: "NO_FAILED_RUN" });
   }
