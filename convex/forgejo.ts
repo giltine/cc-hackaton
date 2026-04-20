@@ -43,9 +43,7 @@ export const listOrgRepos = action({
       });
 
       if (!res.ok) {
-        throw new Error(
-          `Forgejo /orgs/${org}/repos failed: ${res.status} ${res.statusText}`,
-        );
+        throw new Error(await forgejoErrorMessage(`/orgs/${org}/repos`, res));
       }
 
       const batch = (await res.json()) as Array<{
@@ -90,6 +88,28 @@ export type ForgejoPullRequestSummary = {
 
 const repoKey = (org: string, repo: string) => `${org}/${repo}`;
 
+// Forgejo returns JSON error bodies like { message, url } on 4xx/5xx.
+// Surface that body in thrown errors so prod failures don't require a
+// round-trip to inspect the response. Truncated to keep logs bounded.
+const MAX_ERROR_BODY_CHARS = 500;
+async function forgejoErrorMessage(
+  endpoint: string,
+  res: Response,
+): Promise<string> {
+  const base = `Forgejo ${endpoint} failed: ${res.status} ${res.statusText}`;
+  let body = "";
+  try {
+    const trimmed = (await res.text()).trim();
+    body =
+      trimmed.length > MAX_ERROR_BODY_CHARS
+        ? `${trimmed.slice(0, MAX_ERROR_BODY_CHARS)}…`
+        : trimmed;
+  } catch {
+    // body unreadable — fall through with empty body
+  }
+  return body ? `${base} — ${body}` : base;
+}
+
 async function fetchOpenPullRequests(
   baseUrl: string,
   token: string,
@@ -118,7 +138,7 @@ async function fetchOpenPullRequests(
 
     if (!res.ok) {
       throw new Error(
-        `Forgejo /repos/${org}/${repo}/pulls failed: ${res.status} ${res.statusText}`,
+        await forgejoErrorMessage(`/repos/${org}/${repo}/pulls`, res),
       );
     }
 
@@ -228,7 +248,7 @@ export const listOpenIssues = action({
 
       if (!res.ok) {
         throw new Error(
-          `Forgejo /repos/${org}/${repo}/issues failed: ${res.status} ${res.statusText}`,
+          await forgejoErrorMessage(`/repos/${org}/${repo}/issues`, res),
         );
       }
 
