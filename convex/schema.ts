@@ -80,6 +80,8 @@ export default defineSchema({
       tool: v.optional(v.string()),
       skipIssues: v.optional(v.array(v.number())),
       environmentId: v.optional(v.id("environments")),
+      resume: v.optional(v.boolean()),
+      discard: v.optional(v.boolean()),
     }),
     state: v.union(
       v.literal("pending"),
