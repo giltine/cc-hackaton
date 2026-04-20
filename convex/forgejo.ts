@@ -214,13 +214,28 @@ export const listOpenPullRequestsForRepos = action({
       unique.set(repoKey(r.org, r.repo), r);
     }
 
-    const entries = await Promise.all(
-      Array.from(unique.values()).map(
-        async ({ org, repo }): Promise<[string, ForgejoPullRequestSummary[]]> => {
-          const prs = await fetchOpenPullRequests(baseUrl, token, org, repo);
-          return [repoKey(org, repo), prs];
-        },
+    // Use allSettled so one bad repo (4xx/5xx) doesn't black out the PR list
+    // for every other project on the org page. Failed repos are logged and
+    // returned as empty arrays.
+    const uniqueRepos = Array.from(unique.values());
+    const settled = await Promise.allSettled(
+      uniqueRepos.map(({ org, repo }) =>
+        fetchOpenPullRequests(baseUrl, token, org, repo),
       ),
+    );
+
+    const entries = uniqueRepos.map(
+      ({ org, repo }, i): [string, ForgejoPullRequestSummary[]] => {
+        const result = settled[i];
+        if (result.status === "fulfilled") {
+          return [repoKey(org, repo), result.value];
+        }
+        console.error(
+          `Failed to fetch PRs for ${repoKey(org, repo)}:`,
+          result.reason,
+        );
+        return [repoKey(org, repo), []];
+      },
     );
 
     return Object.fromEntries(entries);
