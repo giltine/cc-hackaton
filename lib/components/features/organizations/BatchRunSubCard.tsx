@@ -50,6 +50,7 @@ export function BatchRunSubCard({ projectId, run, t }: Props) {
       toast.error(err.message || t("enqueueError"));
       return;
     }
+    setRequested(null);
     toast.success(
       kind === "resume" ? t("resumeEnqueued") : t("discardEnqueued"),
     );
