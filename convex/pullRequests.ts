@@ -174,9 +174,7 @@ async function reconcileProjects(
   const baseUrl = process.env.FORGEJO_URL;
   const token = process.env.FORGEJO_TOKEN;
   if (!baseUrl || !token) {
-    throw new Error(
-      "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
-    );
+    throw new ConvexError({ code: "CONFIG_MISSING" });
   }
 
   const projects = await ctx.runQuery(internal.pullRequests._listProjects, {
