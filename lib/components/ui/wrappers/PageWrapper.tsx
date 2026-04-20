@@ -9,7 +9,6 @@ export function PageWrapper({
 }) {
   return (
     <div
-      data-functag="page-wrapper"
       className={cn("@container/page", className)}
       style={{ minHeight: "calc(100vh - 16rem)" }}
     >

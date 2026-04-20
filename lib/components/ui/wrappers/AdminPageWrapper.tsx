@@ -14,7 +14,7 @@ export function AdminPageWrapper({
   showLastBreadcrumb?: boolean;
 }) {
   return (
-    <PageWrapper data-functag="admin-page-wrapper">
+    <PageWrapper>
       {breadcrumbs && (
         <div>
           <Breadcrumbs showLastBreadcrumb={showLastBreadcrumb} />
