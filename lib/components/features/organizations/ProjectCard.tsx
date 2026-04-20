@@ -40,13 +40,14 @@ export function ProjectCard({ project }: Props) {
   const activeRun = useQuery(api.batchRuns.activeRunByProject, {
     projectId: project._id,
   });
-  const pullRequests = useQuery(api.pullRequests.listByOrgRepo, {
-    org: project.org,
-    repo: project.repo,
-  });
 
   // `projects.org` is stored as `v.string()`; all writers thread an `Org`.
   const org = project.org as Org;
+
+  const pullRequests = useQuery(api.pullRequests.listByOrgRepo, {
+    org,
+    repo: project.repo,
+  });
 
   return (
     <Card size="sm">
