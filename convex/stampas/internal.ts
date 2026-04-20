@@ -21,13 +21,11 @@ import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 const kindValidator = v.union(
   v.literal("run"),
   v.literal("fix"),
-  v.literal("resume"),
   v.literal("review"),
   v.literal("triage"),
   v.literal("unpack"),
   v.literal("deploy"),
   v.literal("rebuild"),
-  v.literal("discard"),
 );
 
 type Kind = Infer<typeof kindValidator>;
@@ -35,13 +33,11 @@ type Kind = Infer<typeof kindValidator>;
 const KIND_LABELS: Record<Kind, string> = {
   run: "Run",
   fix: "Fix",
-  resume: "Resume",
   review: "Review",
   triage: "Triage",
   unpack: "Unpack",
   deploy: "Deploy",
   rebuild: "Rebuild",
-  discard: "Discard",
 };
 
 const paramsValidator = v.object({

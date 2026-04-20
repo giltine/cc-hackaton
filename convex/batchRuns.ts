@@ -30,13 +30,11 @@ import { authComponent } from "./auth";
 const kindValidator = v.union(
   v.literal("run"),
   v.literal("fix"),
-  v.literal("resume"),
   v.literal("review"),
   v.literal("triage"),
   v.literal("unpack"),
   v.literal("deploy"),
   v.literal("rebuild"),
-  v.literal("discard"),
 );
 
 const paramsValidator = v.object({
