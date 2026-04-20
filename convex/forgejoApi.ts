@@ -82,20 +82,25 @@ export async function fetchForgejoUsernameByEmail(
     data: Array<{ login: string; email?: string | null }>;
   };
 
-  // Hits but no `email` fields = token lacks admin scope (see JSDoc).
-  // Log once so the root cause surfaces instead of every caller
-  // silently degrading to NOT_ORG_MEMBER.
+  // Heuristic admin-scope diagnostic: a non-admin token receives results
+  // with the `email` field omitted entirely (`undefined`), whereas an
+  // admin token sees `email: null` for users with no email set. Require
+  // multiple hits all missing the field to reduce false positives from
+  // narrow `q` matches against system/bot accounts. Log once so the root
+  // cause surfaces instead of every caller silently degrading to
+  // NOT_ORG_MEMBER.
   if (
     !loggedMissingEmailScope &&
-    body.data.length > 0 &&
-    body.data.every((u) => typeof u.email !== "string")
+    body.data.length >= 2 &&
+    body.data.every((u) => u.email === undefined)
   ) {
     loggedMissingEmailScope = true;
     console.error(
-      "Forgejo /users/search returned results but no `email` fields — " +
-        "FORGEJO_TOKEN likely lacks admin scope. Email-based user " +
-        "resolution cannot succeed until the token is regenerated as " +
-        "a site-admin token. See README 'Forgejo integration'.",
+      "Forgejo /users/search returned results with no `email` fields — " +
+        "FORGEJO_TOKEN likely lacks admin scope (or, less likely, every " +
+        "matched user has no email set). Email-based user resolution " +
+        "cannot succeed until the token is regenerated as a site-admin " +
+        "token. See README 'Forgejo integration'.",
     );
   }
 
