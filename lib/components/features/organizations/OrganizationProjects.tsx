@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useQuery } from "convex/react";
+import { useEffect, useState } from "react";
+import { useAction, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
@@ -17,6 +17,16 @@ export function OrganizationProjects({ org }: Props) {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const projects = useQuery(api.projects.listByOrg, { org });
+  const reconcileOrg = useAction(api.pullRequests.reconcileOrg);
+
+  // Safety net for dropped Forgejo webhook deliveries: reconcile this
+  // org's open-PR rows on mount so cards reflect reality immediately
+  // instead of waiting up to 10 minutes for the global cron.
+  useEffect(() => {
+    reconcileOrg({ org }).catch((err) => {
+      console.error(`reconcileOrg(${org}) failed:`, err);
+    });
+  }, [org, reconcileOrg]);
 
   return (
     <div className="p-6 space-y-6">
