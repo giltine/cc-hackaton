@@ -148,6 +148,13 @@ export const lt = {
     noOpenIssues: "Atvirų klausimų nėra",
     run: "Vykdyti",
     runEnqueued: "Paketinis vykdymas įtrauktas į eilę",
+    log: "Žurnalas",
+    resume: "Tęsti",
+    discard: "Atmesti",
+    logDialogTitle: "Vykdymo žurnalas",
+    noLogOutput: "Žurnalo išvesties dar nėra",
+    resumeEnqueued: "Tęsimas įtrauktas į eilę",
+    discardEnqueued: "Atmetimas įtrauktas į eilę",
   },
   projects: {
     notFound: "Projektas nerastas.",

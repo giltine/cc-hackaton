@@ -1,0 +1,115 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+import { useMutation } from "convex/react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  CommandLineIcon,
+  Loading03Icon,
+} from "@hugeicons/core-free-icons";
+import type { FunctionReturnType } from "convex/server";
+
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import { cn, safeAwait } from "@/lib/utils";
+import { Button } from "@/lib/components/shadcn/button";
+import { BatchRunLogDialog } from "./BatchRunLogDialog";
+
+type ActiveRun = NonNullable<
+  FunctionReturnType<typeof api.batchRuns.activeRunByProject>
+>;
+
+type Props = {
+  projectId: Id<"projects">;
+  run: ActiveRun;
+  t: (key: string) => string;
+};
+
+const IN_FLIGHT_STATES = new Set(["pending", "claimed", "running"]);
+
+export function BatchRunSubCard({ projectId, run, t }: Props) {
+  const [logOpen, setLogOpen] = useState(false);
+  const enqueue = useMutation(api.batchRuns.enqueueFromCC);
+
+  const inFlight = IN_FLIGHT_STATES.has(run.state);
+  const failed = run.state === "failed";
+
+  const issues = run.params.issues ?? [];
+  const issuesLabel = issues.map((n) => `#${n}`).join(",");
+
+  const handleEnqueue = async (kind: "resume" | "discard") => {
+    const [, err] = await safeAwait(
+      enqueue({ projectId, kind, params: {} }),
+    );
+    if (err) {
+      toast.error(err.message || t("enqueueError"));
+      return;
+    }
+    toast.success(
+      kind === "resume" ? t("resumeEnqueued") : t("discardEnqueued"),
+    );
+  };
+
+  return (
+    <div className="border-border ring-foreground/10 bg-background flex items-center gap-2 rounded-none border px-2 py-1.5 ring-1">
+      <HugeiconsIcon
+        icon={CommandLineIcon}
+        size={14}
+        className="text-muted-foreground"
+        aria-hidden="true"
+      />
+      <span
+        className={cn(
+          "font-mono tabular-nums text-xs",
+          failed ? "text-destructive" : "text-muted-foreground",
+        )}
+        title={run.errorMessage || undefined}
+      >
+        {run.state}
+        {issuesLabel ? ` ${issuesLabel}` : ""}
+      </span>
+      {inFlight && (
+        <HugeiconsIcon
+          icon={Loading03Icon}
+          size={14}
+          className="text-muted-foreground animate-spin"
+          aria-hidden="true"
+        />
+      )}
+      <Button
+        size="xs"
+        variant="outline"
+        onClick={() => setLogOpen(true)}
+        aria-label={t("log")}
+      >
+        {t("log")}
+      </Button>
+      {failed && (
+        <>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => void handleEnqueue("resume")}
+            aria-label={t("resume")}
+          >
+            {t("resume")}
+          </Button>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => void handleEnqueue("discard")}
+            aria-label={t("discard")}
+          >
+            {t("discard")}
+          </Button>
+        </>
+      )}
+      <BatchRunLogDialog
+        batchRunId={run._id}
+        open={logOpen}
+        onOpenChange={setLogOpen}
+      />
+    </div>
+  );
+}

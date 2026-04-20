@@ -150,6 +150,13 @@ export const en: Translations = {
     noOpenIssues: "No open issues",
     run: "Run",
     runEnqueued: "Batch run enqueued",
+    log: "Log",
+    resume: "Resume",
+    discard: "Discard",
+    logDialogTitle: "Run log",
+    noLogOutput: "No log output yet",
+    resumeEnqueued: "Resume enqueued",
+    discardEnqueued: "Discard enqueued",
   },
   projects: {
     notFound: "Project not found.",

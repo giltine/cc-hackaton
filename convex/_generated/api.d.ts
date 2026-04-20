@@ -18,6 +18,7 @@ import type * as http from "../http.js";
 import type * as migrations_consolidateUsers from "../migrations/consolidateUsers.js";
 import type * as notifications from "../notifications.js";
 import type * as projects from "../projects.js";
+import type * as runLogs from "../runLogs.js";
 import type * as stampas_auth from "../stampas/auth.js";
 import type * as stampas_internal from "../stampas/internal.js";
 import type * as stampas_routes from "../stampas/routes.js";
@@ -39,6 +40,7 @@ declare const fullApi: ApiFromModules<{
   "migrations/consolidateUsers": typeof migrations_consolidateUsers;
   notifications: typeof notifications;
   projects: typeof projects;
+  runLogs: typeof runLogs;
   "stampas/auth": typeof stampas_auth;
   "stampas/internal": typeof stampas_internal;
   "stampas/routes": typeof stampas_routes;

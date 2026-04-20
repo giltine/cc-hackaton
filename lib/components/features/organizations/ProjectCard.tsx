@@ -26,6 +26,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/lib/components/shadcn/card";
+import { BatchRunSubCard } from "./BatchRunSubCard";
 import { IssuesDialog } from "./IssuesDialog";
 
 type Props = {
@@ -66,6 +67,13 @@ export function ProjectCard({ project, pullRequests }: Props) {
       </CardHeader>
       <CardContent>
         <div className="flex min-h-10 flex-wrap gap-2">
+          {activeRun && (
+            <BatchRunSubCard
+              projectId={project._id}
+              run={activeRun}
+              t={projectCard}
+            />
+          )}
           {pullRequests?.map((pr) => (
             <PullRequestSubCard
               key={pr.number}
