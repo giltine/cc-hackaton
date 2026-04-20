@@ -141,6 +141,13 @@ export const lt = {
     rebuildEnqueued: "Perkūrimas įtrauktas į eilę",
     enqueueError: "Nepavyko įtraukti į eilę",
     inFlight: "Vykdoma…",
+    issues: "Klausimai",
+    issuesDialogTitle: "Vykdyti klausimus {org}/{repo}",
+    loadingIssues: "Kraunami klausimai…",
+    loadIssuesError: "Nepavyko įkelti klausimų",
+    noOpenIssues: "Atvirų klausimų nėra",
+    run: "Vykdyti",
+    runEnqueued: "Paketinis vykdymas įtrauktas į eilę",
   },
   projects: {
     notFound: "Projektas nerastas.",

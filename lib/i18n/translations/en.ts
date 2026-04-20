@@ -143,6 +143,13 @@ export const en: Translations = {
     rebuildEnqueued: "Rebuild enqueued",
     enqueueError: "Failed to enqueue",
     inFlight: "In progress…",
+    issues: "Issues",
+    issuesDialogTitle: "Run issues for {org}/{repo}",
+    loadingIssues: "Loading issues…",
+    loadIssuesError: "Failed to load issues",
+    noOpenIssues: "No open issues",
+    run: "Run",
+    runEnqueued: "Batch run enqueued",
   },
   projects: {
     notFound: "Project not found.",

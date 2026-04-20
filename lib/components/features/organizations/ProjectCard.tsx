@@ -1,14 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "convex/react";
 import {
   GitPullRequestIcon,
+  Task01Icon,
   Loading03Icon,
   LinkCircle02Icon,
   ReloadIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import type { ForgejoPullRequestSummary } from "@/convex/forgejo";
@@ -23,6 +26,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/lib/components/shadcn/card";
+import { IssuesDialog } from "./IssuesDialog";
 
 type Props = {
   project: Doc<"projects">;
@@ -34,6 +38,9 @@ const IN_FLIGHT_STATES = new Set(["pending", "claimed", "running"]);
 
 export function ProjectCard({ project, pullRequests }: Props) {
   const { projectCard } = useTranslation();
+  const activeRun = useQuery(api.batchRuns.activeRunByProject, {
+    projectId: project._id,
+  });
 
   return (
     <Card size="sm">
@@ -42,11 +49,20 @@ export function ProjectCard({ project, pullRequests }: Props) {
         <CardDescription>
           {project.org}/{project.repo}
         </CardDescription>
-        {project.rebuildable === true && (
-          <CardAction>
-            <RebuildButton projectId={project._id} t={projectCard} />
-          </CardAction>
-        )}
+        <CardAction>
+          <div className="flex items-center gap-2">
+            <IssuesButton
+              projectId={project._id}
+              org={project.org}
+              repo={project.repo}
+              activeRun={activeRun}
+              t={projectCard}
+            />
+            {project.rebuildable === true && (
+              <RebuildButton projectId={project._id} t={projectCard} />
+            )}
+          </div>
+        </CardAction>
       </CardHeader>
       <CardContent>
         <div className="flex min-h-10 flex-wrap gap-2">
@@ -61,6 +77,49 @@ export function ProjectCard({ project, pullRequests }: Props) {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+type ActiveRun = FunctionReturnType<typeof api.batchRuns.activeRunByProject>;
+
+type IssuesButtonProps = {
+  projectId: Doc<"projects">["_id"];
+  org: string;
+  repo: string;
+  activeRun: ActiveRun | undefined;
+  t: (key: string) => string;
+};
+
+function IssuesButton({
+  projectId,
+  org,
+  repo,
+  activeRun,
+  t,
+}: IssuesButtonProps) {
+  const [open, setOpen] = useState(false);
+  const disabled = activeRun !== undefined && activeRun !== null;
+
+  return (
+    <>
+      <Button
+        size="xs"
+        variant="outline"
+        onClick={() => setOpen(true)}
+        disabled={disabled}
+        aria-label={t("issues")}
+      >
+        <HugeiconsIcon icon={Task01Icon} aria-hidden="true" />
+        {t("issues")}
+      </Button>
+      <IssuesDialog
+        projectId={projectId}
+        org={org}
+        repo={repo}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
   );
 }
 
