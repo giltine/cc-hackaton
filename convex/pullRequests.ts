@@ -239,7 +239,14 @@ export const backfillAll = internalAction({
  * navigates in, without waiting for the 10-minute cron tick.
  */
 export const reconcileOrg = action({
-  args: { org: v.string() },
+  args: {
+    org: v.union(
+      v.literal("giltine"),
+      v.literal("kmn"),
+      v.literal("ardi"),
+      v.literal("zoo"),
+    ),
+  },
   returns: reconcileSummaryValidator,
   handler: async (ctx, { org }): Promise<ReconcileSummary> => {
     const user = await authComponent.safeGetAuthUser(ctx);
