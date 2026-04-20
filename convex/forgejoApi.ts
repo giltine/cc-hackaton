@@ -36,14 +36,27 @@ export async function forgejoErrorMessage(
   return body ? `${base} — ${body}` : base;
 }
 
+// One-shot guard for the admin-scope diagnostic below. Module-level
+// state lives for the lifetime of a Convex function instance, which is
+// enough to avoid log spam on a hot path without needing a DB row.
+let loggedMissingEmailScope = false;
+
 /**
- * Look up a Forgejo user's login name by email. Uses the admin-scoped
- * search endpoint (which exposes emails) and filters to an exact
- * (case-insensitive) email match so a fuzzy search hit on another
- * user's name doesn't accidentally resolve. Returns `null` when no
- * Forgejo account matches — the caller should treat that as "not an
- * org member" rather than an error, since users who never signed in
- * to Forgejo won't have an account.
+ * Look up a Forgejo user's login name by email.
+ *
+ * ⚠️ Requires an **admin-scoped** `FORGEJO_TOKEN`. Forgejo's
+ * `/users/search` response only includes `email` fields when the
+ * caller is a site admin. A non-admin token returns results without
+ * emails, the filter below never matches, and every caller of
+ * `assertOrgMember` ends up with `NOT_ORG_MEMBER` — effectively
+ * locking out the entire user base. See README "Forgejo integration"
+ * for token scope setup.
+ *
+ * Filters to an exact (case-insensitive) email match so a fuzzy search
+ * hit on another user's name doesn't accidentally resolve. Returns
+ * `null` when no Forgejo account matches — the caller should treat
+ * that as "not an org member" rather than an error, since users who
+ * never signed in to Forgejo won't have an account.
  */
 export async function fetchForgejoUsernameByEmail(
   baseUrl: string,
@@ -68,6 +81,23 @@ export async function fetchForgejoUsernameByEmail(
   const body = (await res.json()) as {
     data: Array<{ login: string; email?: string | null }>;
   };
+
+  // Hits but no `email` fields = token lacks admin scope (see JSDoc).
+  // Log once so the root cause surfaces instead of every caller
+  // silently degrading to NOT_ORG_MEMBER.
+  if (
+    !loggedMissingEmailScope &&
+    body.data.length > 0 &&
+    body.data.every((u) => typeof u.email !== "string")
+  ) {
+    loggedMissingEmailScope = true;
+    console.error(
+      "Forgejo /users/search returned results but no `email` fields — " +
+        "FORGEJO_TOKEN likely lacks admin scope. Email-based user " +
+        "resolution cannot succeed until the token is regenerated as " +
+        "a site-admin token. See README 'Forgejo integration'.",
+    );
+  }
 
   const target = email.toLowerCase();
   const match = body.data.find(
