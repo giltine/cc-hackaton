@@ -57,11 +57,7 @@ export function OrganizationProjects({ org }: Props) {
   }
 
   useEffect(() => {
-    if (uniqueRepos === null) return;
-    if (uniqueRepos.length === 0) {
-      setPullRequestsByRepo({});
-      return;
-    }
+    if (uniqueRepos === null || uniqueRepos.length === 0) return;
     let cancelled = false;
     void (async () => {
       const [data, err] = await safeAwait(
