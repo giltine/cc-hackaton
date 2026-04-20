@@ -1,10 +1,17 @@
 import { httpRouter, type PublicHttpAction } from "convex/server";
 import { authComponent, createAuth } from "./auth";
+import { forgejoWebhook } from "./forgejoWebhooks/http";
 import * as stampas from "./stampas/routes";
 
 const http = httpRouter();
 
 authComponent.registerRoutes(http, createAuth);
+
+http.route({
+  path: "/api/forgejo/webhook",
+  method: "POST",
+  handler: forgejoWebhook,
+});
 
 const stampasRoutes: Array<[string, PublicHttpAction]> = [
   ["/api/stampas/ping", stampas.ping],

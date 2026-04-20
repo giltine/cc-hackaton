@@ -107,6 +107,24 @@ export default defineSchema({
     .index("by_project_kind_state", ["projectId", "kind", "state"])
     .index("by_pr_number", ["projectId", "prNumber"]),
 
+  // Mirror of open pull requests across every tracked project. Rows are
+  // kept fresh by the Forgejo org webhook handler in
+  // `convex/forgejoWebhooks/` — `opened`/`reopened`/`edited`/`synchronized`
+  // upsert a row, `closed` deletes it. There is no `state` column because
+  // closed PRs never live here. `syncedAt` is Date.now() at write time so
+  // we can spot drift between webhook delivery and `forgejoUpdatedAt`.
+  pullRequests: defineTable({
+    org: v.string(),
+    repo: v.string(),
+    number: v.number(),
+    title: v.string(),
+    htmlUrl: v.string(),
+    forgejoUpdatedAt: v.number(),
+    syncedAt: v.number(),
+  })
+    .index("by_org_repo", ["org", "repo"])
+    .index("by_org_repo_number", ["org", "repo", "number"]),
+
   runLogs: defineTable({
     batchRunId: v.id("batchRuns"),
     chunk: v.string(),
