@@ -184,6 +184,91 @@ export const listOpenPullRequests = action({
   },
 });
 
+export type ForgejoIssueSummary = {
+  number: number;
+  title: string;
+  labels: Array<{ name: string; color: string }>;
+};
+
+export const listOpenIssues = action({
+  args: { org: v.string(), repo: v.string() },
+  handler: async (ctx, { org, repo }): Promise<ForgejoIssueSummary[]> => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
+    }
+
+    const baseUrl = process.env.FORGEJO_URL;
+    const token = process.env.FORGEJO_TOKEN;
+    if (!baseUrl || !token) {
+      throw new Error(
+        "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
+      );
+    }
+
+    const results: ForgejoIssueSummary[] = [];
+    let page = 1;
+    const limit = 50;
+    const maxPages = 20;
+
+    // Paginate until Forgejo returns fewer than `limit` rows
+    while (true) {
+      const url = new URL(`${baseUrl}/api/v1/repos/${org}/${repo}/issues`);
+      url.searchParams.set("state", "open");
+      url.searchParams.set("type", "issues");
+      url.searchParams.set("limit", String(limit));
+      url.searchParams.set("page", String(page));
+
+      const res = await fetch(url.toString(), {
+        headers: {
+          Authorization: `token ${token}`,
+          Accept: "application/json",
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(
+          `Forgejo /repos/${org}/${repo}/issues failed: ${res.status} ${res.statusText}`,
+        );
+      }
+
+      const batch = (await res.json()) as Array<{
+        number: number;
+        title: string;
+        state: string;
+        pull_request: unknown;
+        labels: Array<{ name: string; color: string }> | null;
+      }>;
+
+      for (const issue of batch) {
+        if (issue.state !== "open") continue;
+        // Defense-in-depth: type=issues should exclude PRs, but double-check.
+        if (issue.pull_request != null) continue;
+        results.push({
+          number: issue.number,
+          title: issue.title,
+          labels: (issue.labels ?? []).map((l) => ({
+            name: l.name,
+            color: l.color,
+          })),
+        });
+      }
+
+      if (batch.length < limit) break;
+      page++;
+      if (page > maxPages) {
+        throw new Error(
+          `Forgejo /repos/${org}/${repo}/issues pagination exceeded safety cap ` +
+            `of ${maxPages} pages (${maxPages * limit} issues). ` +
+            `Raise maxPages in listOpenIssues if this is expected.`,
+        );
+      }
+    }
+
+    return results.sort((a, b) => a.number - b.number);
+  },
+});
+
 // Batched variant: fetches PRs for multiple repos in a single call.
 // Returns a map keyed by `org/repo` so callers can look up PRs per project
 // without firing one action per ProjectCard on the org page.
