@@ -157,6 +157,7 @@ export const en: Translations = {
     noLogOutput: "No log output yet",
     resumeEnqueued: "Resume enqueued",
     discardEnqueued: "Discard enqueued",
+    orgNotTracked: "Organization not tracked",
   },
   projects: {
     notFound: "Project not found.",

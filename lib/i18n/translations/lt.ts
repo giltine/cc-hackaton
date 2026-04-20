@@ -155,6 +155,7 @@ export const lt = {
     noLogOutput: "Žurnalo išvesties dar nėra",
     resumeEnqueued: "Tęsimas įtrauktas į eilę",
     discardEnqueued: "Atmetimas įtrauktas į eilę",
+    orgNotTracked: "Organizacija nesekama",
   },
   projects: {
     notFound: "Projektas nerastas.",
