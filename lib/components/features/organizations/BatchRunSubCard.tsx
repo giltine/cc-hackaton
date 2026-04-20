@@ -30,6 +30,7 @@ const IN_FLIGHT_STATES = new Set(["pending", "claimed", "running"]);
 
 export function BatchRunSubCard({ projectId, run, t }: Props) {
   const [logOpen, setLogOpen] = useState(false);
+  const [requested, setRequested] = useState<"resume" | "discard" | null>(null);
   const enqueue = useMutation(api.batchRuns.enqueueFromCC);
 
   const inFlight = IN_FLIGHT_STATES.has(run.state);
@@ -39,10 +40,13 @@ export function BatchRunSubCard({ projectId, run, t }: Props) {
   const issuesLabel = issues.map((n) => `#${n}`).join(",");
 
   const handleEnqueue = async (kind: "resume" | "discard") => {
+    if (requested) return;
+    setRequested(kind);
     const [, err] = await safeAwait(
       enqueue({ projectId, kind, params: {} }),
     );
     if (err) {
+      setRequested(null);
       toast.error(err.message || t("enqueueError"));
       return;
     }
@@ -91,6 +95,7 @@ export function BatchRunSubCard({ projectId, run, t }: Props) {
             size="xs"
             variant="outline"
             onClick={() => void handleEnqueue("resume")}
+            disabled={requested !== null}
             aria-label={t("resume")}
           >
             {t("resume")}
@@ -99,6 +104,7 @@ export function BatchRunSubCard({ projectId, run, t }: Props) {
             size="xs"
             variant="outline"
             onClick={() => void handleEnqueue("discard")}
+            disabled={requested !== null}
             aria-label={t("discard")}
           >
             {t("discard")}
