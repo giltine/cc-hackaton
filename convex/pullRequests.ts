@@ -19,6 +19,7 @@ import {
 import { internal } from "./_generated/api";
 import { authComponent } from "./auth";
 import { fetchOpenPullRequests } from "./forgejoApi";
+import { assertOrgMember } from "./orgMembership";
 
 const pullRequestValidator = v.object({
   _id: v.id("pullRequests"),
@@ -150,6 +151,7 @@ type ReconcileSummary = {
   upserted: number;
   deleted: number;
   failed: number;
+  skipped?: boolean;
 };
 
 const reconcileSummaryValidator = v.object({
@@ -157,6 +159,52 @@ const reconcileSummaryValidator = v.object({
   upserted: v.number(),
   deleted: v.number(),
   failed: v.number(),
+  skipped: v.optional(v.boolean()),
+});
+
+/**
+ * Minimum interval between client-triggered `reconcileOrg` runs for the
+ * same org. Sized to swallow StrictMode double-mounts and rapid
+ * back-and-forth navigation; the 10-minute `backfillAll` cron still
+ * covers longer gaps.
+ */
+const RECONCILE_ORG_MIN_INTERVAL_MS = 60_000;
+
+/**
+ * Atomically claim the reconcile slot for an org — returns `false` if
+ * another call stamped `lastReconciledAt` within
+ * `RECONCILE_ORG_MIN_INTERVAL_MS`. Running inside a mutation serialises
+ * concurrent `reconcileOrg` calls for the same org so only one wins.
+ */
+export const _claimReconcileSlot = internalMutation({
+  args: {
+    org: v.union(
+      v.literal("giltine"),
+      v.literal("kmn"),
+      v.literal("ardi"),
+      v.literal("zoo"),
+    ),
+  },
+  returns: v.boolean(),
+  handler: async (ctx, { org }): Promise<boolean> => {
+    const existing = await ctx.db
+      .query("orgReconcileState")
+      .withIndex("by_org", (q) => q.eq("org", org))
+      .unique();
+    const now = Date.now();
+    if (
+      existing &&
+      now - existing.lastReconciledAt < RECONCILE_ORG_MIN_INTERVAL_MS
+    ) {
+      return false;
+    }
+    if (existing) {
+      await ctx.db.patch(existing._id, { lastReconciledAt: now });
+    } else {
+      await ctx.db.insert("orgReconcileState", { org, lastReconciledAt: now });
+    }
+    return true;
+  },
 });
 
 /**
@@ -174,9 +222,7 @@ async function reconcileProjects(
   const baseUrl = process.env.FORGEJO_URL;
   const token = process.env.FORGEJO_TOKEN;
   if (!baseUrl || !token) {
-    throw new Error(
-      "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
-    );
+    throw new ConvexError({ code: "CONFIG_MISSING" });
   }
 
   const projects = await ctx.runQuery(internal.pullRequests._listProjects, {
@@ -237,14 +283,39 @@ export const backfillAll = internalAction({
  * Per-org variant of `backfillAll`, callable from the client. Fired on
  * org page mount so stale PR rows clear immediately when a user
  * navigates in, without waiting for the 10-minute cron tick.
+ *
+ * Rate-limited per org via `orgReconcileState` — mounts that arrive
+ * within `RECONCILE_ORG_MIN_INTERVAL_MS` of the last run short-circuit
+ * with `skipped: true` and do no Forgejo work. StrictMode double-mounts
+ * and rapid navigation are absorbed silently; the 10-minute
+ * `backfillAll` cron still covers longer outages.
  */
 export const reconcileOrg = action({
-  args: { org: v.string() },
+  args: {
+    org: v.union(
+      v.literal("giltine"),
+      v.literal("kmn"),
+      v.literal("ardi"),
+      v.literal("zoo"),
+    ),
+  },
   returns: reconcileSummaryValidator,
   handler: async (ctx, { org }): Promise<ReconcileSummary> => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new ConvexError({ code: "UNAUTHENTICATED" });
+    // Membership check precedes the slot claim: a non-member that
+    // threw after claiming would lock out members for the 60s window.
+    await assertOrgMember(ctx, org);
+    const claimed = await ctx.runMutation(
+      internal.pullRequests._claimReconcileSlot,
+      { org },
+    );
+    if (!claimed) {
+      return {
+        repos: 0,
+        upserted: 0,
+        deleted: 0,
+        failed: 0,
+        skipped: true,
+      };
     }
     return reconcileProjects(ctx, "reconcileOrg", org);
   },
