@@ -14,7 +14,6 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
-import type { ForgejoPullRequestSummary } from "@/convex/forgejo";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
@@ -31,16 +30,18 @@ import { IssuesDialog } from "./IssuesDialog";
 
 type Props = {
   project: Doc<"projects">;
-  // null = PRs still loading; [] = loaded with no open PRs or fetch failed
-  pullRequests: ForgejoPullRequestSummary[] | null;
 };
 
 const IN_FLIGHT_STATES = new Set(["pending", "claimed", "running"]);
 
-export function ProjectCard({ project, pullRequests }: Props) {
+export function ProjectCard({ project }: Props) {
   const { projectCard } = useTranslation();
   const activeRun = useQuery(api.batchRuns.activeRunByProject, {
     projectId: project._id,
+  });
+  const pullRequests = useQuery(api.pullRequests.listByOrgRepo, {
+    org: project.org,
+    repo: project.repo,
   });
 
   return (
@@ -133,7 +134,7 @@ function IssuesButton({
 
 type PullRequestSubCardProps = {
   projectId: Doc<"projects">["_id"];
-  pr: ForgejoPullRequestSummary;
+  pr: Doc<"pullRequests">;
   t: (key: string) => string;
 };
 

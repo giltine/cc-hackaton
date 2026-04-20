@@ -3,13 +3,7 @@
 import { ConvexError, v } from "convex/values";
 import { action } from "./_generated/server";
 import { authComponent } from "./auth";
-import {
-  fetchOpenPullRequests,
-  forgejoErrorMessage,
-  type ForgejoPullRequestSummary,
-} from "./forgejoApi";
-
-export type { ForgejoPullRequestSummary };
+import { forgejoErrorMessage } from "./forgejoApi";
 
 // Archived repos are filtered out by listOrgRepos, so this summary
 // intentionally omits an `archived` field — every repo here is active.
@@ -83,31 +77,6 @@ export const listOrgRepos = action({
     }
 
     return results.sort((a, b) => a.name.localeCompare(b.name));
-  },
-});
-
-const repoKey = (org: string, repo: string) => `${org}/${repo}`;
-
-export const listOpenPullRequests = action({
-  args: { org: v.string(), repo: v.string() },
-  handler: async (
-    ctx,
-    { org, repo },
-  ): Promise<ForgejoPullRequestSummary[]> => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new ConvexError({ code: "UNAUTHENTICATED" });
-    }
-
-    const baseUrl = process.env.FORGEJO_URL;
-    const token = process.env.FORGEJO_TOKEN;
-    if (!baseUrl || !token) {
-      throw new Error(
-        "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
-      );
-    }
-
-    return fetchOpenPullRequests(baseUrl, token, org, repo);
   },
 });
 
@@ -193,63 +162,5 @@ export const listOpenIssues = action({
     }
 
     return results.sort((a, b) => a.number - b.number);
-  },
-});
-
-// Batched variant: fetches PRs for multiple repos in a single call.
-// Returns a map keyed by `org/repo` so callers can look up PRs per project
-// without firing one action per ProjectCard on the org page.
-export const listOpenPullRequestsForRepos = action({
-  args: {
-    repos: v.array(v.object({ org: v.string(), repo: v.string() })),
-  },
-  handler: async (
-    ctx,
-    { repos },
-  ): Promise<Record<string, ForgejoPullRequestSummary[]>> => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new ConvexError({ code: "UNAUTHENTICATED" });
-    }
-
-    const baseUrl = process.env.FORGEJO_URL;
-    const token = process.env.FORGEJO_TOKEN;
-    if (!baseUrl || !token) {
-      throw new Error(
-        "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
-      );
-    }
-
-    // Dedupe: multiple projects can point at the same repo
-    const unique = new Map<string, { org: string; repo: string }>();
-    for (const r of repos) {
-      unique.set(repoKey(r.org, r.repo), r);
-    }
-
-    // Use allSettled so one bad repo (4xx/5xx) doesn't black out the PR list
-    // for every other project on the org page. Failed repos are logged and
-    // returned as empty arrays.
-    const uniqueRepos = Array.from(unique.values());
-    const settled = await Promise.allSettled(
-      uniqueRepos.map(({ org, repo }) =>
-        fetchOpenPullRequests(baseUrl, token, org, repo),
-      ),
-    );
-
-    const entries = uniqueRepos.map(
-      ({ org, repo }, i): [string, ForgejoPullRequestSummary[]] => {
-        const result = settled[i];
-        if (result.status === "fulfilled") {
-          return [repoKey(org, repo), result.value];
-        }
-        console.error(
-          `Failed to fetch PRs for ${repoKey(org, repo)}:`,
-          result.reason,
-        );
-        return [repoKey(org, repo), []];
-      },
-    );
-
-    return Object.fromEntries(entries);
   },
 });
