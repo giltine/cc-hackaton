@@ -104,6 +104,7 @@ export default defineSchema({
     .index("by_state_created", ["state", "createdAt"])
     .index("by_executor_state", ["executorId", "state"])
     .index("by_project", ["projectId"])
+    .index("by_project_kind_state", ["projectId", "kind", "state"])
     .index("by_pr_number", ["projectId", "prNumber"]),
 
   runLogs: defineTable({
