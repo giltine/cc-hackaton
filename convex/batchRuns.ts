@@ -166,6 +166,59 @@ export const enqueueRebuild = mutation({
   },
 });
 
+/**
+ * Find the current active run for a project, if any. A `kind: "run"` row
+ * counts as "active" whenever it's not in a terminal `completed` or `halted`
+ * state — `failed` stays visible until an explicit discard transitions it to
+ * `halted`, so the subcard keeps displaying the error to the user.
+ */
+async function findActiveRun(ctx: QueryCtx, projectId: Id<"projects">) {
+  const rows = await ctx.db
+    .query("batchRuns")
+    .withIndex("by_project", (q) => q.eq("projectId", projectId))
+    .order("desc")
+    .collect();
+  return (
+    rows.find(
+      (r) =>
+        r.kind === "run" && r.state !== "completed" && r.state !== "halted",
+    ) ?? null
+  );
+}
+
+export const activeRunByProject = query({
+  args: { projectId: v.id("projects") },
+  returns: v.union(
+    v.object({
+      _id: v.id("batchRuns"),
+      state: batchRunStateValidator,
+      createdAt: v.number(),
+      params: v.object({
+        issues: v.optional(v.array(v.number())),
+      }),
+      prNumber: v.optional(v.number()),
+      branchName: v.optional(v.string()),
+      errorMessage: v.optional(v.string()),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, { projectId }) => {
+    const match = await findActiveRun(ctx, projectId);
+    if (!match) return null;
+    return {
+      _id: match._id,
+      state: match.state,
+      createdAt: match.createdAt,
+      params: {
+        issues: match.params.issues,
+      },
+      prNumber: match.prNumber,
+      branchName: match.branchName,
+      errorMessage: match.errorMessage,
+    };
+  },
+});
+
 export const activeRebuildByProject = query({
   args: { projectId: v.id("projects") },
   returns: v.union(
