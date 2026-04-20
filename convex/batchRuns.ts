@@ -30,13 +30,11 @@ import { authComponent } from "./auth";
 const kindValidator = v.union(
   v.literal("run"),
   v.literal("fix"),
-  v.literal("resume"),
   v.literal("review"),
   v.literal("triage"),
   v.literal("unpack"),
   v.literal("deploy"),
   v.literal("rebuild"),
-  v.literal("discard"),
 );
 
 const paramsValidator = v.object({
@@ -208,13 +206,9 @@ async function transitionFailedRunToPending(
     throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
   }
 
-  const row = await ctx.db
-    .query("batchRuns")
-    .withIndex("by_project_kind_state", (q) =>
-      q.eq("projectId", projectId).eq("kind", "run").eq("state", "failed"),
-    )
-    .order("desc")
-    .first();
+  const row = await findMostRecentByProjectKindStates(ctx, projectId, "run", [
+    "failed",
+  ]);
   if (!row) {
     throw new ConvexError({ code: "NO_FAILED_RUN" });
   }

@@ -65,13 +65,11 @@ export default defineSchema({
     kind: v.union(
       v.literal("run"),
       v.literal("fix"),
-      v.literal("resume"),
       v.literal("review"),
       v.literal("triage"),
       v.literal("unpack"),
       v.literal("deploy"),
       v.literal("rebuild"),
-      v.literal("discard"),
     ),
     params: v.object({
       issues: v.optional(v.array(v.number())),
