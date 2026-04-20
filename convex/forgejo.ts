@@ -4,6 +4,7 @@ import { v } from "convex/values";
 import { action } from "./_generated/server";
 import { forgejoErrorMessage } from "./forgejoApi";
 import { assertOrgMember } from "./orgMembership";
+import { orgValidator } from "./orgs";
 
 // Archived repos are filtered out by listOrgRepos, so this summary
 // intentionally omits an `archived` field — every repo here is active.
@@ -16,12 +17,7 @@ export type ForgejoRepoSummary = {
 
 export const listOrgRepos = action({
   args: {
-    org: v.union(
-      v.literal("giltine"),
-      v.literal("kmn"),
-      v.literal("ardi"),
-      v.literal("zoo"),
-    ),
+    org: orgValidator,
   },
   handler: async (ctx, { org }): Promise<ForgejoRepoSummary[]> => {
     await assertOrgMember(ctx, org);
@@ -97,12 +93,7 @@ export type ForgejoIssueSummary = {
 
 export const listOpenIssues = action({
   args: {
-    org: v.union(
-      v.literal("giltine"),
-      v.literal("kmn"),
-      v.literal("ardi"),
-      v.literal("zoo"),
-    ),
+    org: orgValidator,
     repo: v.string(),
   },
   handler: async (ctx, { org, repo }): Promise<ForgejoIssueSummary[]> => {

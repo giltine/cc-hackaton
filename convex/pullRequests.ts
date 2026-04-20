@@ -20,6 +20,7 @@ import { internal } from "./_generated/api";
 import { authComponent } from "./auth";
 import { fetchOpenPullRequests } from "./forgejoApi";
 import { assertOrgMember } from "./orgMembership";
+import { orgValidator } from "./orgs";
 
 const pullRequestValidator = v.object({
   _id: v.id("pullRequests"),
@@ -39,7 +40,7 @@ const pullRequestValidator = v.object({
  * `forgejo:listOpenPullRequests` so the UI can swap without reshuffling.
  */
 export const listByOrgRepo = query({
-  args: { org: v.string(), repo: v.string() },
+  args: { org: orgValidator, repo: v.string() },
   returns: v.array(pullRequestValidator),
   handler: async (ctx, { org, repo }) => {
     const user = await authComponent.safeGetAuthUser(ctx);
@@ -178,12 +179,7 @@ const RECONCILE_ORG_MIN_INTERVAL_MS = 60_000;
  */
 export const _claimReconcileSlot = internalMutation({
   args: {
-    org: v.union(
-      v.literal("giltine"),
-      v.literal("kmn"),
-      v.literal("ardi"),
-      v.literal("zoo"),
-    ),
+    org: orgValidator,
   },
   returns: v.boolean(),
   handler: async (ctx, { org }): Promise<boolean> => {
@@ -292,12 +288,7 @@ export const backfillAll = internalAction({
  */
 export const reconcileOrg = action({
   args: {
-    org: v.union(
-      v.literal("giltine"),
-      v.literal("kmn"),
-      v.literal("ardi"),
-      v.literal("zoo"),
-    ),
+    org: orgValidator,
   },
   returns: reconcileSummaryValidator,
   handler: async (ctx, { org }): Promise<ReconcileSummary> => {
