@@ -9,6 +9,8 @@
 
 import { ConvexError, v } from "convex/values";
 import {
+  action,
+  ActionCtx,
   internalAction,
   internalMutation,
   internalQuery,
@@ -54,15 +56,23 @@ export const listByOrgRepo = query({
 // ---------- backfill internals ----------
 
 export const _listProjects = internalQuery({
-  args: {},
+  args: { org: v.optional(v.string()) },
   returns: v.array(
     v.object({
       org: v.string(),
       repo: v.string(),
     }),
   ),
-  handler: async (ctx): Promise<Array<{ org: string; repo: string }>> => {
-    const projects = await ctx.db.query("projects").collect();
+  handler: async (
+    ctx,
+    { org },
+  ): Promise<Array<{ org: string; repo: string }>> => {
+    const projects = org
+      ? await ctx.db
+          .query("projects")
+          .withIndex("by_org_repo", (q) => q.eq("org", org))
+          .collect()
+      : await ctx.db.query("projects").collect();
     return projects.map((p) => ({ org: p.org, repo: p.repo }));
   },
 });
@@ -135,72 +145,107 @@ export const _replaceForRepo = internalMutation({
   },
 });
 
+type ReconcileSummary = {
+  repos: number;
+  upserted: number;
+  deleted: number;
+  failed: number;
+};
+
+const reconcileSummaryValidator = v.object({
+  repos: v.number(),
+  upserted: v.number(),
+  deleted: v.number(),
+  failed: v.number(),
+});
+
+/**
+ * Shared reconcile loop for `backfillAll` and `reconcileOrg`: fetch
+ * open PRs for each tracked project (optionally filtered to one `org`)
+ * and replace its snapshot via `_replaceForRepo`. `label` is used as a
+ * log prefix so per-project fetch failures can be traced back to the
+ * caller.
+ */
+async function reconcileProjects(
+  ctx: ActionCtx,
+  label: string,
+  org?: string,
+): Promise<ReconcileSummary> {
+  const baseUrl = process.env.FORGEJO_URL;
+  const token = process.env.FORGEJO_TOKEN;
+  if (!baseUrl || !token) {
+    throw new Error(
+      "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
+    );
+  }
+
+  const projects = await ctx.runQuery(internal.pullRequests._listProjects, {
+    org,
+  });
+
+  let upserted = 0;
+  let deleted = 0;
+  let failed = 0;
+
+  for (const { org: projectOrg, repo } of projects) {
+    let prs;
+    try {
+      prs = await fetchOpenPullRequests(baseUrl, token, projectOrg, repo);
+    } catch (err) {
+      failed++;
+      console.error(`${label}: ${projectOrg}/${repo} fetch failed:`, err);
+      continue;
+    }
+
+    const result = await ctx.runMutation(
+      internal.pullRequests._replaceForRepo,
+      {
+        org: projectOrg,
+        repo,
+        prs: prs.map((pr) => ({
+          number: pr.number,
+          title: pr.title,
+          htmlUrl: pr.htmlUrl,
+          forgejoUpdatedAt: pr.updatedAt,
+        })),
+      },
+    );
+    upserted += result.upserted;
+    deleted += result.deleted;
+  }
+
+  return { repos: projects.length, upserted, deleted, failed };
+}
+
 /**
  * Fetch open PRs for every tracked project and reconcile the
  * `pullRequests` table to match. Idempotent — safe to re-run after a
- * webhook outage. Invoke with
- * `bunx convex run pullRequests:backfillAll`.
+ * webhook outage. Invoke manually with
+ * `bunx convex run pullRequests:backfillAll`; the cron in
+ * `convex/crons.ts` also runs this every 10 minutes as a safety net for
+ * dropped webhook deliveries. For per-org reconciliation callable from
+ * the client, see `reconcileOrg`.
  */
 export const backfillAll = internalAction({
   args: {},
-  returns: v.object({
-    repos: v.number(),
-    upserted: v.number(),
-    deleted: v.number(),
-    failed: v.number(),
-  }),
-  handler: async (
-    ctx,
-  ): Promise<{
-    repos: number;
-    upserted: number;
-    deleted: number;
-    failed: number;
-  }> => {
-    const baseUrl = process.env.FORGEJO_URL;
-    const token = process.env.FORGEJO_TOKEN;
-    if (!baseUrl || !token) {
-      throw new Error(
-        "FORGEJO_URL and FORGEJO_TOKEN must be set in Convex env vars",
-      );
+  returns: reconcileSummaryValidator,
+  handler: (ctx): Promise<ReconcileSummary> =>
+    reconcileProjects(ctx, "backfillAll"),
+});
+
+/**
+ * Per-org variant of `backfillAll`, callable from the client. Fired on
+ * org page mount so stale PR rows clear immediately when a user
+ * navigates in, without waiting for the 10-minute cron tick.
+ */
+export const reconcileOrg = action({
+  args: { org: v.string() },
+  returns: reconcileSummaryValidator,
+  handler: async (ctx, { org }): Promise<ReconcileSummary> => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
     }
-
-    const projects = await ctx.runQuery(
-      internal.pullRequests._listProjects,
-      {},
-    );
-
-    let upserted = 0;
-    let deleted = 0;
-    let failed = 0;
-
-    for (const { org, repo } of projects) {
-      let prs;
-      try {
-        prs = await fetchOpenPullRequests(baseUrl, token, org, repo);
-      } catch (err) {
-        failed++;
-        console.error(`backfillAll: ${org}/${repo} fetch failed:`, err);
-        continue;
-      }
-
-      const result = await ctx.runMutation(
-        internal.pullRequests._replaceForRepo,
-        {
-          org,
-          repo,
-          prs: prs.map((pr) => ({
-            number: pr.number,
-            title: pr.title,
-            htmlUrl: pr.htmlUrl,
-            forgejoUpdatedAt: pr.updatedAt,
-          })),
-        },
-      );
-      upserted += result.upserted;
-      deleted += result.deleted;
-    }
-
-    return { repos: projects.length, upserted, deleted, failed };
+    return reconcileProjects(ctx, "reconcileOrg", org);
   },
 });
