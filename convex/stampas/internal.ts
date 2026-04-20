@@ -15,6 +15,7 @@ import {
 import { components } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
+import { orgValidator } from "../orgs";
 
 // ---------- shared validators ----------
 
@@ -90,7 +91,7 @@ export const projectsGetById = internalQuery({
 });
 
 export const projectsEnsureByOrgRepo = internalMutation({
-  args: { org: v.string(), repo: v.string() },
+  args: { org: orgValidator, repo: v.string() },
   returns: v.id("projects"),
   handler: async (ctx, { org, repo }) => {
     const existing = await ctx.db

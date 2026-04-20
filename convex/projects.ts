@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { orgValidator } from "./orgs";
 
 /**
  * Shape of a `projects` document as returned from queries.
@@ -8,7 +9,7 @@ import { mutation, query } from "./_generated/server";
 const projectValidator = v.object({
   _id: v.id("projects"),
   _creationTime: v.number(),
-  org: v.string(),
+  org: orgValidator,
   repo: v.string(),
   displayName: v.string(),
   hasDokploy: v.boolean(),
@@ -24,7 +25,7 @@ const projectValidator = v.object({
  * Returns `null` when no project is registered for that pair.
  */
 export const getByOrgRepo = query({
-  args: { org: v.string(), repo: v.string() },
+  args: { org: orgValidator, repo: v.string() },
   returns: v.union(projectValidator, v.null()),
   handler: async (ctx, { org, repo }) => {
     return await ctx.db
@@ -39,7 +40,7 @@ export const getByOrgRepo = query({
  * Used by the Organizations sidebar and org page to render known repos.
  */
 export const listByOrg = query({
-  args: { org: v.string() },
+  args: { org: orgValidator },
   returns: v.array(projectValidator),
   handler: async (ctx, { org }) => {
     const projects = await ctx.db
@@ -56,7 +57,7 @@ export const listByOrg = query({
  */
 export const create = mutation({
   args: {
-    org: v.string(),
+    org: orgValidator,
     repo: v.string(),
     displayName: v.string(),
   },

@@ -21,7 +21,7 @@ export const run = internalMutation({
       { org: "giltine", repo: "stampas" },
       { org: "giltine", repo: "vairas" },
       { org: "giltine", repo: "presas" },
-    ];
+    ] as const;
     let updated = 0;
     for (const t of targets) {
       const p = await ctx.db

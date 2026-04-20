@@ -14,7 +14,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
-import type { Org } from "@/lib/constants/orgs";
+import { isOrg, type Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
@@ -41,13 +41,14 @@ export function ProjectCard({ project }: Props) {
     projectId: project._id,
   });
 
-  // `projects.org` is stored as `v.string()`; all writers thread an `Org`.
-  const org = project.org as Org;
+  // `projects.org` is stored as `v.string()`; narrow it at the boundary so
+  // queries typed against `orgValidator` never receive an untracked value.
+  const org: Org | null = isOrg(project.org) ? project.org : null;
 
-  const pullRequests = useQuery(api.pullRequests.listByOrgRepo, {
-    org,
-    repo: project.repo,
-  });
+  const pullRequests = useQuery(
+    api.pullRequests.listByOrgRepo,
+    org ? { org, repo: project.repo } : "skip",
+  );
 
   return (
     <Card size="sm">
@@ -58,13 +59,15 @@ export function ProjectCard({ project }: Props) {
         </CardDescription>
         <CardAction>
           <div className="flex items-center gap-2">
-            <IssuesButton
-              projectId={project._id}
-              org={org}
-              repo={project.repo}
-              activeRun={activeRun}
-              t={projectCard}
-            />
+            {org && (
+              <IssuesButton
+                projectId={project._id}
+                org={org}
+                repo={project.repo}
+                activeRun={activeRun}
+                t={projectCard}
+              />
+            )}
             {project.rebuildable === true && (
               <RebuildButton projectId={project._id} t={projectCard} />
             )}
@@ -73,21 +76,29 @@ export function ProjectCard({ project }: Props) {
       </CardHeader>
       <CardContent>
         <div className="flex min-h-10 flex-wrap gap-2">
-          {activeRun && (
-            <BatchRunSubCard
-              projectId={project._id}
-              run={activeRun}
-              t={projectCard}
-            />
+          {org === null ? (
+            <span className="text-muted-foreground text-sm">
+              {projectCard("orgNotTracked")}
+            </span>
+          ) : (
+            <>
+              {activeRun && (
+                <BatchRunSubCard
+                  projectId={project._id}
+                  run={activeRun}
+                  t={projectCard}
+                />
+              )}
+              {pullRequests?.map((pr) => (
+                <PullRequestSubCard
+                  key={pr.number}
+                  projectId={project._id}
+                  pr={pr}
+                  t={projectCard}
+                />
+              ))}
+            </>
           )}
-          {pullRequests?.map((pr) => (
-            <PullRequestSubCard
-              key={pr.number}
-              projectId={project._id}
-              pr={pr}
-              t={projectCard}
-            />
-          ))}
         </div>
       </CardContent>
     </Card>
