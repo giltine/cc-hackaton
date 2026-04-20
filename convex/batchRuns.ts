@@ -18,7 +18,12 @@
  */
 
 import { ConvexError, v, type Infer } from "convex/values";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import {
+  mutation,
+  query,
+  type MutationCtx,
+  type QueryCtx,
+} from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
 
@@ -41,6 +46,8 @@ const paramsValidator = v.object({
   tool: v.optional(v.string()),
   skipIssues: v.optional(v.array(v.number())),
   environmentId: v.optional(v.id("environments")),
+  resume: v.optional(v.boolean()),
+  discard: v.optional(v.boolean()),
 });
 
 const batchRunStateValidator = v.union(
@@ -176,6 +183,75 @@ export const enqueueFromCC = mutation({
       createdAt: Date.now(),
     });
   },
+});
+
+/**
+ * Shared body for `resumeFailedRun` / `discardFailedRun`: find the most
+ * recent failed `kind: "run"` row for a project and transition it back to
+ * `pending` with the given flag set. Mutual-exclusion between `resume` and
+ * `discard` matters — if a previous attempt set one flag, the next attempt
+ * must clear it so stampas doesn't see both on dispatch.
+ */
+async function transitionFailedRunToPending(
+  ctx: MutationCtx,
+  projectId: Id<"projects">,
+  flag: "resume" | "discard",
+): Promise<Id<"batchRuns">> {
+  const [user, project] = await Promise.all([
+    authComponent.safeGetAuthUser(ctx),
+    ctx.db.get(projectId),
+  ]);
+  if (!user) {
+    throw new ConvexError({ code: "UNAUTHENTICATED" });
+  }
+  if (!project) {
+    throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
+  }
+
+  const row = await ctx.db
+    .query("batchRuns")
+    .withIndex("by_project_kind_state", (q) =>
+      q.eq("projectId", projectId).eq("kind", "run").eq("state", "failed"),
+    )
+    .order("desc")
+    .first();
+  if (!row) {
+    throw new ConvexError({ code: "NO_FAILED_RUN" });
+  }
+
+  await ctx.db.patch(row._id, {
+    state: "pending",
+    params: {
+      ...row.params,
+      resume: flag === "resume" ? true : undefined,
+      discard: flag === "discard" ? true : undefined,
+    },
+    errorMessage: undefined,
+  });
+  return row._id;
+}
+
+/**
+ * Transition the most recent failed `kind: "run"` row for a project back to
+ * `pending` with `params.resume = true`. Replaces the old flow of enqueueing
+ * a new `kind: "resume"` row — stampas reads the flag on `kind: "run"` and
+ * dispatches to `vairas run --resume`.
+ */
+export const resumeFailedRun = mutation({
+  args: { projectId: v.id("projects") },
+  returns: v.id("batchRuns"),
+  handler: async (ctx, { projectId }) =>
+    transitionFailedRunToPending(ctx, projectId, "resume"),
+});
+
+/**
+ * Mirror of `resumeFailedRun` that dispatches to `vairas run --discard`.
+ */
+export const discardFailedRun = mutation({
+  args: { projectId: v.id("projects") },
+  returns: v.id("batchRuns"),
+  handler: async (ctx, { projectId }) =>
+    transitionFailedRunToPending(ctx, projectId, "discard"),
 });
 
 /**

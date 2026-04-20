@@ -51,6 +51,8 @@ const paramsValidator = v.object({
   tool: v.optional(v.string()),
   skipIssues: v.optional(v.array(v.number())),
   environmentId: v.optional(v.id("environments")),
+  resume: v.optional(v.boolean()),
+  discard: v.optional(v.boolean()),
 });
 
 const requestedFromValidator = v.union(v.literal("cc"), v.literal("telegram"));
