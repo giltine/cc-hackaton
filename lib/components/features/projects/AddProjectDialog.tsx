@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import type { Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
@@ -26,7 +27,7 @@ import {
 type Repo = { name: string };
 
 type Props = {
-  org: string;
+  org: Org;
   open: boolean;
   onOpenChangeAction: (open: boolean) => void;
 };

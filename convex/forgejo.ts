@@ -15,7 +15,14 @@ export type ForgejoRepoSummary = {
 };
 
 export const listOrgRepos = action({
-  args: { org: v.string() },
+  args: {
+    org: v.union(
+      v.literal("giltine"),
+      v.literal("kmn"),
+      v.literal("ardi"),
+      v.literal("zoo"),
+    ),
+  },
   handler: async (ctx, { org }): Promise<ForgejoRepoSummary[]> => {
     await assertOrgMember(ctx, org);
 
@@ -89,7 +96,15 @@ export type ForgejoIssueSummary = {
 };
 
 export const listOpenIssues = action({
-  args: { org: v.string(), repo: v.string() },
+  args: {
+    org: v.union(
+      v.literal("giltine"),
+      v.literal("kmn"),
+      v.literal("ardi"),
+      v.literal("zoo"),
+    ),
+    repo: v.string(),
+  },
   handler: async (ctx, { org, repo }): Promise<ForgejoIssueSummary[]> => {
     await assertOrgMember(ctx, org);
 
