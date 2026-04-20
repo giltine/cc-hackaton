@@ -11,6 +11,7 @@
 
 import { v } from "convex/values";
 import { internalMutation } from "../_generated/server";
+import { isOrg } from "../orgs";
 
 // Actions for which the PR should exist in our mirror. Anything not here
 // and not "closed" is logged and ignored (assigned, label_updated, etc.).
@@ -45,6 +46,10 @@ export const handlePullRequestEvent = internalMutation({
 
     // The org-level webhook delivers events for every repo in the org;
     // silently ack (via the 204 in http.ts) when we don't track this one.
+    // Untracked orgs short-circuit here so the index lookup below can
+    // type-narrow `org` against the `projects.org` literal union.
+    if (!isOrg(org)) return null;
+
     const project = await ctx.db
       .query("projects")
       .withIndex("by_org_repo", (q) => q.eq("org", org).eq("repo", repoName))

@@ -1,10 +1,11 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { channelValidator } from "./notificationChannels";
+import { orgValidator } from "./orgs";
 
 export default defineSchema({
   projects: defineTable({
-    org: v.string(),
+    org: orgValidator,
     repo: v.string(),
     displayName: v.string(),
     hasDokploy: v.boolean(),

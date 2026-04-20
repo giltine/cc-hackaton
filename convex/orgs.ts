@@ -1,7 +1,10 @@
-// Shared `org` arg validator for Convex functions. Client-side, the
-// same set lives in `lib/constants/orgs.ts` — kept in sync by convention.
+// Source of truth for the tracked `Org` literal set. Client code
+// re-exports `ORGS`/`Org`/`isOrg` from `lib/constants/orgs.ts`; Convex
+// functions import everything (including `orgValidator`) directly here.
 
-import { v } from "convex/values";
+import { v, type Infer } from "convex/values";
+
+export const ORGS = ["giltine", "kmn", "ardi", "zoo"] as const;
 
 export const orgValidator = v.union(
   v.literal("giltine"),
@@ -9,3 +12,9 @@ export const orgValidator = v.union(
   v.literal("ardi"),
   v.literal("zoo"),
 );
+
+export type Org = Infer<typeof orgValidator>;
+
+export function isOrg(value: string): value is Org {
+  return (ORGS as readonly string[]).includes(value);
+}

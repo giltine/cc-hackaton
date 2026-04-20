@@ -20,7 +20,7 @@ import { internal } from "./_generated/api";
 import { authComponent } from "./auth";
 import { fetchOpenPullRequests } from "./forgejoApi";
 import { assertOrgMember } from "./orgMembership";
-import { orgValidator } from "./orgs";
+import { orgValidator, type Org } from "./orgs";
 
 const pullRequestValidator = v.object({
   _id: v.id("pullRequests"),
@@ -58,17 +58,14 @@ export const listByOrgRepo = query({
 // ---------- backfill internals ----------
 
 export const _listProjects = internalQuery({
-  args: { org: v.optional(v.string()) },
+  args: { org: v.optional(orgValidator) },
   returns: v.array(
     v.object({
-      org: v.string(),
+      org: orgValidator,
       repo: v.string(),
     }),
   ),
-  handler: async (
-    ctx,
-    { org },
-  ): Promise<Array<{ org: string; repo: string }>> => {
+  handler: async (ctx, { org }) => {
     const projects = org
       ? await ctx.db
           .query("projects")
@@ -213,7 +210,7 @@ export const _claimReconcileSlot = internalMutation({
 async function reconcileProjects(
   ctx: ActionCtx,
   label: string,
-  org?: string,
+  org?: Org,
 ): Promise<ReconcileSummary> {
   const baseUrl = process.env.FORGEJO_URL;
   const token = process.env.FORGEJO_TOKEN;
