@@ -10,7 +10,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { ForgejoIssueSummary } from "@/convex/forgejo";
 import { useTranslation } from "@/lib/hooks/useTranslation";
-import { safeAwait } from "@/lib/utils";
+import { labelTextColor, safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
 import { Badge } from "@/lib/components/shadcn/badge";
 import { Checkbox } from "@/lib/components/shadcn/checkbox";
@@ -165,7 +165,7 @@ export function IssuesDialog({
                           key={label.name}
                           style={{
                             backgroundColor: `#${label.color}`,
-                            color: "white",
+                            color: labelTextColor(label.color),
                           }}
                         >
                           {label.name}
