@@ -53,12 +53,57 @@ const batchRunStateValidator = v.union(
 );
 
 type BatchRunState = Infer<typeof batchRunStateValidator>;
+type BatchRunKind = Infer<typeof kindValidator>;
 
-const IN_FLIGHT_STATES: ReadonlySet<BatchRunState> = new Set<BatchRunState>([
+const REBUILD_IN_FLIGHT_STATES: readonly BatchRunState[] = [
   "pending",
   "claimed",
   "running",
-]);
+];
+
+// A `run` stays "active" in `failed` too (not just the in-flight triple) —
+// `failed` only transitions to `halted` via explicit discard.
+const RUN_ACTIVE_STATES: readonly BatchRunState[] = [
+  "pending",
+  "claimed",
+  "running",
+  "failed",
+];
+
+/**
+ * Find the most recent `batchRuns` row matching `projectId` + `kind` + any of
+ * `states`, or `null` if none exist. Uses the `by_project_kind_state`
+ * composite index to scan only rows in the requested states (one index range
+ * per state), rather than collecting every run under the project.
+ */
+async function findMostRecentByProjectKindStates(
+  ctx: QueryCtx,
+  projectId: Id<"projects">,
+  kind: BatchRunKind,
+  states: readonly BatchRunState[],
+) {
+  const candidates = await Promise.all(
+    states.map((state) =>
+      ctx.db
+        .query("batchRuns")
+        .withIndex("by_project_kind_state", (q) =>
+          q
+            .eq("projectId", projectId)
+            .eq("kind", kind)
+            .eq("state", state),
+        )
+        .order("desc")
+        .first(),
+    ),
+  );
+  let best: (typeof candidates)[number] = null;
+  for (const row of candidates) {
+    if (row && (!best || row._creationTime > best._creationTime)) {
+      best = row;
+    }
+  }
+  return best;
+}
 
 /**
  * Find the current in-flight rebuild for a project, if any. Shared by
@@ -66,15 +111,24 @@ const IN_FLIGHT_STATES: ReadonlySet<BatchRunState> = new Set<BatchRunState>([
  * (to drive UI disabled state) so both views agree on what "active" means.
  */
 async function findActiveRebuild(ctx: QueryCtx, projectId: Id<"projects">) {
-  const rows = await ctx.db
-    .query("batchRuns")
-    .withIndex("by_project", (q) => q.eq("projectId", projectId))
-    .order("desc")
-    .collect();
-  return (
-    rows.find(
-      (r) => r.kind === "rebuild" && IN_FLIGHT_STATES.has(r.state),
-    ) ?? null
+  return findMostRecentByProjectKindStates(
+    ctx,
+    projectId,
+    "rebuild",
+    REBUILD_IN_FLIGHT_STATES,
+  );
+}
+
+/**
+ * Find the current active run for a project, if any. See `RUN_ACTIVE_STATES`
+ * for why `failed` is treated as active alongside the in-flight states.
+ */
+async function findActiveRun(ctx: QueryCtx, projectId: Id<"projects">) {
+  return findMostRecentByProjectKindStates(
+    ctx,
+    projectId,
+    "run",
+    RUN_ACTIVE_STATES,
   );
 }
 
@@ -165,26 +219,6 @@ export const enqueueRebuild = mutation({
     });
   },
 });
-
-/**
- * Find the current active run for a project, if any. A `kind: "run"` row
- * counts as "active" whenever it's not in a terminal `completed` or `halted`
- * state — `failed` stays visible until an explicit discard transitions it to
- * `halted`, so the subcard keeps displaying the error to the user.
- */
-async function findActiveRun(ctx: QueryCtx, projectId: Id<"projects">) {
-  const rows = await ctx.db
-    .query("batchRuns")
-    .withIndex("by_project", (q) => q.eq("projectId", projectId))
-    .order("desc")
-    .collect();
-  return (
-    rows.find(
-      (r) =>
-        r.kind === "run" && r.state !== "completed" && r.state !== "halted",
-    ) ?? null
-  );
-}
 
 export const activeRunByProject = query({
   args: { projectId: v.id("projects") },
