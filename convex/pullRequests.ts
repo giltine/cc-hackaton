@@ -19,6 +19,7 @@ import {
 import { internal } from "./_generated/api";
 import { authComponent } from "./auth";
 import { fetchOpenPullRequests } from "./forgejoApi";
+import { assertOrgMember } from "./orgMembership";
 
 const pullRequestValidator = v.object({
   _id: v.id("pullRequests"),
@@ -300,10 +301,9 @@ export const reconcileOrg = action({
   },
   returns: reconcileSummaryValidator,
   handler: async (ctx, { org }): Promise<ReconcileSummary> => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new ConvexError({ code: "UNAUTHENTICATED" });
-    }
+    // Membership check precedes the slot claim: a non-member that
+    // threw after claiming would lock out members for the 60s window.
+    await assertOrgMember(ctx, org);
     const claimed = await ctx.runMutation(
       internal.pullRequests._claimReconcileSlot,
       { org },

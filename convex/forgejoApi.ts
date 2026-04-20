@@ -36,6 +36,81 @@ export async function forgejoErrorMessage(
   return body ? `${base} — ${body}` : base;
 }
 
+/**
+ * Look up a Forgejo user's login name by email. Uses the admin-scoped
+ * search endpoint (which exposes emails) and filters to an exact
+ * (case-insensitive) email match so a fuzzy search hit on another
+ * user's name doesn't accidentally resolve. Returns `null` when no
+ * Forgejo account matches — the caller should treat that as "not an
+ * org member" rather than an error, since users who never signed in
+ * to Forgejo won't have an account.
+ */
+export async function fetchForgejoUsernameByEmail(
+  baseUrl: string,
+  token: string,
+  email: string,
+): Promise<string | null> {
+  const url = new URL(`${baseUrl}/api/v1/users/search`);
+  url.searchParams.set("q", email);
+  url.searchParams.set("limit", "50");
+
+  const res = await fetch(url.toString(), {
+    headers: {
+      Authorization: `token ${token}`,
+      Accept: "application/json",
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(await forgejoErrorMessage(`/users/search`, res));
+  }
+
+  const body = (await res.json()) as {
+    data: Array<{ login: string; email?: string | null }>;
+  };
+
+  const target = email.toLowerCase();
+  const match = body.data.find(
+    (u) => typeof u.email === "string" && u.email.toLowerCase() === target,
+  );
+  return match?.login ?? null;
+}
+
+/**
+ * Check whether `username` is a member of Forgejo org `org`. With an
+ * admin-scoped token, Forgejo returns 204 for members and 404 for
+ * non-members. Any other status is an unexpected failure and bubbles
+ * up — callers should treat it as a server error, not a denial.
+ *
+ * `redirect: "manual"` keeps fetch from silently turning a 302 into a
+ * 200 on redirect targets we don't want to follow; with an admin
+ * token, 302s shouldn't occur in practice.
+ */
+export async function isForgejoOrgMember(
+  baseUrl: string,
+  token: string,
+  org: string,
+  username: string,
+): Promise<boolean> {
+  const res = await fetch(
+    `${baseUrl}/api/v1/orgs/${encodeURIComponent(org)}/members/${encodeURIComponent(username)}`,
+    {
+      headers: {
+        Authorization: `token ${token}`,
+        Accept: "application/json",
+      },
+      redirect: "manual",
+    },
+  );
+
+  if (res.status === 204) return true;
+  if (res.status === 404) return false;
+
+  throw new Error(
+    await forgejoErrorMessage(`/orgs/${org}/members/${username}`, res),
+  );
+}
+
 export async function fetchOpenPullRequests(
   baseUrl: string,
   token: string,

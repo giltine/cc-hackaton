@@ -1,9 +1,9 @@
 "use node";
 
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 import { action } from "./_generated/server";
-import { authComponent } from "./auth";
 import { forgejoErrorMessage } from "./forgejoApi";
+import { assertOrgMember } from "./orgMembership";
 
 // Archived repos are filtered out by listOrgRepos, so this summary
 // intentionally omits an `archived` field — every repo here is active.
@@ -16,7 +16,9 @@ export type ForgejoRepoSummary = {
 
 export const listOrgRepos = action({
   args: { org: v.string() },
-  handler: async (_ctx, { org }): Promise<ForgejoRepoSummary[]> => {
+  handler: async (ctx, { org }): Promise<ForgejoRepoSummary[]> => {
+    await assertOrgMember(ctx, org);
+
     const baseUrl = process.env.FORGEJO_URL;
     const token = process.env.FORGEJO_TOKEN;
     if (!baseUrl || !token) {
@@ -89,10 +91,7 @@ export type ForgejoIssueSummary = {
 export const listOpenIssues = action({
   args: { org: v.string(), repo: v.string() },
   handler: async (ctx, { org, repo }): Promise<ForgejoIssueSummary[]> => {
-    const user = await authComponent.safeGetAuthUser(ctx);
-    if (!user) {
-      throw new ConvexError({ code: "UNAUTHENTICATED" });
-    }
+    await assertOrgMember(ctx, org);
 
     const baseUrl = process.env.FORGEJO_URL;
     const token = process.env.FORGEJO_TOKEN;
