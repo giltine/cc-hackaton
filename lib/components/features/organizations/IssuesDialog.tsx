@@ -9,6 +9,7 @@ import { Loading03Icon } from "@hugeicons/core-free-icons";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { ForgejoIssueSummary } from "@/convex/forgejo";
+import type { Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { labelTextColor, safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
@@ -24,7 +25,7 @@ import {
 
 type Props = {
   projectId: Id<"projects">;
-  org: string;
+  org: Org;
   repo: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;

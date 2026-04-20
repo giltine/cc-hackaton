@@ -14,6 +14,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
+import type { Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
@@ -44,6 +45,9 @@ export function ProjectCard({ project }: Props) {
     repo: project.repo,
   });
 
+  // `projects.org` is stored as `v.string()`; all writers thread an `Org`.
+  const org = project.org as Org;
+
   return (
     <Card size="sm">
       <CardHeader>
@@ -55,7 +59,7 @@ export function ProjectCard({ project }: Props) {
           <div className="flex items-center gap-2">
             <IssuesButton
               projectId={project._id}
-              org={project.org}
+              org={org}
               repo={project.repo}
               activeRun={activeRun}
               t={projectCard}
@@ -93,7 +97,7 @@ type ActiveRun = FunctionReturnType<typeof api.batchRuns.activeRunByProject>;
 
 type IssuesButtonProps = {
   projectId: Doc<"projects">["_id"];
-  org: string;
+  org: Org;
   repo: string;
   activeRun: ActiveRun | undefined;
   t: (key: string) => string;
