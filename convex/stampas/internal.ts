@@ -17,6 +17,7 @@ import type { Id } from "../_generated/dataModel";
 import { environmentValidator } from "../environments";
 import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 import { orgValidator } from "../orgs";
+import { projectValidator } from "../projects";
 
 // ---------- shared validators ----------
 
@@ -114,6 +115,7 @@ export const environmentsRecordDeploy = internalMutation({
 
 export const projectsGetById = internalQuery({
   args: { id: v.id("projects") },
+  returns: v.union(projectValidator, v.null()),
   handler: async (ctx, { id }) => {
     return await ctx.db.get(id);
   },
@@ -475,6 +477,7 @@ export const runLogsAppend = internalMutation({
       seq,
       createdAt: Date.now(),
     });
+    return null;
   },
 });
 

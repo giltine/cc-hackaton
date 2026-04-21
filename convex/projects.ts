@@ -6,7 +6,7 @@ import { orgValidator } from "./orgs";
  * Shape of a `projects` document as returned from queries.
  * Must stay in sync with the `projects` table in `convex/schema.ts`.
  */
-const projectValidator = v.object({
+export const projectValidator = v.object({
   _id: v.id("projects"),
   _creationTime: v.number(),
   org: orgValidator,
