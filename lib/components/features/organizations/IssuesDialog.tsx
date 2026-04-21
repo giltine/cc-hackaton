@@ -213,7 +213,9 @@ export function IssuesDialog({
                   aria-hidden="true"
                 />
               ) : null}
-              {projectCard("run")}
+              {prNumber !== undefined
+                ? projectCard("fix")
+                : projectCard("run")}
             </Button>
           </div>
         </div>
