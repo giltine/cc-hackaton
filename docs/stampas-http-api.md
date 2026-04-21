@@ -142,9 +142,10 @@ Current null-on-200 routes:
 
 - `projects/get-by-id` → `{ "project": ... | null }`
 - `environments/get-by-id` → `{ "environment": ... | null }`
-- `batch-runs/claim` → `{ "claimed": ... | null }` (returns null when the
-  row is no longer pending, not when the id is bogus — same wire shape,
-  different reason)
+- `batch-runs/claim` → `{ "claimed": ... | null }` (returns null both when
+  the id does not resolve and when the row is no longer pending — the wire
+  shape is identical to the id-not-found case, but the semantics may also
+  be "someone else got there first")
 
 Client implementations must destructure the envelope and branch on `null`
 explicitly. Do not conflate "HTTP 200 with null body field" with "HTTP 404"
