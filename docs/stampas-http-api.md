@@ -124,11 +124,33 @@ All routes are `POST`, all bodies are JSON. All routes return:
 - `400 {"error":"validation","details":...}` on invalid arguments (shape from
   the internal function's `v.object` validator)
 - `401 {"error":"unauthorized"}` on missing/wrong secret
-- `404 {"error":"not_found"}` when an explicitly-typed-as-not-found case is
-  reached (currently only `claim` returns null on a non-pending row — that's
-  a 200 with `{"claimed":null}`, not a 404; reserve 404 for future routes
-  that look up by id and return null)
+- `404 {"error":"not_found"}` is reserved — no current route emits it. The
+  only 404s a client sees come from the HTTP layer itself (unknown route
+  path). **Do not treat `404` as "id not found".**
 - `500 {"error":"internal","message":...}` for uncaught exceptions
+
+### "Id not found" convention: null on 200, never 404
+
+Every route that looks up a row by id returns `200` with a `null` value in
+the result envelope when the id does not resolve — not a `404`. This mirrors
+the underlying `internalQuery`/`internalMutation`, which returns `null`
+rather than throwing. It also keeps "row missing" distinct from "route
+missing" on the wire: a genuine `404` means the client hit a path that isn't
+registered (typo, version skew, wrong base URL).
+
+Current null-on-200 routes:
+
+- `projects/get-by-id` → `{ "project": ... | null }`
+- `environments/get-by-id` → `{ "environment": ... | null }`
+- `batch-runs/claim` → `{ "claimed": ... | null }` (returns null both when
+  the id does not resolve and when the row is no longer pending — the wire
+  shape is identical to the id-not-found case, but the semantics may also
+  be "someone else got there first")
+
+Client implementations must destructure the envelope and branch on `null`
+explicitly. Do not conflate "HTTP 200 with null body field" with "HTTP 404"
+— they mean different things and should be surfaced to the caller
+differently (expected missing data vs. deploy/config error).
 
 Route base: `https://actions.giltine.cc/api/stampas/`.
 
