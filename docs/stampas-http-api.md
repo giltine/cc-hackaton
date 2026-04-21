@@ -67,15 +67,21 @@ direction (the `/notify` kick webhook — see Section 7). The `X-CC-Secret`
 header and its value are identical in both directions, so a single rotation
 covers both channels.
 
-### cc → stampas `/notify` webhook env vars
+### cc → workers `/notify` webhook env vars
 
 | Env var | Purpose |
 |---------|---------|
-| `STAMPAS_WEBHOOK_URL` | Tailscale Funnel URL for stampas, including the `/notify` path (e.g. `https://stampas-pi.<tailnet-name>.ts.net/notify`). Set after `tailscale funnel` is enabled on the Pi. |
-| `STAMPAS_API_SECRET` | Shared secret (same value used for stampas → cc auth). Sent via `X-CC-Secret` for outgoing kicks. |
+| `WEBHOOK_URLS` | Comma-separated list of worker `/notify` URLs. Each entry is POSTed in parallel on every enqueue. Example: `https://stampas-pi.<tailnet-name>.ts.net/notify,https://presas.giltine.cc/notify`. Whitespace around commas is trimmed; empty entries are ignored. |
+| `STAMPAS_API_SECRET` | Single shared secret for all workers (same value used for worker → cc auth). Sent via `X-CC-Secret` on every outgoing kick. |
 
-Both are read by `internal.stampas.webhook.kick`. When either is unset, the
-action is a no-op — safe to deploy before the Pi-side endpoint is live.
+Both are read by `internal.stampas.webhook.kick`. When the list is empty or
+the secret is unset, the action is a no-op — safe to deploy before any
+worker-side endpoint is live.
+
+> **Breaking change:** `WEBHOOK_URLS` replaces the prior single-URL
+> `STAMPAS_WEBHOOK_URL`. The old var is ignored — operators must set
+> `WEBHOOK_URLS` after deploying this change, or kicks silently become
+> no-ops and workers fall back to their poll loops.
 
 ### Rotation
 
@@ -636,25 +642,36 @@ The stampas implementation issue is done when:
 - Stampas runs end-to-end against the new routes (one full
   `/run` → claim → markRunning → log → complete cycle).
 
-## Section 7 — cc → stampas `/notify` kick webhook
+## Section 7 — cc → workers `/notify` kick webhook
 
 Added after the main stampas → cc design, to cut enqueue-to-dispatch latency
-from the stampas poll interval (3s → 30s backoff) to sub-second.
+from each worker's poll interval (3s → 30s backoff) to sub-second.
 
-**Direction:** cc (Convex) → stampas (Pi). Reverse of the rest of this doc.
+**Direction:** cc (Convex) → workers (stampas, presas, ...). Reverse of the
+rest of this doc.
 
-**Transport:** `POST <STAMPAS_WEBHOOK_URL>` with an `X-CC-Secret` header.
-Same header name and same secret value as the stampas → cc direction — the
-scheme is symmetric, and one rotation covers both channels.
+**Transport:** `POST <url>` for every entry in `WEBHOOK_URLS`, with an
+`X-CC-Secret` header. Same header name and same secret value as the worker
+→ cc direction — the scheme is symmetric, and one rotation covers every
+channel.
+
+**Fan-out:** the kick action reads `WEBHOOK_URLS` (comma-separated), trims
+whitespace, drops empties, and fires every URL in parallel via
+`Promise.allSettled` so a slow or down worker cannot stall the others.
+Each request has a 5s `AbortSignal.timeout`; the action is scheduled with
+`ctx.scheduler.runAfter(0, ...)` so the timeout is off the enqueue's
+critical path.
 
 **Body:** empty. The webhook is intentionally contentless: cc does not tell
-stampas which run was enqueued; stampas lists pending on wake.
+workers which run was enqueued; each worker lists its pending kinds on wake
+and filters for the ones it claims.
 
-**Retry policy:** none. Errors are logged (`console.warn`) and swallowed.
-Stampas's existing poll loop is the safety net; a missed webhook just means
+**Retry policy:** none. Errors are logged (`console.warn`) and swallowed per
+URL. Each worker's poll loop is the safety net; a missed webhook just means
 the next poll tick (up to 30s later) picks the work up. HTTP status is
-likewise not checked — a 401 (secret mismatch) or 404 (wrong URL) must not
-fail the enqueue mutation that scheduled the kick.
+likewise not checked — a 401 (secret mismatch) or 404 (wrong URL) on one
+worker must not fail the enqueue mutation and must not prevent the other
+workers in the list from being kicked.
 
 **Producer sites (every pending-insert and transition-to-pending in cc):**
 - `convex/batchRuns.ts` — `enqueueFromCC`, `enqueueRebuild`,
