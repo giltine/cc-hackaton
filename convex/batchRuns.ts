@@ -395,3 +395,68 @@ export const latestByProjectKindPr = query({
     };
   },
 });
+
+const latestRunValidator = v.union(
+  v.object({
+    _id: v.id("batchRuns"),
+    state: batchRunStateValidator,
+    createdAt: v.number(),
+  }),
+  v.null(),
+);
+
+const PR_KINDS = ["review", "triage", "fix"] as const;
+type PrKind = (typeof PR_KINDS)[number];
+
+/**
+ * Batched variant of `latestByProjectKindPr` that returns the latest run for
+ * each of the `review`, `triage`, and `fix` kinds for a given
+ * `(projectId, prNumber)` in a single subscription. UI code (notably
+ * `PullRequestSubCard`) renders three kind-specific buttons per PR, so
+ * coalescing them into one query avoids 3× the subscription count when many
+ * PRs are listed in parallel.
+ *
+ * Same scan strategy as `latestByProjectKindPr`: walk the `by_project` index
+ * in descending `_creationTime` order and filter in the handler — see that
+ * query's comment for why we don't use the `by_pr_number` index.
+ */
+export const latestByProjectPrAllKinds = query({
+  args: {
+    projectId: v.id("projects"),
+    prNumber: v.number(),
+  },
+  returns: v.object({
+    review: latestRunValidator,
+    triage: latestRunValidator,
+    fix: latestRunValidator,
+  }),
+  handler: async (ctx, { projectId, prNumber }) => {
+    const rows = await ctx.db
+      .query("batchRuns")
+      .withIndex("by_project", (q) => q.eq("projectId", projectId))
+      .order("desc")
+      .collect();
+
+    const result: Record<PrKind, Infer<typeof latestRunValidator>> = {
+      review: null,
+      triage: null,
+      fix: null,
+    };
+
+    const isPrKind = (k: string): k is PrKind =>
+      (PR_KINDS as readonly string[]).includes(k);
+
+    for (const r of rows) {
+      if (r.params.prNumber !== prNumber) continue;
+      if (!isPrKind(r.kind) || result[r.kind] !== null) continue;
+      result[r.kind] = {
+        _id: r._id,
+        state: r.state,
+        createdAt: r.createdAt,
+      };
+      if (result.review && result.triage && result.fix) break;
+    }
+
+    return result;
+  },
+});
