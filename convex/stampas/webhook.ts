@@ -12,13 +12,22 @@ import { v } from "convex/values";
 import { internalAction } from "../_generated/server";
 import { STAMPAS_SECRET_HEADER } from "./auth";
 
+let disabledLogged = false;
+
 export const kick = internalAction({
   args: {},
   returns: v.null(),
   handler: async () => {
     const url = process.env.STAMPAS_WEBHOOK_URL;
     const secret = process.env.STAMPAS_API_SECRET;
-    if (!url || !secret) return null;
+    if (!url || !secret) {
+      if (!disabledLogged) {
+        const missing = !url ? "STAMPAS_WEBHOOK_URL" : "STAMPAS_API_SECRET";
+        console.info(`stampas webhook disabled: ${missing} unset`);
+        disabledLogged = true;
+      }
+      return null;
+    }
 
     try {
       await fetch(url, {
