@@ -151,6 +151,11 @@ function PullRequestSubCard({ projectId, pr, t }: PullRequestSubCardProps) {
     kind: "triage",
     prNumber: pr.number,
   });
+  const fixRun = useQuery(api.batchRuns.latestByProjectKindPr, {
+    projectId,
+    kind: "fix",
+    prNumber: pr.number,
+  });
 
   const enqueue = useMutation(api.batchRuns.enqueueFromCC);
 
@@ -162,6 +167,10 @@ function PullRequestSubCard({ projectId, pr, t }: PullRequestSubCardProps) {
     triageRun !== undefined &&
     triageRun !== null &&
     IN_FLIGHT_STATES.has(triageRun.state);
+  const fixInFlight =
+    fixRun !== undefined &&
+    fixRun !== null &&
+    IN_FLIGHT_STATES.has(fixRun.state);
 
   const handleEnqueue = async (kind: "review" | "triage") => {
     const [, err] = await safeAwait(
@@ -221,7 +230,53 @@ function PullRequestSubCard({ projectId, pr, t }: PullRequestSubCardProps) {
         inFlight={triageInFlight}
         onClick={() => void handleEnqueue("triage")}
       />
+      <FixButton
+        projectId={projectId}
+        prNumber={pr.number}
+        org={pr.org}
+        repo={pr.repo}
+        inFlight={fixInFlight}
+        t={t}
+      />
     </div>
+  );
+}
+
+type FixButtonProps = {
+  projectId: Doc<"projects">["_id"];
+  prNumber: number;
+  org: Org;
+  repo: string;
+  inFlight: boolean;
+  t: (key: string) => string;
+};
+
+function FixButton({
+  projectId,
+  prNumber,
+  org,
+  repo,
+  inFlight,
+  t,
+}: FixButtonProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <EnqueueButton
+        label={t("fix")}
+        inFlightLabel={t("inFlight")}
+        inFlight={inFlight}
+        onClick={() => setOpen(true)}
+      />
+      <IssuesDialog
+        projectId={projectId}
+        org={org}
+        repo={repo}
+        prNumber={prNumber}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
   );
 }
 
