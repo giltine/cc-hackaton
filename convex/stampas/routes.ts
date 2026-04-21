@@ -175,3 +175,15 @@ export const notificationsMarkDelivered = route(
   internal.stampas.internal.notificationsMarkDelivered,
   () => ({ ok: true }),
 );
+
+export const environmentsGetById = route(
+  "query",
+  internal.stampas.internal.environmentsGetById,
+  (environment) => ({ environment }),
+);
+
+export const environmentsRecordDeploy = route(
+  "mutation",
+  internal.stampas.internal.environmentsRecordDeploy,
+  () => ({ ok: true }),
+);

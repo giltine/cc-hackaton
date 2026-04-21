@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 
-const environmentValidator = v.object({
+export const environmentValidator = v.object({
   _id: v.id("environments"),
   _creationTime: v.number(),
   projectId: v.id("projects"),
