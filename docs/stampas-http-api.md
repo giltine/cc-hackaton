@@ -645,4 +645,5 @@ fail the enqueue mutation that scheduled the kick.
 
 Each site calls `ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {})`
 after the insert/patch. The action itself lives in `convex/stampas/webhook.ts`
-and is marked `"use node"`.
+and runs in the default V8 runtime (fetch and `AbortSignal.timeout` are
+available).
