@@ -25,7 +25,7 @@ import { orgValidator, type Org } from "./orgs";
 const pullRequestValidator = v.object({
   _id: v.id("pullRequests"),
   _creationTime: v.number(),
-  org: v.string(),
+  org: orgValidator,
   repo: v.string(),
   number: v.number(),
   title: v.string(),
@@ -84,7 +84,7 @@ export const _listProjects = internalQuery({
  */
 export const _replaceForRepo = internalMutation({
   args: {
-    org: v.string(),
+    org: orgValidator,
     repo: v.string(),
     prs: v.array(
       v.object({
