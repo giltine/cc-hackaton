@@ -14,6 +14,7 @@ import {
 } from "../_generated/server";
 import { components, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { environmentValidator } from "../environments";
 import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 import { orgValidator } from "../orgs";
 
@@ -79,6 +80,34 @@ const batchRunValidator = v.object({
   branchName: v.optional(v.string()),
   prNumber: v.optional(v.number()),
   errorMessage: v.optional(v.string()),
+});
+
+// ---------- environments ----------
+
+export const environmentsGetById = internalQuery({
+  args: { id: v.id("environments") },
+  returns: v.union(environmentValidator, v.null()),
+  handler: async (ctx, { id }) => {
+    return await ctx.db.get(id);
+  },
+});
+
+export const environmentsRecordDeploy = internalMutation({
+  args: {
+    id: v.id("environments"),
+    branch: v.string(),
+    status: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, { id, branch, status }) => {
+    await ctx.db.patch(id, {
+      currentBranch: branch,
+      lastDeployedAt: Date.now(),
+      lastDeployStatus: status,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
 });
 
 // ---------- projects ----------

@@ -40,6 +40,8 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
     "/api/stampas/notifications/mark-delivered",
     stampas.notificationsMarkDelivered,
   ],
+  ["/api/stampas/environments/get-by-id", stampas.environmentsGetById],
+  ["/api/stampas/environments/record-deploy", stampas.environmentsRecordDeploy],
 ];
 
 for (const [path, handler] of stampasRoutes) {
