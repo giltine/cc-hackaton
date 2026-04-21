@@ -62,6 +62,21 @@ name exists.
 Default path: `~/.config/stampas/cc-api-secret`. Generated via
 `openssl rand -base64 32` (≈43 chars, URL-safe-ish) on first install.
 
+The same `STAMPAS_API_SECRET` is reused symmetrically for the cc → stampas
+direction (the `/notify` kick webhook — see Section 7). The `X-CC-Secret`
+header and its value are identical in both directions, so a single rotation
+covers both channels.
+
+### cc → stampas `/notify` webhook env vars
+
+| Env var | Purpose |
+|---------|---------|
+| `STAMPAS_WEBHOOK_URL` | Tailscale Funnel URL for stampas, including the `/notify` path (e.g. `https://stampas-pi.<tailnet-name>.ts.net/notify`). Set after `tailscale funnel` is enabled on the Pi. |
+| `STAMPAS_API_SECRET` | Shared secret (same value used for stampas → cc auth). Sent via `X-CC-Secret` for outgoing kicks. |
+
+Both are read by `internal.stampas.webhook.kick`. When either is unset, the
+action is a no-op — safe to deploy before the Pi-side endpoint is live.
+
 ### Rotation
 
 1. Generate new secret.
@@ -598,3 +613,36 @@ The stampas implementation issue is done when:
 - `convex.api_url` and `convex.api_secret_file` config fields are wired.
 - Stampas runs end-to-end against the new routes (one full
   `/run` → claim → markRunning → log → complete cycle).
+
+## Section 7 — cc → stampas `/notify` kick webhook
+
+Added after the main stampas → cc design, to cut enqueue-to-dispatch latency
+from the stampas poll interval (3s → 30s backoff) to sub-second.
+
+**Direction:** cc (Convex) → stampas (Pi). Reverse of the rest of this doc.
+
+**Transport:** `POST <STAMPAS_WEBHOOK_URL>` with an `X-CC-Secret` header.
+Same header name and same secret value as the stampas → cc direction — the
+scheme is symmetric, and one rotation covers both channels.
+
+**Body:** empty. The webhook is intentionally contentless: cc does not tell
+stampas which run was enqueued; stampas lists pending on wake.
+
+**Retry policy:** none. Errors are logged (`console.warn`) and swallowed.
+Stampas's existing poll loop is the safety net; a missed webhook just means
+the next poll tick (up to 30s later) picks the work up. HTTP status is
+likewise not checked — a 401 (secret mismatch) or 404 (wrong URL) must not
+fail the enqueue mutation that scheduled the kick.
+
+**Producer sites (every pending-insert and transition-to-pending in cc):**
+- `convex/batchRuns.ts` — `enqueueFromCC`, `enqueueRebuild`,
+  `transitionFailedRunToPending` (shared by `resumeFailedRun` /
+  `discardFailedRun`).
+- `convex/stampas/internal.ts` — `batchRunsEnqueue` (the
+  `/api/stampas/batch-runs/enqueue` route's backing mutation; fine for
+  stampas to receive a kick for its own Telegram-initiated enqueue because
+  the Pi-side receiver is a buffered-channel size-1 coalesce).
+
+Each site calls `ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {})`
+after the insert/patch. The action itself lives in `convex/stampas/webhook.ts`
+and is marked `"use node"`.
