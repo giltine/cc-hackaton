@@ -24,6 +24,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
+import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { authComponent } from "./auth";
 
@@ -171,7 +172,7 @@ export const enqueueFromCC = mutation({
       throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
     }
 
-    return await ctx.db.insert("batchRuns", {
+    const id = await ctx.db.insert("batchRuns", {
       projectId,
       kind,
       params,
@@ -180,6 +181,8 @@ export const enqueueFromCC = mutation({
       requestedFrom: "cc",
       createdAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
+    return id;
   },
 });
 
@@ -222,6 +225,7 @@ async function transitionFailedRunToPending(
     },
     errorMessage: undefined,
   });
+  await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
   return row._id;
 }
 
@@ -278,7 +282,7 @@ export const enqueueRebuild = mutation({
       throw new ConvexError({ code: "REBUILD_IN_FLIGHT" });
     }
 
-    return await ctx.db.insert("batchRuns", {
+    const id = await ctx.db.insert("batchRuns", {
       projectId,
       kind: "rebuild",
       params: { tool: project.repo },
@@ -287,6 +291,8 @@ export const enqueueRebuild = mutation({
       requestedFrom: "cc",
       createdAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
+    return id;
   },
 });
 

@@ -12,7 +12,7 @@ import {
   internalQuery,
   type MutationCtx,
 } from "../_generated/server";
-import { components } from "../_generated/api";
+import { components, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 import { orgValidator } from "../orgs";
@@ -382,11 +382,13 @@ export const batchRunsEnqueue = internalMutation({
   },
   returns: v.id("batchRuns"),
   handler: async (ctx, args) => {
-    return await ctx.db.insert("batchRuns", {
+    const id = await ctx.db.insert("batchRuns", {
       ...args,
       state: "pending",
       createdAt: Date.now(),
     });
+    await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
+    return id;
   },
 });
 

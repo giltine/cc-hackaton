@@ -9,6 +9,14 @@
  * See docs/stampas-http-api.md Section 1 for the full design.
  */
 
+/**
+ * Header name for the shared-secret auth scheme between cc and stampas.
+ * Used on both the inbound side (`withStampasAuth` below) and the outbound
+ * cc → stampas `/notify` kick (`convex/stampas/webhook.ts`) so a single
+ * constant covers the symmetric scheme.
+ */
+export const STAMPAS_SECRET_HEADER = "X-CC-Secret";
+
 function timingSafeEqual(a: string, b: string): boolean {
   // Walk the longer string to keep the compare time proportional to the
   // presented input rather than short-circuiting on a length mismatch,
@@ -36,7 +44,7 @@ function unauthorized(): Response {
  * immediately on a non-null result.
  */
 export function withStampasAuth(req: Request): Response | null {
-  const presented = req.headers.get("X-CC-Secret") ?? "";
+  const presented = req.headers.get(STAMPAS_SECRET_HEADER) ?? "";
   const expected = process.env.STAMPAS_API_SECRET ?? "";
   if (expected === "") return unauthorized();
   if (!timingSafeEqual(presented, expected)) return unauthorized();
