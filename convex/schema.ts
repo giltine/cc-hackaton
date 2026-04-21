@@ -115,7 +115,7 @@ export default defineSchema({
   // closed PRs never live here. `syncedAt` is Date.now() at write time so
   // we can spot drift between webhook delivery and `forgejoUpdatedAt`.
   pullRequests: defineTable({
-    org: v.string(),
+    org: orgValidator,
     repo: v.string(),
     number: v.number(),
     title: v.string(),
@@ -131,7 +131,7 @@ export default defineSchema({
   // doesn't hammer Forgejo + Convex. Only written by `reconcileOrg`; the
   // 10-minute `backfillAll` cron and the webhook path don't touch it.
   orgReconcileState: defineTable({
-    org: v.string(),
+    org: orgValidator,
     lastReconciledAt: v.number(),
   }).index("by_org", ["org"]),
 
