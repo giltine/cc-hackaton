@@ -27,6 +27,7 @@ type Props = {
   projectId: Id<"projects">;
   org: Org;
   repo: string;
+  prNumber?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -35,6 +36,7 @@ export function IssuesDialog({
   projectId,
   org,
   repo,
+  prNumber,
   open,
   onOpenChange,
 }: Props) {
@@ -89,25 +91,41 @@ export function IssuesDialog({
     if (selectedOrder.length === 0) return;
     setSubmitting(true);
     const [, err] = await safeAwait(
-      enqueueFromCC({
-        projectId,
-        kind: "run",
-        params: { issues: selectedOrder },
-      }),
+      prNumber !== undefined
+        ? enqueueFromCC({
+            projectId,
+            kind: "fix",
+            params: { prNumber, issues: selectedOrder },
+          })
+        : enqueueFromCC({
+            projectId,
+            kind: "run",
+            params: { issues: selectedOrder },
+          }),
     );
     setSubmitting(false);
     if (err) {
       toast.error(err.message || projectCard("enqueueError"));
       return;
     }
-    toast.success(projectCard("runEnqueued"));
+    toast.success(
+      prNumber !== undefined
+        ? projectCard("fixEnqueued")
+        : projectCard("runEnqueued"),
+    );
     setSelectedOrder([]);
     onOpenChange(false);
   };
 
-  const title = projectCard("issuesDialogTitle")
-    .replace("{org}", org)
-    .replace("{repo}", repo);
+  const title =
+    prNumber !== undefined
+      ? projectCard("fixDialogTitle")
+          .replace("{n}", String(prNumber))
+          .replace("{org}", org)
+          .replace("{repo}", repo)
+      : projectCard("issuesDialogTitle")
+          .replace("{org}", org)
+          .replace("{repo}", repo);
 
   const sequence = selectedOrder.map((n) => `#${n}`).join(" → ");
 
@@ -195,7 +213,9 @@ export function IssuesDialog({
                   aria-hidden="true"
                 />
               ) : null}
-              {projectCard("run")}
+              {prNumber !== undefined
+                ? projectCard("fix")
+                : projectCard("run")}
             </Button>
           </div>
         </div>
