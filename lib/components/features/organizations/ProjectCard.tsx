@@ -141,36 +141,25 @@ type PullRequestSubCardProps = {
 };
 
 function PullRequestSubCard({ projectId, pr, t }: PullRequestSubCardProps) {
-  const reviewRun = useQuery(api.batchRuns.latestByProjectKindPr, {
+  const runs = useQuery(api.batchRuns.latestByProjectPrAllKinds, {
     projectId,
-    kind: "review",
-    prNumber: pr.number,
-  });
-  const triageRun = useQuery(api.batchRuns.latestByProjectKindPr, {
-    projectId,
-    kind: "triage",
-    prNumber: pr.number,
-  });
-  const fixRun = useQuery(api.batchRuns.latestByProjectKindPr, {
-    projectId,
-    kind: "fix",
     prNumber: pr.number,
   });
 
   const enqueue = useMutation(api.batchRuns.enqueueFromCC);
 
   const reviewInFlight =
-    reviewRun !== undefined &&
-    reviewRun !== null &&
-    IN_FLIGHT_STATES.has(reviewRun.state);
+    runs !== undefined &&
+    runs.review !== null &&
+    IN_FLIGHT_STATES.has(runs.review.state);
   const triageInFlight =
-    triageRun !== undefined &&
-    triageRun !== null &&
-    IN_FLIGHT_STATES.has(triageRun.state);
+    runs !== undefined &&
+    runs.triage !== null &&
+    IN_FLIGHT_STATES.has(runs.triage.state);
   const fixInFlight =
-    fixRun !== undefined &&
-    fixRun !== null &&
-    IN_FLIGHT_STATES.has(fixRun.state);
+    runs !== undefined &&
+    runs.fix !== null &&
+    IN_FLIGHT_STATES.has(runs.fix.state);
 
   const handleEnqueue = async (kind: "review" | "triage") => {
     const [, err] = await safeAwait(
