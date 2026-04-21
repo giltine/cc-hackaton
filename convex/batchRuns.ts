@@ -344,58 +344,6 @@ export const activeRebuildByProject = query({
   },
 });
 
-/**
- * Return the most recent `batchRuns` row for a given
- * `{projectId, kind, prNumber}` triple, or `null` if no such row exists.
- *
- * Used by the CC frontend to gate button state: callers treat `pending`,
- * `claimed`, and `running` as "in flight" (disable + spinner) and any
- * terminal state (`completed`, `failed`, `halted`) as "idle" (clickable).
- * A `null` return means "no matching run has ever been enqueued".
- *
- * Walks the `by_project` index in descending `_creationTime` order and filters
- * on `kind` + `params.prNumber` in the handler. We can't use the
- * `by_pr_number` index here because the top-level `prNumber` field is only
- * patched on terminal transitions (in `batchRunsComplete`), and only for
- * kinds that produce a PR — so pending/claimed/running rows inserted by
- * `enqueueFromCC` (which populates `params.prNumber` but not the top-level
- * field) would be invisible to an index scan. Per-project volume is bounded
- * enough that this scan is cheap, and it also correctly matches rows written
- * through any future code path that forgets to mirror the field.
- */
-export const latestByProjectKindPr = query({
-  args: {
-    projectId: v.id("projects"),
-    kind: kindValidator,
-    prNumber: v.number(),
-  },
-  returns: v.union(
-    v.object({
-      _id: v.id("batchRuns"),
-      state: batchRunStateValidator,
-      createdAt: v.number(),
-    }),
-    v.null(),
-  ),
-  handler: async (ctx, { projectId, kind, prNumber }) => {
-    const rows = await ctx.db
-      .query("batchRuns")
-      .withIndex("by_project", (q) => q.eq("projectId", projectId))
-      .order("desc")
-      .collect();
-
-    const match = rows.find(
-      (r) => r.kind === kind && r.params.prNumber === prNumber,
-    );
-    if (!match) return null;
-    return {
-      _id: match._id,
-      state: match.state,
-      createdAt: match.createdAt,
-    };
-  },
-});
-
 const latestRunValidator = v.union(
   v.object({
     _id: v.id("batchRuns"),
@@ -409,16 +357,26 @@ const PR_KINDS = ["review", "triage", "fix"] as const;
 type PrKind = (typeof PR_KINDS)[number];
 
 /**
- * Batched variant of `latestByProjectKindPr` that returns the latest run for
- * each of the `review`, `triage`, and `fix` kinds for a given
- * `(projectId, prNumber)` in a single subscription. UI code (notably
- * `PullRequestSubCard`) renders three kind-specific buttons per PR, so
- * coalescing them into one query avoids 3× the subscription count when many
- * PRs are listed in parallel.
+ * Return the most recent `batchRuns` row for each of the `review`, `triage`,
+ * and `fix` kinds for a given `(projectId, prNumber)` in a single
+ * subscription. UI code (notably `PullRequestSubCard`) renders three
+ * kind-specific buttons per PR, so coalescing them into one query avoids 3×
+ * the subscription count when many PRs are listed in parallel.
  *
- * Same scan strategy as `latestByProjectKindPr`: walk the `by_project` index
- * in descending `_creationTime` order and filter in the handler — see that
- * query's comment for why we don't use the `by_pr_number` index.
+ * Used by the CC frontend to gate button state: callers treat `pending`,
+ * `claimed`, and `running` as "in flight" (disable + spinner) and any
+ * terminal state (`completed`, `failed`, `halted`) as "idle" (clickable).
+ * A `null` entry means "no matching run has ever been enqueued" for that kind.
+ *
+ * Walks the `by_project` index in descending `_creationTime` order and filters
+ * on `kind` + `params.prNumber` in the handler. We can't use the
+ * `by_pr_number` index here because the top-level `prNumber` field is only
+ * patched on terminal transitions (in `batchRunsComplete`), and only for
+ * kinds that produce a PR — so pending/claimed/running rows inserted by
+ * `enqueueFromCC` (which populates `params.prNumber` but not the top-level
+ * field) would be invisible to an index scan. Per-project volume is bounded
+ * enough that this scan is cheap, and it also correctly matches rows written
+ * through any future code path that forgets to mirror the field.
  */
 export const latestByProjectPrAllKinds = query({
   args: {
