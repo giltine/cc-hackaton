@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inconsolata, JetBrains_Mono } from "next/font/google";
 import { Providers } from "@/lib/components";
 import { Toaster } from "@/lib/components/shadcn/sonner";
+import { getToken } from "@/lib/auth-server";
 import "./globals.css";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -26,17 +27,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const token = await getToken();
   return (
     <html lang="en" suppressHydrationWarning>
       <body
         className={`${jetbrainsMono.variable} ${fontMono.variable} antialiased`}
       >
-        <Providers>{children}</Providers>
+        <Providers initialToken={token ?? null}>{children}</Providers>
         <Toaster />
       </body>
     </html>

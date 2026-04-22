@@ -2,7 +2,11 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/lib/components/shadcn/sidebar";
-import { ConnectionStatusIndicator, CcSidebar } from "@/lib/components";
+import {
+  AuthGate,
+  ConnectionStatusIndicator,
+  CcSidebar,
+} from "@/lib/components";
 export default function AdminLayout({
   children,
 }: {
@@ -14,7 +18,7 @@ export default function AdminLayout({
       <CcSidebar />
       <main className="w-full bg-background">
         <SidebarTrigger />
-        {children}
+        <AuthGate>{children}</AuthGate>
       </main>
     </SidebarProvider>
   );

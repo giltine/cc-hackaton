@@ -5,3 +5,4 @@ export * from "./features";
 
 export { Providers } from "./Providers";
 export { ConnectionStatusIndicator } from "./ConnectionStatusIndicator";
+export { AuthGate } from "./AuthGate";
