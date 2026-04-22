@@ -54,7 +54,11 @@ const paramsValidator = v.object({
   discard: v.optional(v.boolean()),
 });
 
-const requestedFromValidator = v.union(v.literal("cc"), v.literal("telegram"));
+const requestedFromValidator = v.union(
+  v.literal("cc"),
+  v.literal("telegram"),
+  v.literal("cc-webhook"),
+);
 
 const batchRunValidator = v.object({
   _id: v.id("batchRuns"),

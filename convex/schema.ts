@@ -92,7 +92,11 @@ export default defineSchema({
       v.literal("halted"),
     ),
     requestedBy: v.string(), // better-auth user._id
-    requestedFrom: v.union(v.literal("cc"), v.literal("telegram")),
+    requestedFrom: v.union(
+      v.literal("cc"),
+      v.literal("telegram"),
+      v.literal("cc-webhook"),
+    ),
     executorId: v.optional(v.string()),
     createdAt: v.number(),
     claimedAt: v.optional(v.number()),
