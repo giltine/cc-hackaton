@@ -5,11 +5,20 @@ import { useRouter } from "next/navigation";
 import { ConvexError } from "convex/values";
 import { Button } from "@/lib/components/shadcn/button";
 
+// Matches the JSON-serialized `code` field that ConvexError embeds in its
+// `message` string. Needed because Next.js strips server-thrown errors to a
+// plain Error with only `message` + `digest` in production, so the
+// `instanceof ConvexError` check fails for SSR Convex errors.
+const UNAUTHENTICATED_MESSAGE_PATTERN = /"code"\s*:\s*"UNAUTHENTICATED"/;
+
 function isUnauthenticated(error: Error): boolean {
-  return (
+  if (
     error instanceof ConvexError &&
     (error.data as { code?: string } | null)?.code === "UNAUTHENTICATED"
-  );
+  ) {
+    return true;
+  }
+  return UNAUTHENTICATED_MESSAGE_PATTERN.test(error.message);
 }
 
 export default function AdminError({
