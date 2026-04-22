@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { action } from "./_generated/server";
+import { action, query } from "./_generated/server";
 import {
   loadDokployTargets,
   listDokployTargetSummaries,
@@ -157,6 +157,18 @@ function resolveTarget(name: string): DokployTarget {
  * can render a target dropdown.
  */
 export const listTargets = action({
+  args: {},
+  returns: v.array(v.object({ name: v.string(), url: v.string() })),
+  handler: async (): Promise<DokployTargetSummary[]> => {
+    return listDokployTargetSummaries();
+  },
+});
+
+/**
+ * Query form of the target summaries. Prefer this over the action
+ * when called from `useQuery` on the client — cheaper and reactive.
+ */
+export const listDokployTargets = query({
   args: {},
   returns: v.array(v.object({ name: v.string(), url: v.string() })),
   handler: async (): Promise<DokployTargetSummary[]> => {

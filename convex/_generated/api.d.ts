@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
 import type * as batchRuns from "../batchRuns.js";
 import type * as crons from "../crons.js";
+import type * as dokploy from "../dokploy.js";
 import type * as environments from "../environments.js";
 import type * as forgejo from "../forgejo.js";
 import type * as forgejoApi from "../forgejoApi.js";
@@ -40,6 +41,7 @@ declare const fullApi: ApiFromModules<{
   authOptions: typeof authOptions;
   batchRuns: typeof batchRuns;
   crons: typeof crons;
+  dokploy: typeof dokploy;
   environments: typeof environments;
   forgejo: typeof forgejo;
   forgejoApi: typeof forgejoApi;

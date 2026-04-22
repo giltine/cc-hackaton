@@ -9,6 +9,7 @@ import {
   Loading03Icon,
   LinkCircle02Icon,
   ReloadIcon,
+  CloudServerIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { FunctionReturnType } from "convex/server";
@@ -27,6 +28,7 @@ import {
   CardDescription,
 } from "@/lib/components/shadcn/card";
 import { BatchRunSubCard } from "./BatchRunSubCard";
+import { EnvironmentsDialog } from "./EnvironmentsDialog";
 import { IssuesDialog } from "./IssuesDialog";
 
 type Props = {
@@ -62,6 +64,7 @@ export function ProjectCard({ project }: Props) {
               activeRun={activeRun}
               t={projectCard}
             />
+            <EnvironmentsButton projectId={project._id} t={projectCard} />
             {project.rebuildable === true && (
               <RebuildButton projectId={project._id} t={projectCard} />
             )}
@@ -127,6 +130,38 @@ function IssuesButton({
         projectId={projectId}
         org={org}
         repo={repo}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </>
+  );
+}
+
+type EnvironmentsButtonProps = {
+  projectId: Doc<"projects">["_id"];
+  t: (key: string) => string;
+};
+
+function EnvironmentsButton({ projectId, t }: EnvironmentsButtonProps) {
+  const [open, setOpen] = useState(false);
+  const environments = useQuery(api.environments.listByProject, { projectId });
+  const count = environments?.length ?? 0;
+
+  return (
+    <>
+      <Button
+        size="xs"
+        variant="outline"
+        onClick={() => setOpen(true)}
+        aria-label={t("environments")}
+      >
+        <HugeiconsIcon icon={CloudServerIcon} aria-hidden="true" />
+        {count > 0
+          ? t("environmentsCount").replace("{n}", String(count))
+          : t("environments")}
+      </Button>
+      <EnvironmentsDialog
+        projectId={projectId}
         open={open}
         onOpenChange={setOpen}
       />
