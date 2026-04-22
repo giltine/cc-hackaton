@@ -10,7 +10,13 @@
  */
 
 import { v } from "convex/values";
-import { internalMutation } from "../_generated/server";
+import { internal } from "../_generated/api";
+import {
+  internalMutation,
+  type MutationCtx,
+} from "../_generated/server";
+import type { Doc } from "../_generated/dataModel";
+import { getAutoDeployUserId } from "../_constants";
 import { isOrg } from "../orgs";
 
 // Actions for which the PR should exist in our mirror. Anything not here
@@ -21,6 +27,13 @@ const UPSERT_ACTIONS = new Set([
   "edited",
   "synchronized",
 ]);
+
+// `edited` (title/body change) doesn't affect deploys; `synchronized`
+// (new commits) is handled by presas re-claiming on the next cycle, so
+// no new batchRun is needed per push.
+const AUTO_DEPLOY_ACTIONS = new Set(["opened", "reopened"]);
+
+const IN_FLIGHT_STATES = ["pending", "claimed", "running"] as const;
 
 export const handlePullRequestEvent = internalMutation({
   args: { payload: v.any() },
@@ -91,6 +104,16 @@ export const handlePullRequestEvent = internalMutation({
       } else {
         await ctx.db.insert("pullRequests", row);
       }
+
+      if (AUTO_DEPLOY_ACTIONS.has(action)) {
+        await maybeEnqueueAutoDeploy(ctx, {
+          project,
+          pr,
+          org,
+          repoName,
+        });
+      }
+
       return null;
     }
 
@@ -106,6 +129,11 @@ type PrPayload = {
   title: string;
   html_url: string;
   updated_at: string;
+  // `head.ref` is the PR's source branch name. Kept optional in the
+  // narrower so a payload missing it still passes the basic shape check
+  // and the `pullRequests` upsert runs; the auto-deploy path guards
+  // against a missing string at runtime before using it.
+  head?: { ref?: unknown };
 };
 
 type RepoPayload = {
@@ -130,4 +158,101 @@ function isRepoPayload(x: unknown): x is RepoPayload {
   if (typeof o.name !== "string") return false;
   const owner = o.owner as Record<string, unknown> | undefined;
   return !!owner && typeof owner.username === "string";
+}
+
+/**
+ * Enqueue a `deploy` batchRun for the project's PR-branch-target
+ * environment if one is configured and no equivalent deploy is already
+ * in-flight. Silently no-ops on missing config or duplicate; never throws
+ * for a routine "skip" condition (the PR-row upsert above must not be
+ * undone by an auto-deploy bail).
+ */
+async function maybeEnqueueAutoDeploy(
+  ctx: MutationCtx,
+  args: {
+    project: Doc<"projects">;
+    pr: PrPayload;
+    org: string;
+    repoName: string;
+  },
+) {
+  const { project, pr, org, repoName } = args;
+
+  const branch = pr.head?.ref;
+  if (typeof branch !== "string" || branch.length === 0) {
+    console.warn(
+      `Forgejo PR ${org}/${repoName}#${pr.number}: missing head.ref, skipping auto-deploy`,
+    );
+    return;
+  }
+
+  const prTargets = (
+    await ctx.db
+      .query("environments")
+      .withIndex("by_pr_target", (q) =>
+        q.eq("projectId", project._id).eq("isPrBranchTarget", true),
+      )
+      .collect()
+  ).sort((a, b) => b.updatedAt - a.updatedAt);
+
+  if (prTargets.length === 0) {
+    console.log(
+      `Auto-deploy skipped: no PR-branch-target environment for ${org}/${repoName} (pr=#${pr.number} branch=${branch})`,
+    );
+    return;
+  }
+  if (prTargets.length > 1) {
+    console.warn(
+      `Auto-deploy: ${prTargets.length} PR-branch-target environments found for ${org}/${repoName}, using most recent (${prTargets[0]._id})`,
+    );
+  }
+  const target = prTargets[0];
+
+  // Index-fanout over `by_project_kind_state` to scan only in-flight rows;
+  // the env+branch match has no covered index so we filter in-memory. Same
+  // shape as `findMostRecentByProjectKindStates` in convex/batchRuns.ts.
+  const candidates = (
+    await Promise.all(
+      IN_FLIGHT_STATES.map((state) =>
+        ctx.db
+          .query("batchRuns")
+          .withIndex("by_project_kind_state", (q) =>
+            q
+              .eq("projectId", project._id)
+              .eq("kind", "deploy")
+              .eq("state", state),
+          )
+          .collect(),
+      ),
+    )
+  ).flat();
+  const inFlight = candidates.find(
+    (r) =>
+      r.params.environmentId === target._id && r.params.branch === branch,
+  );
+  if (inFlight) {
+    console.log(
+      `Auto-deploy skipped: batchRun ${inFlight._id} already in-flight for env=${target._id} branch=${branch}`,
+    );
+    return;
+  }
+
+  const batchRunId = await ctx.db.insert("batchRuns", {
+    projectId: project._id,
+    kind: "deploy",
+    state: "pending",
+    requestedFrom: "cc-webhook",
+    requestedBy: getAutoDeployUserId(),
+    params: {
+      branch,
+      environmentId: target._id,
+    },
+    prNumber: pr.number,
+    branchName: branch,
+    createdAt: Date.now(),
+  });
+  await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
+  console.log(
+    `Auto-deploy enqueued: batchRun=${batchRunId} project=${org}/${repoName} pr=#${pr.number} branch=${branch} env=${target._id} target=${target.dokployTarget ?? "<unset>"}`,
+  );
 }

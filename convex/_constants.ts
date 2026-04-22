@@ -2,8 +2,7 @@
 // handler in giltine/cc#182 as `requestedBy` for system-initiated
 // `batchRuns` rows. Filled in via a follow-up commit on this PR after
 // the seed is run on the deployed Convex instance.
-// TODO: replace with the id returned by `systemUsers:seedAutoDeployUser`
-const _AUTO_DEPLOY_USER_ID = "";
+const _AUTO_DEPLOY_USER_ID = "k574pqxy6sdeectkjav7bpg20h85b3qm";
 
 export function getAutoDeployUserId(): string {
   if (!_AUTO_DEPLOY_USER_ID) {
