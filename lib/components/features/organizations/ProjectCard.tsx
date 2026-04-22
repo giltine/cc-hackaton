@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
   GitPullRequestIcon,
   Task01Icon,
@@ -39,14 +39,16 @@ const IN_FLIGHT_STATES = new Set(["pending", "claimed", "running"]);
 
 export function ProjectCard({ project }: Props) {
   const { projectCard } = useTranslation();
-  const activeRun = useQuery(api.batchRuns.activeRunByProject, {
-    projectId: project._id,
-  });
+  const { isAuthenticated } = useConvexAuth();
+  const activeRun = useQuery(
+    api.batchRuns.activeRunByProject,
+    isAuthenticated ? { projectId: project._id } : "skip",
+  );
 
-  const pullRequests = useQuery(api.pullRequests.listByOrgRepo, {
-    org: project.org,
-    repo: project.repo,
-  });
+  const pullRequests = useQuery(
+    api.pullRequests.listByOrgRepo,
+    isAuthenticated ? { org: project.org, repo: project.repo } : "skip",
+  );
 
   return (
     <Card size="sm">
@@ -144,7 +146,11 @@ type EnvironmentsButtonProps = {
 
 function EnvironmentsButton({ projectId, t }: EnvironmentsButtonProps) {
   const [open, setOpen] = useState(false);
-  const environments = useQuery(api.environments.listByProject, { projectId });
+  const { isAuthenticated } = useConvexAuth();
+  const environments = useQuery(
+    api.environments.listByProject,
+    isAuthenticated ? { projectId } : "skip",
+  );
   const count = environments?.length ?? 0;
 
   return (
@@ -176,10 +182,11 @@ type PullRequestSubCardProps = {
 };
 
 function PullRequestSubCard({ projectId, pr, t }: PullRequestSubCardProps) {
-  const runs = useQuery(api.batchRuns.latestByProjectPrAllKinds, {
-    projectId,
-    prNumber: pr.number,
-  });
+  const { isAuthenticated } = useConvexAuth();
+  const runs = useQuery(
+    api.batchRuns.latestByProjectPrAllKinds,
+    isAuthenticated ? { projectId, prNumber: pr.number } : "skip",
+  );
 
   const enqueue = useMutation(api.batchRuns.enqueueFromCC);
 
@@ -344,9 +351,11 @@ type RebuildButtonProps = {
 };
 
 function RebuildButton({ projectId, t }: RebuildButtonProps) {
-  const activeRebuild = useQuery(api.batchRuns.activeRebuildByProject, {
-    projectId,
-  });
+  const { isAuthenticated } = useConvexAuth();
+  const activeRebuild = useQuery(
+    api.batchRuns.activeRebuildByProject,
+    isAuthenticated ? { projectId } : "skip",
+  );
   const enqueueRebuild = useMutation(api.batchRuns.enqueueRebuild);
 
   const inFlight = activeRebuild !== undefined && activeRebuild !== null;
