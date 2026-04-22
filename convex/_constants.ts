@@ -3,4 +3,13 @@
 // `batchRuns` rows. Filled in via a follow-up commit on this PR after
 // the seed is run on the deployed Convex instance.
 // TODO: replace with the id returned by `systemUsers:seedAutoDeployUser`
-export const AUTO_DEPLOY_USER_ID: string = "";
+const _AUTO_DEPLOY_USER_ID = "";
+
+export function getAutoDeployUserId(): string {
+  if (!_AUTO_DEPLOY_USER_ID) {
+    throw new Error(
+      "AUTO_DEPLOY_USER_ID is unset. Run `bunx convex run systemUsers:seedAutoDeployUser` and commit the returned id.",
+    );
+  }
+  return _AUTO_DEPLOY_USER_ID;
+}
