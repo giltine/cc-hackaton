@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { action, query } from "./_generated/server";
 import {
   loadDokployTargets,
@@ -94,11 +94,11 @@ export class DokployClient {
     try {
       return JSON.parse(rawBody);
     } catch (err) {
-      throw new Error(
-        `GET ${path}: failed to parse Dokploy response as JSON: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
-      );
+      throw new ConvexError({
+        code: "DOKPLOY_PARSE_ERROR",
+        path,
+        message: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 
@@ -124,14 +124,14 @@ export class DokployClient {
 
 function assertArray<T>(path: string, body: unknown): T[] {
   if (!Array.isArray(body)) {
-    throw new Error(`Dokploy ${path} did not return an array`);
+    throw new ConvexError({ code: "DOKPLOY_BAD_RESPONSE", path });
   }
   return body as T[];
 }
 
 function assertObject<T>(path: string, body: unknown): T {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw new Error(`Dokploy ${path} did not return an object`);
+    throw new ConvexError({ code: "DOKPLOY_BAD_RESPONSE", path });
   }
   return body as T;
 }
@@ -146,10 +146,11 @@ function resolveTarget(name: string): DokployTarget {
   const match = targets.find((t) => t.name === name);
   if (match) return match;
 
-  const known = targets.map((t) => t.name).join(", ") || "(none configured)";
-  throw new Error(
-    `Unknown Dokploy target "${name}". Configured targets: ${known}`,
-  );
+  throw new ConvexError({
+    code: "UNKNOWN_DOKPLOY_TARGET",
+    name,
+    known: targets.map((t) => t.name),
+  });
 }
 
 /**
@@ -176,6 +177,28 @@ export const listDokployTargets = query({
   },
 });
 
+/**
+ * Re-throw `DokployAPIError` as a `ConvexError` so the client keeps
+ * structured access to statusCode/path/body — Convex strips `Error`
+ * messages in production.
+ */
+async function withDokployErrorBoundary<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof DokployAPIError) {
+      throw new ConvexError({
+        code: "DOKPLOY_API_ERROR",
+        method: err.method,
+        path: err.path,
+        statusCode: err.statusCode,
+        body: err.body,
+      });
+    }
+    throw err;
+  }
+}
+
 export const listProjects = action({
   args: { target: v.string() },
   returns: v.array(
@@ -185,15 +208,16 @@ export const listProjects = action({
       description: v.optional(v.string()),
     }),
   ),
-  handler: async (_ctx, { target }): Promise<DokployProject[]> => {
-    const client = new DokployClient(resolveTarget(target));
-    const projects = await client.listProjects();
-    return projects.map((p) => ({
-      projectId: p.projectId,
-      name: p.name,
-      description: p.description,
-    }));
-  },
+  handler: async (_ctx, { target }): Promise<DokployProject[]> =>
+    withDokployErrorBoundary(async () => {
+      const client = new DokployClient(resolveTarget(target));
+      const projects = await client.listProjects();
+      return projects.map((p) => ({
+        projectId: p.projectId,
+        name: p.name,
+        description: p.description,
+      }));
+    }),
 });
 
 export const listEnvironmentsForProject = action({
@@ -220,17 +244,18 @@ export const listEnvironmentsForProject = action({
       name: string;
       applications: DokployApplication[];
     }>
-  > => {
-    const client = new DokployClient(resolveTarget(target));
-    const envs = await client.getEnvironmentsByProject(projectId);
-    return envs.map((e) => ({
-      environmentId: e.environmentId,
-      name: e.name,
-      applications: (e.applications ?? []).map((a) => ({
-        applicationId: a.applicationId,
-        name: a.name,
-        sourceType: a.sourceType,
-      })),
-    }));
-  },
+  > =>
+    withDokployErrorBoundary(async () => {
+      const client = new DokployClient(resolveTarget(target));
+      const envs = await client.getEnvironmentsByProject(projectId);
+      return envs.map((e) => ({
+        environmentId: e.environmentId,
+        name: e.name,
+        applications: (e.applications ?? []).map((a) => ({
+          applicationId: a.applicationId,
+          name: a.name,
+          sourceType: a.sourceType,
+        })),
+      }));
+    }),
 });

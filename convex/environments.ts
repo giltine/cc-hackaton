@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { listDokployTargetSummaries } from "../lib/config/dokployTargets";
 
@@ -70,10 +70,11 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const summaries = listDokployTargetSummaries();
     if (!summaries.some((s) => s.name === args.dokployTarget)) {
-      throw new Error(
-        `Unknown dokploy target: ${args.dokployTarget}. ` +
-          `Configured: ${summaries.map((s) => s.name).join(", ")}`,
-      );
+      throw new ConvexError({
+        code: "UNKNOWN_DOKPLOY_TARGET",
+        name: args.dokployTarget,
+        known: summaries.map((s) => s.name),
+      });
     }
     const now = Date.now();
     return ctx.db.insert("environments", {

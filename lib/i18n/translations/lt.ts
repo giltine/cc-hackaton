@@ -182,6 +182,11 @@ export const lt = {
     envLoadingProjects: "Kraunami projektai…",
     envLoadingEnvironments: "Kraunamos aplinkos…",
     envNoEnvironments: "Aplinkų dar nėra",
+    envErrorUnknownTarget: "Nežinomas Dokploy serveris: {name}",
+    envErrorDokployParse: "Dokploy {path}: netinkamas JSON atsakymas",
+    envErrorDokployBadResponse: "Dokploy {path}: netikėta atsakymo forma",
+    envErrorDokployApi: "Dokploy {path}: HTTP {statusCode}",
+    envErrorGeneric: "Netikėta klaida",
   },
   projects: {
     notFound: "Projektas nerastas.",

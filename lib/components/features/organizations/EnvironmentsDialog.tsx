@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Delete02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 
@@ -54,6 +55,37 @@ type DokployEnvironment = {
 
 export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
   const { projectCard } = useTranslation();
+
+  const translateError = (error: Error, fallbackKey?: string): string => {
+    if (error instanceof ConvexError) {
+      const data = error.data as { code?: string; [k: string]: unknown } | null;
+      const str = (v: unknown) => String(v ?? "");
+      switch (data?.code) {
+        case "UNKNOWN_DOKPLOY_TARGET":
+          return projectCard("envErrorUnknownTarget").replace(
+            "{name}",
+            str(data.name),
+          );
+        case "DOKPLOY_PARSE_ERROR":
+          return projectCard("envErrorDokployParse").replace(
+            "{path}",
+            str(data.path),
+          );
+        case "DOKPLOY_BAD_RESPONSE":
+          return projectCard("envErrorDokployBadResponse").replace(
+            "{path}",
+            str(data.path),
+          );
+        case "DOKPLOY_API_ERROR":
+          return projectCard("envErrorDokployApi")
+            .replace("{path}", str(data.path))
+            .replace("{statusCode}", str(data.statusCode));
+      }
+    }
+    return fallbackKey
+      ? projectCard(fallbackKey)
+      : projectCard("envErrorGeneric");
+  };
 
   const environments = useQuery(api.environments.listByProject, { projectId });
   const targets = useQuery(api.dokploy.listDokployTargets, {});
@@ -137,7 +169,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
       const [result, error] = await safeAwait(listDokployProjects({ target }));
       if (cancelled) return;
       if (error) {
-        toast.error(error.message);
+        toast.error(translateError(error));
         setDokployProjects([]);
         return;
       }
@@ -157,7 +189,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
       );
       if (cancelled) return;
       if (error) {
-        toast.error(error.message);
+        toast.error(translateError(error));
         setDokployEnvironments([]);
         return;
       }
@@ -216,7 +248,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
     );
     setSubmitting(false);
     if (error) {
-      toast.error(error.message || projectCard("envCreateError"));
+      toast.error(translateError(error, "envCreateError"));
       return;
     }
     toast.success(projectCard("envCreateSuccess"));
@@ -227,7 +259,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
     if (!window.confirm(projectCard("envDeleteConfirm"))) return;
     const [, error] = await safeAwait(removeEnvironment({ id: env._id }));
     if (error) {
-      toast.error(error.message || projectCard("envDeleteError"));
+      toast.error(translateError(error, "envDeleteError"));
       return;
     }
     toast.success(projectCard("envDeleteSuccess"));

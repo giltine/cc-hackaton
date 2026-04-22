@@ -184,6 +184,11 @@ export const en: Translations = {
     envLoadingProjects: "Loading projects…",
     envLoadingEnvironments: "Loading environments…",
     envNoEnvironments: "No environments yet",
+    envErrorUnknownTarget: "Unknown Dokploy target: {name}",
+    envErrorDokployParse: "Dokploy {path}: invalid JSON response",
+    envErrorDokployBadResponse: "Dokploy {path}: unexpected response shape",
+    envErrorDokployApi: "Dokploy {path}: HTTP {statusCode}",
+    envErrorGeneric: "Unexpected error",
   },
   projects: {
     notFound: "Project not found.",
