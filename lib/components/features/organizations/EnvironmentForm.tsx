@@ -48,8 +48,6 @@ export type EnvironmentFormInitialValues = {
   dokployProjectId?: string;
   dokployEnvironmentId?: string;
   dokployNextjsServiceId?: string;
-  appUrl?: string;
-  convexUrl?: string;
 };
 
 type Props = {

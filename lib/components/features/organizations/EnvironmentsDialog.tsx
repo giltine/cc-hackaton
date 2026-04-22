@@ -44,8 +44,6 @@ const toInitialValues = (
   dokployProjectId: env.dokployProjectId,
   dokployEnvironmentId: env.dokployEnvironmentId,
   dokployNextjsServiceId: env.dokployNextjsServiceId,
-  appUrl: env.appUrl,
-  convexUrl: env.convexUrl,
 });
 
 export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
