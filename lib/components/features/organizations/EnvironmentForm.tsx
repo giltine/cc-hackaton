@@ -197,8 +197,9 @@ export function EnvironmentForm({
 
   useEffect(() => {
     if (!target) return;
-    // Skip the fetch if the target isn't in the configured list.
-    if (targets !== undefined && !targets.some((t) => t.name === target)) {
+    // Skip the fetch while targets is still loading, or if the target
+    // isn't in the configured list.
+    if (targets === undefined || !targets.some((t) => t.name === target)) {
       return;
     }
     let cancelled = false;
@@ -219,7 +220,7 @@ export function EnvironmentForm({
 
   useEffect(() => {
     if (!target || !dokployProjectId) return;
-    if (targets !== undefined && !targets.some((t) => t.name === target)) {
+    if (targets === undefined || !targets.some((t) => t.name === target)) {
       return;
     }
     let cancelled = false;
