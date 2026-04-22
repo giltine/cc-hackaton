@@ -45,7 +45,7 @@ router.push(`/events/${result}`);
 ```typescript
 import { ConvexError } from "convex/values";
 
-throw new ConvexError({ code: "NOT_AUTHENTICATED" });
+throw new ConvexError({ code: "UNAUTHENTICATED" });
 throw new ConvexError({ code: "NOT_FOUND", entity: "issue" });
 throw new ConvexError({ code: "NOT_AUTHORIZED" });
 ```
