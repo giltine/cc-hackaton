@@ -181,6 +181,15 @@ export const en: Translations = {
     envKindLocal: "Local",
     envIsPrBranchTarget: "PR branch target",
     envDelete: "Delete",
+    edit: "Edit",
+    envEditMode: "Edit environment",
+    envAddMode: "Add environment",
+    envUpdateSuccess: "Environment updated",
+    envUpdateError: "Failed to update environment",
+    envTargetNotConfigured:
+      "Dokploy target “{name}” is no longer configured. Pick another target.",
+    envDokployResourceNotFound:
+      "Dokploy resource not found — stored ID: {id}. The environment will deploy until you fix it.",
     envLoadingProjects: "Loading projects…",
     envLoadingEnvironments: "Loading environments…",
     envNoEnvironments: "No environments yet",
