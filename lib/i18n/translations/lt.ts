@@ -179,6 +179,15 @@ export const lt = {
     envKindLocal: "Lokalus",
     envIsPrBranchTarget: "PR šakų paskirties aplinka",
     envDelete: "Ištrinti",
+    edit: "Redaguoti",
+    envEditMode: "Redaguoti aplinką",
+    envAddMode: "Pridėti aplinką",
+    envUpdateSuccess: "Aplinka atnaujinta",
+    envUpdateError: "Nepavyko atnaujinti aplinkos",
+    envTargetNotConfigured:
+      "Dokploy serveris „{name}“ nebėra sukonfigūruotas. Pasirinkite kitą serverį.",
+    envDokployResourceNotFound:
+      "Dokploy ištekliai nerasti — saugomas ID: {id}. Aplinka veiks, kol pataisysite.",
     envLoadingProjects: "Kraunami projektai…",
     envLoadingEnvironments: "Kraunamos aplinkos…",
     envNoEnvironments: "Aplinkų dar nėra",
