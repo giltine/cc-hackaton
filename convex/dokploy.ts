@@ -115,11 +115,6 @@ export class DokployClient {
     const path = `/api/environment.byProjectId?projectId=${encodeURIComponent(projectId)}`;
     return assertArray<DokployEnvironment>(path, await this.getJson(path));
   }
-
-  async getEnvironment(environmentId: string): Promise<DokployEnvironment> {
-    const path = `/api/environment.one?environmentId=${encodeURIComponent(environmentId)}`;
-    return assertObject<DokployEnvironment>(path, await this.getJson(path));
-  }
 }
 
 function assertArray<T>(path: string, body: unknown): T[] {
@@ -127,13 +122,6 @@ function assertArray<T>(path: string, body: unknown): T[] {
     throw new ConvexError({ code: "DOKPLOY_BAD_RESPONSE", path });
   }
   return body as T[];
-}
-
-function assertObject<T>(path: string, body: unknown): T {
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw new ConvexError({ code: "DOKPLOY_BAD_RESPONSE", path });
-  }
-  return body as T;
 }
 
 /**
@@ -156,18 +144,6 @@ function resolveTarget(name: string): DokployTarget {
 /**
  * Expose the configured targets (name + url only, no tokens) so the UI
  * can render a target dropdown.
- */
-export const listTargets = action({
-  args: {},
-  returns: v.array(v.object({ name: v.string(), url: v.string() })),
-  handler: async (): Promise<DokployTargetSummary[]> => {
-    return listDokployTargetSummaries();
-  },
-});
-
-/**
- * Query form of the target summaries. Prefer this over the action
- * when called from `useQuery` on the client — cheaper and reactive.
  */
 export const listDokployTargets = query({
   args: {},
