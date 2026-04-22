@@ -10,7 +10,7 @@ import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { components } from "./_generated/api";
 
-const AUTO_DEPLOY_USER_EMAIL = "auto-deploy@giltine.cc";
+const AUTO_DEPLOY_USER_EMAIL = "auto-deploy@system.cc.giltine.internal";
 
 export const seedAutoDeployUser = internalMutation({
   args: {},
