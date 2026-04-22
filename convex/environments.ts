@@ -16,6 +16,7 @@ export const environmentValidator = v.object({
   dokployNextjsServiceId: v.optional(v.string()),
   dokployConvexServiceId: v.optional(v.string()),
   dokployPostgresServiceId: v.optional(v.string()),
+  dokployTarget: v.optional(v.string()),
   appUrl: v.optional(v.string()),
   convexUrl: v.optional(v.string()),
   currentBranch: v.optional(v.string()),
