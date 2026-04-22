@@ -13,13 +13,15 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <ConnectionStatusIndicator />
-      <CcSidebar />
-      <main className="w-full bg-background">
-        <SidebarTrigger />
-        <AuthGate>{children}</AuthGate>
-      </main>
-    </SidebarProvider>
+    <AuthGate>
+      <SidebarProvider>
+        <ConnectionStatusIndicator />
+        <CcSidebar />
+        <main className="w-full bg-background">
+          <SidebarTrigger />
+          {children}
+        </main>
+      </SidebarProvider>
+    </AuthGate>
   );
 }
