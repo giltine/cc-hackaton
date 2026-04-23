@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ConvexError } from "convex/values";
 import { Button } from "@/lib/components/shadcn/button";
+import { useTranslation } from "@/lib/hooks/useTranslation";
 
 // Matches the JSON-serialized `code` field that ConvexError embeds in its
 // `message` string. Needed because Next.js strips server-thrown errors to a
@@ -29,6 +30,7 @@ export default function AdminError({
   reset: () => void;
 }) {
   const router = useRouter();
+  const { errors } = useTranslation();
   const unauthenticated = isUnauthenticated(error);
 
   useEffect(() => {
@@ -43,10 +45,12 @@ export default function AdminError({
 
   return (
     <div className="flex min-h-svh w-full flex-col items-center justify-center gap-4 p-8 text-center">
-      <h2 className="text-lg font-semibold">Something went wrong</h2>
-      <p className="text-sm text-muted-foreground">{error.message}</p>
+      <h2 className="text-lg font-semibold">{errors("somethingWentWrong")}</h2>
+      <p className="text-sm text-muted-foreground">
+        {errors("pleaseTryAgain")}
+      </p>
       <Button onClick={reset} variant="outline">
-        Try again
+        {errors("tryAgain")}
       </Button>
     </div>
   );

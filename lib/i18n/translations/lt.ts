@@ -209,6 +209,11 @@ export const lt = {
   pages: {
     notFound: "Tokio puslapio nėra.",
   },
+  errors: {
+    somethingWentWrong: "Įvyko klaida",
+    pleaseTryAgain: "Pabandykite dar kartą.",
+    tryAgain: "Bandyti dar kartą",
+  },
   issues: {
     // List view
     loading: "Kraunasi...",

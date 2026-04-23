@@ -39,6 +39,7 @@ export function useTranslation() {
     [t],
   );
   const issues = useCallback((key: string) => t(`issues.${key}`, key), [t]);
+  const errors = useCallback((key: string) => t(`errors.${key}`, key), [t]);
 
   return useMemo(
     () => ({
@@ -58,6 +59,7 @@ export function useTranslation() {
       projects,
       organizations,
       projectCard,
+      errors,
     }),
     [
       t,
@@ -75,6 +77,7 @@ export function useTranslation() {
       projects,
       organizations,
       projectCard,
+      errors,
     ],
   );
 }
