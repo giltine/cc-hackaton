@@ -21,8 +21,12 @@ import {
 } from "@/lib/validation";
 import { Button } from "@/lib/components/shadcn/button";
 import { Checkbox } from "@/lib/components/shadcn/checkbox";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@/lib/components/shadcn/field";
 import { Input } from "@/lib/components/shadcn/input";
-import { Label } from "@/lib/components/shadcn/label";
 import {
   Select,
   SelectContent,
@@ -339,7 +343,10 @@ export function EnvironmentForm({
     mode === "add" ? projectCard("addEnvironment") : common("save");
 
   const canSubmit =
-    !formState.isSubmitting && !targetNotConfigured && formState.isValid;
+    !formState.isSubmitting &&
+    !targetNotConfigured &&
+    formState.isValid &&
+    (mode === "add" || formState.isDirty);
 
   return (
     <form
@@ -349,9 +356,11 @@ export function EnvironmentForm({
       <Controller
         name="dokployTarget"
         control={control}
-        render={({ field }) => (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="env-target">{projectCard("pickTarget")}</Label>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="env-target">
+              {projectCard("pickTarget")}
+            </FieldLabel>
             <Select
               value={field.value || undefined}
               onValueChange={(v) =>
@@ -359,7 +368,11 @@ export function EnvironmentForm({
               }
               disabled={!targets || targets.length === 0}
             >
-              <SelectTrigger id="env-target" className="w-full">
+              <SelectTrigger
+                id="env-target"
+                className="w-full"
+                aria-invalid={fieldState.invalid}
+              >
                 <SelectValue placeholder={projectCard("pickTarget")}>
                   {field.value}
                 </SelectValue>
@@ -385,29 +398,43 @@ export function EnvironmentForm({
                 )}
               </div>
             )}
-          </div>
+            {fieldState.invalid && (
+              <FieldError errors={[fieldState.error]} />
+            )}
+          </Field>
         )}
       />
 
       <Controller
         name="name"
         control={control}
-        render={({ field }) => (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="env-name">{projectCard("envName")}</Label>
-            <Input id="env-name" {...field} />
-          </div>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="env-name">{projectCard("envName")}</FieldLabel>
+            <Input
+              id="env-name"
+              aria-invalid={fieldState.invalid}
+              {...field}
+            />
+            {fieldState.invalid && (
+              <FieldError errors={[fieldState.error]} />
+            )}
+          </Field>
         )}
       />
 
       <Controller
         name="kind"
         control={control}
-        render={({ field }) => (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="env-kind">{projectCard("envKind")}</Label>
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="env-kind">{projectCard("envKind")}</FieldLabel>
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id="env-kind" className="w-full">
+              <SelectTrigger
+                id="env-kind"
+                className="w-full"
+                aria-invalid={fieldState.invalid}
+              >
                 <SelectValue>{kindLabel(field.value)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -418,7 +445,10 @@ export function EnvironmentForm({
                 ))}
               </SelectContent>
             </Select>
-          </div>
+            {fieldState.invalid && (
+              <FieldError errors={[fieldState.error]} />
+            )}
+          </Field>
         )}
       />
 
@@ -439,11 +469,11 @@ export function EnvironmentForm({
       <Controller
         name="dokployProjectId"
         control={control}
-        render={({ field }) => (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="env-dokploy-project">
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="env-dokploy-project">
               {projectCard("pickDokployProject")}
-            </Label>
+            </FieldLabel>
             <Select
               value={field.value || undefined}
               onValueChange={(v) => {
@@ -451,7 +481,11 @@ export function EnvironmentForm({
               }}
               disabled={!target || targetNotConfigured || loadingDokployProjects}
             >
-              <SelectTrigger id="env-dokploy-project" className="w-full">
+              <SelectTrigger
+                id="env-dokploy-project"
+                className="w-full"
+                aria-invalid={fieldState.invalid}
+              >
                 <SelectValue
                   placeholder={
                     loadingDokployProjects
@@ -479,18 +513,21 @@ export function EnvironmentForm({
                 )}
               </div>
             )}
-          </div>
+            {fieldState.invalid && (
+              <FieldError errors={[fieldState.error]} />
+            )}
+          </Field>
         )}
       />
 
       <Controller
         name="dokployEnvironmentId"
         control={control}
-        render={({ field }) => (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="env-dokploy-env">
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="env-dokploy-env">
               {projectCard("pickDokployEnvironment")}
-            </Label>
+            </FieldLabel>
             <Select
               value={field.value || undefined}
               onValueChange={(v) => {
@@ -498,7 +535,11 @@ export function EnvironmentForm({
               }}
               disabled={!dokployProjectId || loadingDokployEnvironments}
             >
-              <SelectTrigger id="env-dokploy-env" className="w-full">
+              <SelectTrigger
+                id="env-dokploy-env"
+                className="w-full"
+                aria-invalid={fieldState.invalid}
+              >
                 <SelectValue
                   placeholder={
                     loadingDokployEnvironments
@@ -526,7 +567,10 @@ export function EnvironmentForm({
                 )}
               </div>
             )}
-          </div>
+            {fieldState.invalid && (
+              <FieldError errors={[fieldState.error]} />
+            )}
+          </Field>
         )}
       />
 
@@ -543,18 +587,22 @@ export function EnvironmentForm({
         <Controller
           name="dokployNextjsServiceId"
           control={control}
-          render={({ field }) => (
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="env-service">
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="env-service">
                 {projectCard("pickNextjsService")}
-              </Label>
+              </FieldLabel>
               <Select
                 value={field.value || undefined}
                 onValueChange={(v) =>
                   field.onChange(typeof v === "string" ? v : "")
                 }
               >
-                <SelectTrigger id="env-service" className="w-full">
+                <SelectTrigger
+                  id="env-service"
+                  className="w-full"
+                  aria-invalid={fieldState.invalid}
+                >
                   <SelectValue placeholder={projectCard("pickNextjsService")}>
                     {selectedApplication?.name ??
                       (serviceMissing ? field.value || undefined : undefined)}
@@ -568,7 +616,10 @@ export function EnvironmentForm({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} />
+              )}
+            </Field>
           )}
         />
       )}
