@@ -17,6 +17,7 @@ import {
 } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { getAutoDeployUserId } from "../_constants";
+import { BATCH_RUN_IN_FLIGHT_STATES } from "../batchRuns";
 import { isOrg } from "../orgs";
 
 // Actions for which the PR should exist in our mirror. Anything not here
@@ -32,8 +33,6 @@ const UPSERT_ACTIONS = new Set([
 // (new commits) is handled by presas re-claiming on the next cycle, so
 // no new batchRun is needed per push.
 const AUTO_DEPLOY_ACTIONS = new Set(["opened", "reopened"]);
-
-const IN_FLIGHT_STATES = ["pending", "claimed", "running"] as const;
 
 export const handlePullRequestEvent = internalMutation({
   args: { payload: v.any() },
@@ -186,14 +185,24 @@ async function maybeEnqueueAutoDeploy(
     return;
   }
 
-  const prTargets = (
-    await ctx.db
-      .query("environments")
-      .withIndex("by_pr_target", (q) =>
-        q.eq("projectId", project._id).eq("isPrBranchTarget", true),
-      )
-      .collect()
-  ).sort((a, b) => b.updatedAt - a.updatedAt);
+  // Treat a missing/reverted seed as a routine skip so the PR-row upsert
+  // above isn't rolled back with the mutation.
+  let requestedBy: string;
+  try {
+    requestedBy = getAutoDeployUserId();
+  } catch (error) {
+    console.warn(
+      `Auto-deploy skipped: AUTO_DEPLOY_USER_ID unavailable for ${org}/${repoName} (pr=#${pr.number}): ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return;
+  }
+
+  const prTargets = await ctx.db
+    .query("environments")
+    .withIndex("by_pr_target", (q) =>
+      q.eq("projectId", project._id).eq("isPrBranchTarget", true),
+    )
+    .collect();
 
   if (prTargets.length === 0) {
     console.log(
@@ -201,10 +210,15 @@ async function maybeEnqueueAutoDeploy(
     );
     return;
   }
+  // Schema has no uniqueness constraint on `isPrBranchTarget: true`, so if
+  // more than one env is flagged we can't pick a stable target — any edit
+  // to an old env row could silently flip auto-deploy to the wrong env.
+  // Refuse to enqueue and surface the misconfiguration instead.
   if (prTargets.length > 1) {
     console.warn(
-      `Auto-deploy: ${prTargets.length} PR-branch-target environments found for ${org}/${repoName}, using most recent (${prTargets[0]._id})`,
+      `Auto-deploy skipped: ${prTargets.length} PR-branch-target environments found for ${org}/${repoName} (pr=#${pr.number}); exactly one must be flagged. Candidates: ${prTargets.map((e) => e._id).join(", ")}`,
     );
+    return;
   }
   const target = prTargets[0];
 
@@ -213,7 +227,7 @@ async function maybeEnqueueAutoDeploy(
   // shape as `findMostRecentByProjectKindStates` in convex/batchRuns.ts.
   const candidates = (
     await Promise.all(
-      IN_FLIGHT_STATES.map((state) =>
+      BATCH_RUN_IN_FLIGHT_STATES.map((state) =>
         ctx.db
           .query("batchRuns")
           .withIndex("by_project_kind_state", (q) =>
@@ -242,7 +256,7 @@ async function maybeEnqueueAutoDeploy(
     kind: "deploy",
     state: "pending",
     requestedFrom: "cc-webhook",
-    requestedBy: getAutoDeployUserId(),
+    requestedBy,
     params: {
       branch,
       environmentId: target._id,
