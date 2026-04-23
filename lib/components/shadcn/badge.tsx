@@ -4,25 +4,36 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils/index";
 
+// Filled ink pill — neutral active states. Flips to bone in dark mode.
+const inkFill =
+  "bg-[var(--brand-ink)] text-[var(--brand-paper)] dark:bg-[var(--brand-bone)] dark:text-[var(--brand-void)]";
+
 const badgeVariants = cva(
-  "h-5 gap-1 rounded-none border border-transparent px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! inline-flex items-center justify-center w-fit whitespace-nowrap shrink-0 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive overflow-hidden group/badge",
+  [
+    "font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.1em]",
+    "inline-flex items-center gap-[6px] whitespace-nowrap shrink-0 w-fit",
+    "px-[10px] py-[4px] rounded-[999px] border border-transparent",
+    "[&>svg]:size-3 [&>svg]:pointer-events-none",
+    "transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-[hsl(var(--ring))] focus-visible:outline-offset-2",
+    "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        secondary:
-          "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
-        destructive:
-          "bg-destructive/10 [a]:hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 text-destructive dark:bg-destructive/20",
-        active: "border-transparent bg-green-100 text-green-800 h-fit",
-        success: "bg-lime-400",
-        warning: "bg-yellow-300",
-        blue: "bg-blue-500 text-background",
+        default: inkFill,
+        secondary: "bg-[var(--bg-3)] text-[var(--fg-1)]",
+        destructive: "bg-[var(--brand-blood)] text-white",
+        success: "bg-[#2F7A3A] text-white",
+        warning: "bg-[#C47A0A] text-white",
+        // 3px vertical padding compensates for the 1.5px border's height contribution
         outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        ghost:
-          "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-transparent text-[var(--fg-2)] border-[1.5px] border-[var(--border-2)] pt-[3px] pb-[3px]",
+        // cc-specific variants preserved; mapped to closest design-system match
+        active: inkFill,
+        blue: inkFill,
+        ghost: "bg-transparent text-[var(--fg-2)]",
+        link: "bg-transparent text-[var(--accent-blood)] underline underline-offset-[2px]",
       },
     },
     defaultVariants: {

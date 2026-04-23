@@ -5,35 +5,88 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils/index";
 
+// Stamped-paper press interaction: element translates halfway into its shadow
+// on hover and fully collapses onto it on active. `--btn-shadow-color` is set
+// per variant so hover/active states re-use the variant's color automatically.
+//
+// NOTE: the color-specific class names must appear as source-code literals —
+// Tailwind v4's content scanner cannot detect class names constructed via
+// template literals, so `[--btn-shadow-rest:4px_4px_0_var(--brand-ink)]` etc.
+// must be written directly.
+const pressable = (color: "ink" | "blood") => [
+  color === "ink"
+    ? "[--btn-shadow-color:var(--brand-ink)]"
+    : "[--btn-shadow-color:var(--brand-blood)]",
+  color === "ink"
+    ? "[--btn-shadow-rest:4px_4px_0_var(--brand-ink)]"
+    : "[--btn-shadow-rest:4px_4px_0_var(--brand-blood)]",
+  "shadow-[var(--btn-shadow-rest)]",
+  "hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_var(--btn-shadow-color)]",
+  "active:translate-x-[4px] active:translate-y-[4px] active:shadow-none",
+];
+
 const buttonVariants = cva(
-  "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-none border border-transparent bg-clip-padding text-xs font-medium focus-visible:ring-1 aria-invalid:ring-1 [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none",
+  [
+    "font-button text-[22px] tracking-[0.06em] uppercase leading-none",
+    "inline-flex items-center justify-center gap-[10px] whitespace-nowrap select-none shrink-0",
+    "bg-transparent bg-clip-padding rounded-none",
+    "[image-rendering:pixelated]",
+    "transition-[transform,box-shadow] duration-[80ms] ease-linear cursor-pointer",
+    "outline-none focus-visible:outline-2 focus-visible:outline-[hsl(var(--ring))] focus-visible:outline-offset-2",
+    "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[var(--btn-shadow-rest)]",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[22px]",
+    "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50",
+  ],
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost:
-          "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
-        destructive:
-          "bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30",
-        link: "text-primary underline-offset-4 hover:underline",
-        "sidebar-item":
-          "w-full h-full justify-start px-4 tracking-wider text-base",
-        success: "font-bold bg-success border border-success",
+        default: ["text-ink border-2 border-ink", ...pressable("ink")],
+        outline: ["text-ink border-2 border-ink", ...pressable("ink")],
+        secondary: [
+          "text-ink border-2 border-ink",
+          "[--btn-shadow-color:var(--brand-ink)]",
+          "[--btn-shadow-rest:2px_2px_0_var(--brand-ink)]",
+          "shadow-[var(--btn-shadow-rest)]",
+          "hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_var(--btn-shadow-color)]",
+          "active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+        ],
+        destructive: ["text-blood border-2 border-blood", ...pressable("blood")],
+        ghost: [
+          "text-ink border-0 shadow-none",
+          "underline underline-offset-[4px]",
+          "hover:text-blood",
+          "[--btn-shadow-rest:none]",
+        ],
+        link: [
+          "text-ink border-0 shadow-none bg-transparent",
+          "underline underline-offset-[4px] tracking-normal normal-case",
+          "hover:text-blood",
+          "[--btn-shadow-rest:none]",
+        ],
+        "sidebar-item": [
+          "text-ink border-0 shadow-none",
+          "w-full h-full justify-start px-4 tracking-wider normal-case",
+          "hover:bg-muted hover:text-foreground",
+          "aria-expanded:bg-muted aria-expanded:text-foreground",
+          "[--btn-shadow-rest:none]",
+        ],
+        success: ["text-ink border-2 border-ink bg-success", ...pressable("ink")],
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-none px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-none px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        icon: "size-8",
-        "icon-xs": "size-6 rounded-none [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 rounded-none",
-        "icon-lg": "size-9",
+        default: "pt-[10px] px-[20px] pb-[6px] text-[22px]",
+        sm: [
+          "pt-[8px] px-[16px] pb-[4px] text-[18px]",
+          "[--btn-shadow-rest:3px_3px_0_var(--btn-shadow-color,var(--brand-ink))]",
+          "shadow-[var(--btn-shadow-rest)]",
+          "hover:shadow-[1px_1px_0_var(--btn-shadow-color,var(--brand-ink))]",
+          "active:translate-x-[3px] active:translate-y-[3px]",
+        ],
+        lg: "pt-[12px] px-[24px] pb-[8px] text-[26px]",
+        icon: "size-[44px] p-0 justify-center [&_svg]:size-[22px]",
+        xs: "pt-[4px] px-[8px] pb-[2px] text-[14px] gap-[6px] [&_svg:not([class*='size-'])]:size-[14px]",
+        "icon-xs": "size-[24px] p-0 justify-center [&_svg]:size-[14px]",
+        "icon-sm": "size-[32px] p-0 justify-center [&_svg]:size-[18px]",
+        "icon-lg": "size-[52px] p-0 justify-center [&_svg]:size-[26px]",
       },
     },
     defaultVariants: {
