@@ -339,7 +339,10 @@ export function EnvironmentForm({
     mode === "add" ? projectCard("addEnvironment") : common("save");
 
   const canSubmit =
-    !formState.isSubmitting && !targetNotConfigured && formState.isValid;
+    !formState.isSubmitting &&
+    !targetNotConfigured &&
+    formState.isValid &&
+    (mode === "add" || formState.isDirty);
 
   return (
     <form
