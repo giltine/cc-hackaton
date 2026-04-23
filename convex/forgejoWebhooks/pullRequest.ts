@@ -17,6 +17,7 @@ import {
 } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
 import { getAutoDeployUserId } from "../_constants";
+import { BATCH_RUN_IN_FLIGHT_STATES } from "../batchRuns";
 import { isOrg } from "../orgs";
 
 // Actions for which the PR should exist in our mirror. Anything not here
@@ -32,8 +33,6 @@ const UPSERT_ACTIONS = new Set([
 // (new commits) is handled by presas re-claiming on the next cycle, so
 // no new batchRun is needed per push.
 const AUTO_DEPLOY_ACTIONS = new Set(["opened", "reopened"]);
-
-const IN_FLIGHT_STATES = ["pending", "claimed", "running"] as const;
 
 export const handlePullRequestEvent = internalMutation({
   args: { payload: v.any() },
@@ -225,7 +224,7 @@ async function maybeEnqueueAutoDeploy(
   // shape as `findMostRecentByProjectKindStates` in convex/batchRuns.ts.
   const candidates = (
     await Promise.all(
-      IN_FLIGHT_STATES.map((state) =>
+      BATCH_RUN_IN_FLIGHT_STATES.map((state) =>
         ctx.db
           .query("batchRuns")
           .withIndex("by_project_kind_state", (q) =>

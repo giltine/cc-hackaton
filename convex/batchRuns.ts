@@ -61,7 +61,8 @@ const batchRunStateValidator = v.union(
 type BatchRunState = Infer<typeof batchRunStateValidator>;
 type BatchRunKind = Infer<typeof kindValidator>;
 
-const REBUILD_IN_FLIGHT_STATES: readonly BatchRunState[] = [
+/** Non-terminal batchRun states — the run is still being worked on. */
+export const BATCH_RUN_IN_FLIGHT_STATES: readonly BatchRunState[] = [
   "pending",
   "claimed",
   "running",
@@ -121,7 +122,7 @@ async function findActiveRebuild(ctx: QueryCtx, projectId: Id<"projects">) {
     ctx,
     projectId,
     "rebuild",
-    REBUILD_IN_FLIGHT_STATES,
+    BATCH_RUN_IN_FLIGHT_STATES,
   );
 }
 
