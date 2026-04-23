@@ -74,7 +74,7 @@ export function Breadcrumbs({
     <nav data-functag="breadcrumbs" aria-label="Breadcrumb" className="block">
       <ol
         className={clsx(
-          "flex space-y-1 flex-wrap ml-4 my-4 sm:text-2xl font-tusker font-medium sm:tracking-widest uppercase",
+          "flex space-y-1 flex-wrap ml-4 my-4 sm:text-2xl font-tusker font-medium sm:tracking-widest",
         )}
       >
         {breadcrumbs.map((breadcrumb, index) => (

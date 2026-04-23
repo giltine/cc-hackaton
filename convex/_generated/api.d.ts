@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as _constants from "../_constants.js";
 import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
 import type * as batchRuns from "../batchRuns.js";
@@ -20,14 +21,19 @@ import type * as forgejoWebhooks_dispatcher from "../forgejoWebhooks/dispatcher.
 import type * as forgejoWebhooks_http from "../forgejoWebhooks/http.js";
 import type * as forgejoWebhooks_pullRequest from "../forgejoWebhooks/pullRequest.js";
 import type * as http from "../http.js";
+import type * as notificationChannels from "../notificationChannels.js";
 import type * as notifications from "../notifications.js";
+import type * as orgMembership from "../orgMembership.js";
+import type * as orgs from "../orgs.js";
 import type * as projects from "../projects.js";
 import type * as pullRequests from "../pullRequests.js";
 import type * as runLogs from "../runLogs.js";
+import type * as schemas_batchRuns from "../schemas/batchRuns.js";
 import type * as stampas_auth from "../stampas/auth.js";
 import type * as stampas_internal from "../stampas/internal.js";
 import type * as stampas_routes from "../stampas/routes.js";
 import type * as stampas_webhook from "../stampas/webhook.js";
+import type * as systemUsers from "../systemUsers.js";
 
 import type {
   ApiFromModules,
@@ -36,6 +42,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  _constants: typeof _constants;
   auth: typeof auth;
   authOptions: typeof authOptions;
   batchRuns: typeof batchRuns;
@@ -48,14 +55,19 @@ declare const fullApi: ApiFromModules<{
   "forgejoWebhooks/http": typeof forgejoWebhooks_http;
   "forgejoWebhooks/pullRequest": typeof forgejoWebhooks_pullRequest;
   http: typeof http;
+  notificationChannels: typeof notificationChannels;
   notifications: typeof notifications;
+  orgMembership: typeof orgMembership;
+  orgs: typeof orgs;
   projects: typeof projects;
   pullRequests: typeof pullRequests;
   runLogs: typeof runLogs;
+  "schemas/batchRuns": typeof schemas_batchRuns;
   "stampas/auth": typeof stampas_auth;
   "stampas/internal": typeof stampas_internal;
   "stampas/routes": typeof stampas_routes;
   "stampas/webhook": typeof stampas_webhook;
+  systemUsers: typeof systemUsers;
 }>;
 
 /**

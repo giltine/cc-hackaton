@@ -35,9 +35,8 @@ export function OrganizationProjects({ org }: Props) {
   }, [org, reconcileOrg, isAuthenticated]);
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{org}</h1>
+    <div className="space-y-6">
+      <div className="flex items-start justify-end gap-4">
         <Button onClick={() => setDialogOpen(true)}>
           {organizations("addProject")}
         </Button>
@@ -50,7 +49,7 @@ export function OrganizationProjects({ org }: Props) {
           {organizations("noProjectsYet")}
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="grid @2xl/main:grid-cols-2 gap-2">
           {projects.map((project) => (
             <ProjectCard key={project._id} project={project} />
           ))}

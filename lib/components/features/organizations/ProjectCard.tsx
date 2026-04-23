@@ -51,7 +51,7 @@ export function ProjectCard({ project }: Props) {
   );
 
   return (
-    <Card size="sm">
+    <Card size="sm" className="@container/card">
       <CardHeader>
         <CardTitle>{project.displayName}</CardTitle>
         <CardDescription>
@@ -124,9 +124,10 @@ function IssuesButton({
         onClick={() => setOpen(true)}
         disabled={disabled}
         aria-label={t("issues")}
+        className="w-8 h-8 @lg/card:h-6 @lg/card:w-fit"
       >
         <HugeiconsIcon icon={Task01Icon} aria-hidden="true" />
-        {t("issues")}
+        <span className="hidden @lg/card:block">{t("issues")}</span>
       </Button>
       <IssuesDialog
         projectId={projectId}
@@ -160,11 +161,14 @@ function EnvironmentsButton({ projectId, t }: EnvironmentsButtonProps) {
         variant="outline"
         onClick={() => setOpen(true)}
         aria-label={t("environments")}
+        className="w-8 h-8 @lg/card:h-6 @lg/card:w-fit"
       >
         <HugeiconsIcon icon={CloudServerIcon} aria-hidden="true" />
-        {count > 0
-          ? t("environmentsCount").replace("{n}", String(count))
-          : t("environments")}
+        {count > 0 ? (
+          t("environmentsCount").replace("{n}", String(count))
+        ) : (
+          <span className="hidden @lg/card:block">{t("environments")}</span>
+        )}
       </Button>
       <EnvironmentsDialog
         projectId={projectId}
@@ -378,6 +382,7 @@ function RebuildButton({ projectId, t }: RebuildButtonProps) {
       onClick={() => void handleClick()}
       disabled={inFlight}
       aria-label={label}
+      className="w-8 h-8 @lg/card:h-6 @lg/card:w-fit"
     >
       {inFlight ? (
         <HugeiconsIcon
@@ -388,7 +393,7 @@ function RebuildButton({ projectId, t }: RebuildButtonProps) {
       ) : (
         <HugeiconsIcon icon={ReloadIcon} aria-hidden="true" />
       )}
-      {label}
+      <span className="hidden @lg/card:block">{label}</span>
     </Button>
   );
 }
