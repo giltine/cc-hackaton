@@ -51,10 +51,10 @@
   --color-void: var(--brand-void);
 
   /* Font stacks */
-  --font-sans: var(--font-mono);
-  --font-mono: var(--font-mono);
-  --font-display: var(--font-display);
-  --font-button: var(--font-button);
+  --font-sans: var(--font-mono-next);
+  --font-mono: var(--font-mono-next);
+  --font-display: var(--font-vt323-next);
+  --font-button: var(--font-vt323-next);
 
   /* Hard stamped shadows */
   --shadow-hard-1: var(--shadow-hard-1);
@@ -78,26 +78,26 @@
   /* Light = Giltinė paper/ink. HSL triplets below are computed
      from the hex values in styles/giltine-tokens.css — keep them
      in sync. */
-  --background: 40 47% 96%;        /* paper #FAF7F1 */
-  --foreground: 348 6% 13%;        /* ink #231F20 */
-  --card: 0 0% 100%;               /* raised card = pure white */
+  --background: 40 47% 96%; /* paper #FAF7F1 */
+  --foreground: 348 6% 13%; /* ink #231F20 */
+  --card: 0 0% 100%; /* raised card = pure white */
   --card-foreground: 348 6% 13%;
   --popover: 0 0% 100%;
   --popover-foreground: 348 6% 13%;
-  --primary: 348 6% 13%;           /* primary action = ink */
+  --primary: 348 6% 13%; /* primary action = ink */
   --primary-foreground: 40 47% 96%;
-  --secondary: 43 35% 92%;         /* n-50 #F2EEE4 */
+  --secondary: 43 35% 92%; /* n-50 #F2EEE4 */
   --secondary-foreground: 348 6% 13%;
   --muted: 43 35% 92%;
-  --muted-foreground: 40 14% 38%;  /* n-500 #6F6654 */
-  --accent: 42 30% 87%;            /* n-100 #E7E1D2 */
+  --muted-foreground: 40 14% 38%; /* n-500 #6F6654 */
+  --accent: 42 30% 87%; /* n-100 #E7E1D2 */
   --accent-foreground: 348 6% 13%;
-  --destructive: 358 85% 52%;      /* blood red #ED1C24 */
+  --destructive: 358 85% 52%; /* blood red #ED1C24 */
   --destructive-foreground: 0 0% 100%;
-  --border: 43 26% 75%;            /* n-200 #CFC6AE */
+  --border: 43 26% 75%; /* n-200 #CFC6AE */
   --input: 43 26% 75%;
-  --ring: 358 85% 52%;             /* focus ring = blood red */
-  --radius: 0.125rem;              /* 2px */
+  --ring: 358 85% 52%; /* focus ring = blood red */
+  --radius: 0.125rem; /* 2px */
 
   --chart-1: 358 85% 52%;
   --chart-2: 40 14% 38%;
@@ -117,8 +117,8 @@
 
 .dark {
   /* Dark = Giltinė void/bone — red stays red */
-  --background: 0 0% 4%;           /* void #0B0B0B */
-  --foreground: 41 40% 94%;        /* bone #F5F1E8 */
+  --background: 0 0% 4%; /* void #0B0B0B */
+  --foreground: 41 40% 94%; /* bone #F5F1E8 */
   --card: 348 6% 9%;
   --card-foreground: 41 40% 94%;
   --popover: 348 6% 9%;
@@ -158,7 +158,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    font-family: var(--font-mono);
+    font-family: var(--font-mono-next);
     font-variant-numeric: slashed-zero tabular-nums;
     background: var(--bg-0);
     color: var(--fg-1);

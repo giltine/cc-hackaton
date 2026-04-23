@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto_Mono } from "next/font/google";
+import { Roboto_Mono, VT323 } from "next/font/google";
 import { Providers } from "@/lib/components";
 import { Toaster } from "@/lib/components/shadcn/sonner";
 import { getToken } from "@/lib/auth-server";
@@ -10,6 +10,12 @@ const robotoMono = Roboto_Mono({
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-mono-next",
+  display: "swap",
+});
+
+const vt323 = VT323({
+  weight: ["400"],
+  variable: "--font-vt323-next",
   display: "swap",
 });
 
@@ -41,7 +47,7 @@ export default async function RootLayout({
   const token = await getToken();
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${robotoMono.variable} antialiased`}>
+      <body className={`${robotoMono.variable} ${vt323.variable} antialiased`}>
         <Providers initialToken={token ?? null}>{children}</Providers>
         <Toaster />
       </body>

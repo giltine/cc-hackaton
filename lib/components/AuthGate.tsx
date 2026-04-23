@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Loading03Icon } from "@hugeicons/core-free-icons";
+import giltineAnimation from "@/lib/assets/giltine-animation.gif";
 
 function RedirectToSignIn() {
   const router = useRouter();
@@ -16,12 +16,12 @@ function RedirectToSignIn() {
 
 function AuthLoadingState() {
   return (
-    <div className="flex min-h-[200px] w-full items-center justify-center">
-      <HugeiconsIcon
-        icon={Loading03Icon}
-        className="animate-spin text-muted-foreground"
-        size={24}
-        aria-label="Loading"
+    <div className="fixed inset-0 flex items-center justify-center">
+      <Image
+        src={giltineAnimation}
+        alt="Loading"
+        unoptimized
+        priority
       />
     </div>
   );
