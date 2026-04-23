@@ -186,6 +186,18 @@ async function maybeEnqueueAutoDeploy(
     return;
   }
 
+  // Treat a missing/reverted seed as a routine skip so the PR-row upsert
+  // above isn't rolled back with the mutation.
+  let requestedBy: string;
+  try {
+    requestedBy = getAutoDeployUserId();
+  } catch (error) {
+    console.warn(
+      `Auto-deploy skipped: AUTO_DEPLOY_USER_ID unavailable for ${org}/${repoName} (pr=#${pr.number}): ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return;
+  }
+
   const prTargets = (
     await ctx.db
       .query("environments")
@@ -242,7 +254,7 @@ async function maybeEnqueueAutoDeploy(
     kind: "deploy",
     state: "pending",
     requestedFrom: "cc-webhook",
-    requestedBy: getAutoDeployUserId(),
+    requestedBy,
     params: {
       branch,
       environmentId: target._id,
