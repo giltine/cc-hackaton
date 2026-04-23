@@ -1,3 +1,8 @@
+// Queries/actions in this file are intentionally unguarded. CC currently
+// relies on Keycloak route-level auth (/in/*) as the user-facing boundary.
+// See CLAUDE.md (Auth & Security Boundaries section) and #205 for the
+// planned audit.
+
 import { ConvexError, v } from "convex/values";
 import { action, query } from "./_generated/server";
 import {

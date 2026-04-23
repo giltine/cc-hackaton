@@ -78,6 +78,21 @@ export const create = mutation({
 });
 ```
 
+## Auth & Security Boundaries
+
+CC's Convex queries and actions are currently **public by design**. The `NEXT_PUBLIC_CONVEX_URL` is public by definition, and any caller who discovers it can invoke any exported query/action directly over WebSocket. While we are in the move-fast phase, we accept this and enforce auth at the route layer:
+
+- **User-facing boundary:** Keycloak protects the Next.js routes under `/in/*`. Browser users can only reach Convex through those authenticated pages.
+- **Stampas-facing boundary:** The HTTP routes under `/api/stampas/*` are gated by a shared secret at the HTTP layer (see cc #27). This boundary does not rely on Convex function-level auth.
+- **Tokens and secrets stay server-side.** Never return Dokploy tokens, Forgejo tokens, shared secrets, or anything equivalent from a Convex query/action. Target names, IDs, and structural metadata are acceptable; bearer material is not.
+
+When adding a new Convex query/action, keep the exposed-data sensitivity bar in mind:
+- No tokens or credentials
+- No cross-tenant data
+- No secrets
+
+Use `ConvexError({ code: "UNAUTHENTICATED" })` / `"NOT_AUTHORIZED"` for the cases that *are* gated (see PR #198 for the error convention). A full audit and rollout of a shared `requireAuth(ctx)` helper across all Convex files is deferred to #205 — do not introduce ad-hoc auth checks in isolated files ahead of that rollout.
+
 ## Component Patterns
 
 ### Client vs Server Components
