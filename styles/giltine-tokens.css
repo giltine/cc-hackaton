@@ -1,0 +1,267 @@
+/* =============================================================
+   Giltinė design system — tokens + semantic type utilities
+   Source: design system handoff bundle (colors_and_type.css).
+   Modifications from source:
+   - Removed Google Fonts @import; Roboto Mono is loaded via
+     next/font in app/layout.tsx and exposed as --font-mono-next.
+   - RasterForge @font-face is deferred until the TTF ships in
+     public/giltine/fonts/. Declaring it before the file exists
+     triggers a 404 fetch on every page. When the TTF lands,
+     restore the @font-face block and add 'RasterForge' to the
+     --font-display / --font-button stacks below.
+   ============================================================= */
+
+:root {
+  /* --- brand ----------------------------------------------- */
+  --brand-ink:    #231F20;  /* ink */
+  --brand-paper:  #FAF7F1;  /* paper */
+  --brand-blood:  #ED1C24;  /* blood red */
+  --brand-bone:   #F5F1E8;  /* bone (dark-mode fg) */
+  --brand-void:   #0B0B0B;  /* void (dark-mode bg) */
+
+  /* --- neutral scale (warm paper-tinted) ------------------- */
+  --n-0:   #FAF7F1;
+  --n-50:  #F2EEE4;
+  --n-100: #E7E1D2;
+  --n-200: #CFC6AE;
+  --n-300: #B7AB8A;
+  --n-400: #978B6B;
+  --n-500: #6F6654;
+  --n-600: #4F4A3E;
+  --n-700: #363228;
+  --n-800: #231F20;
+  --n-900: #141111;
+
+  /* --- semantic fg / bg / border --------------------------- */
+  --bg-0:    var(--brand-paper);  /* canvas */
+  --bg-1:    #FFFFFF;              /* raised surface / card */
+  --bg-2:    var(--n-50);          /* sunken / muted block */
+  --bg-3:    var(--n-100);         /* accent block */
+
+  --fg-1:    var(--brand-ink);     /* primary text */
+  --fg-2:    var(--n-600);         /* secondary text */
+  --fg-3:    var(--n-500);         /* tertiary / meta */
+  --fg-muted: var(--n-400);
+
+  --border-1: var(--n-200);        /* default rule */
+  --border-2: var(--n-300);        /* strong rule */
+  --border-ink: var(--brand-ink);  /* stamp rule */
+
+  /* --- accents --------------------------------------------- */
+  --accent-blood: var(--brand-blood);
+  --accent-blood-ink: #FFFFFF;
+
+  /* --- type scale (modular, mono-first) -------------------- */
+  --font-mono: var(--font-mono-next), 'Roboto Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'VT323', 'Roboto Mono', var(--font-mono-next), monospace;
+  --font-button: 'VT323', var(--font-mono-next), monospace;
+
+  --fs-xs:    11px;
+  --fs-sm:    13px;
+  --fs-base:  14px;
+  --fs-md:    16px;
+  --fs-lg:    18px;
+  --fs-xl:    22px;
+  --fs-2xl:   28px;
+  --fs-3xl:   36px;
+  --fs-4xl:   48px;
+  --fs-display: 64px;
+
+  --lh-tight:   1.1;
+  --lh-snug:    1.25;
+  --lh-normal:  1.45;
+  --lh-relaxed: 1.6;
+
+  --tracking-tight:  -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide:   0.04em;
+  --tracking-wider:  0.08em;
+  --tracking-widest: 0.16em;
+
+  /* --- spacing (4px grid) ---------------------------------- */
+  --sp-0:  0;
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* --- radii (square-by-default) --------------------------- */
+  --r-0:   0;
+  --r-1:   2px;
+  --r-2:   4px;
+  --r-full: 999px;
+
+  /* --- borders --------------------------------------------- */
+  --bw-hair:   1px;
+  --bw-rule:   2px;
+  --bw-stamp:  3px;
+
+  /* --- shadows (hard / stamped, no blur) ------------------- */
+  --shadow-hard-1:   2px 2px 0 0 var(--brand-ink);
+  --shadow-hard-2:   4px 4px 0 0 var(--brand-ink);
+  --shadow-hard-red: 3px 3px 0 0 var(--brand-blood);
+  --shadow-inset-ink: inset 0 0 0 2px var(--brand-ink);
+
+  /* --- motion ---------------------------------------------- */
+  --dur-fast:   90ms;
+  --dur-base:   160ms;
+  --dur-slow:   240ms;
+  --ease-step:  steps(4, end);
+  --ease-out:   cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in:    cubic-bezier(0.6, 0, 0.8, 0.2);
+}
+
+.dark {
+  /* Flipped semantic surfaces for void/bone mode.
+     Red stays red — it is the one constant between modes. */
+  --bg-0: var(--brand-void);
+  --bg-1: #141111;
+  --bg-2: var(--n-800);
+  --bg-3: var(--n-700);
+
+  --fg-1: var(--brand-bone);
+  --fg-2: var(--n-200);
+  --fg-3: var(--n-300);
+  --fg-muted: var(--n-400);
+
+  --border-1: var(--n-800);
+  --border-2: var(--n-700);
+  --border-ink: var(--brand-bone);
+
+  --accent-blood: var(--brand-blood);
+  --accent-blood-ink: #FFFFFF;
+
+  --shadow-hard-1:   2px 2px 0 0 var(--brand-bone);
+  --shadow-hard-2:   4px 4px 0 0 var(--brand-bone);
+  --shadow-hard-red: 3px 3px 0 0 var(--brand-blood);
+  --shadow-inset-ink: inset 0 0 0 2px var(--brand-bone);
+}
+
+/* =============================================================
+   Semantic type utilities — use on content surfaces.
+   Shadcn primitives inherit the default body stack; these
+   classes exist for headers, invoices, captions, and display
+   moments that want the printed-stamp voice explicitly.
+   ============================================================= */
+
+.gt-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.gt-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-1);
+}
+
+.gt-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-1);
+}
+
+.gt-h3 {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-normal);
+  color: var(--fg-1);
+}
+
+.gt-h4 {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-normal);
+  color: var(--fg-1);
+}
+
+.gt-p {
+  font-family: var(--font-mono);
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: var(--lh-relaxed);
+  color: var(--fg-1);
+}
+
+.gt-small {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: var(--lh-normal);
+  color: var(--fg-2);
+}
+
+.gt-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: var(--lh-normal);
+  letter-spacing: var(--tracking-wide);
+  color: var(--fg-3);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.gt-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  background: var(--bg-2);
+  color: var(--fg-1);
+  padding: 0 var(--sp-1);
+  border: var(--bw-hair) solid var(--border-1);
+}
+
+.gt-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-1);
+}
+
+.gt-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.gt-a {
+  color: var(--accent-blood);
+  text-decoration: underline;
+  text-decoration-thickness: var(--bw-rule);
+  text-underline-offset: 2px;
+}
+.gt-a:hover {
+  background: var(--accent-blood);
+  color: var(--accent-blood-ink);
+  text-decoration: none;
+}
