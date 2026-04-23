@@ -20,7 +20,6 @@ import type * as forgejoWebhooks_dispatcher from "../forgejoWebhooks/dispatcher.
 import type * as forgejoWebhooks_http from "../forgejoWebhooks/http.js";
 import type * as forgejoWebhooks_pullRequest from "../forgejoWebhooks/pullRequest.js";
 import type * as http from "../http.js";
-import type * as migrations_consolidateUsers from "../migrations/consolidateUsers.js";
 import type * as notifications from "../notifications.js";
 import type * as projects from "../projects.js";
 import type * as pullRequests from "../pullRequests.js";
@@ -49,7 +48,6 @@ declare const fullApi: ApiFromModules<{
   "forgejoWebhooks/http": typeof forgejoWebhooks_http;
   "forgejoWebhooks/pullRequest": typeof forgejoWebhooks_pullRequest;
   http: typeof http;
-  "migrations/consolidateUsers": typeof migrations_consolidateUsers;
   notifications: typeof notifications;
   projects: typeof projects;
   pullRequests: typeof pullRequests;
