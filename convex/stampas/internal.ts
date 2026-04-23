@@ -18,6 +18,7 @@ import { environmentValidator } from "../environments";
 import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 import { orgValidator } from "../orgs";
 import { projectValidator } from "../projects";
+import { requestedFromValidator } from "../schemas/batchRuns";
 
 // ---------- shared validators ----------
 
@@ -53,12 +54,6 @@ const paramsValidator = v.object({
   resume: v.optional(v.boolean()),
   discard: v.optional(v.boolean()),
 });
-
-const requestedFromValidator = v.union(
-  v.literal("cc"),
-  v.literal("telegram"),
-  v.literal("cc-webhook"),
-);
 
 const batchRunValidator = v.object({
   _id: v.id("batchRuns"),

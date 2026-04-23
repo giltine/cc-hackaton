@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { channelValidator } from "./notificationChannels";
 import { orgValidator } from "./orgs";
+import { requestedFromValidator } from "./schemas/batchRuns";
 
 export default defineSchema({
   projects: defineTable({
@@ -92,11 +93,7 @@ export default defineSchema({
       v.literal("halted"),
     ),
     requestedBy: v.string(), // better-auth user._id
-    requestedFrom: v.union(
-      v.literal("cc"),
-      v.literal("telegram"),
-      v.literal("cc-webhook"),
-    ),
+    requestedFrom: requestedFromValidator,
     executorId: v.optional(v.string()),
     createdAt: v.number(),
     claimedAt: v.optional(v.number()),
