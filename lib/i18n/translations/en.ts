@@ -211,6 +211,11 @@ export const en: Translations = {
   pages: {
     notFound: "Page not found.",
   },
+  errors: {
+    somethingWentWrong: "Something went wrong",
+    pleaseTryAgain: "Please try again.",
+    tryAgain: "Try again",
+  },
   issues: {
     // List view
     loading: "Loading...",
