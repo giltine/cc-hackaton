@@ -197,14 +197,12 @@ async function maybeEnqueueAutoDeploy(
     return;
   }
 
-  const prTargets = (
-    await ctx.db
-      .query("environments")
-      .withIndex("by_pr_target", (q) =>
-        q.eq("projectId", project._id).eq("isPrBranchTarget", true),
-      )
-      .collect()
-  ).sort((a, b) => b.updatedAt - a.updatedAt);
+  const prTargets = await ctx.db
+    .query("environments")
+    .withIndex("by_pr_target", (q) =>
+      q.eq("projectId", project._id).eq("isPrBranchTarget", true),
+    )
+    .collect();
 
   if (prTargets.length === 0) {
     console.log(
@@ -212,10 +210,15 @@ async function maybeEnqueueAutoDeploy(
     );
     return;
   }
+  // Schema has no uniqueness constraint on `isPrBranchTarget: true`, so if
+  // more than one env is flagged we can't pick a stable target — any edit
+  // to an old env row could silently flip auto-deploy to the wrong env.
+  // Refuse to enqueue and surface the misconfiguration instead.
   if (prTargets.length > 1) {
     console.warn(
-      `Auto-deploy: ${prTargets.length} PR-branch-target environments found for ${org}/${repoName}, using most recent (${prTargets[0]._id})`,
+      `Auto-deploy skipped: ${prTargets.length} PR-branch-target environments found for ${org}/${repoName} (pr=#${pr.number}); exactly one must be flagged. Candidates: ${prTargets.map((e) => e._id).join(", ")}`,
     );
+    return;
   }
   const target = prTargets[0];
 
