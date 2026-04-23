@@ -9,7 +9,17 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 disabled:bg-input/50 dark:disabled:bg-input/80 h-8 rounded-none border bg-transparent px-2.5 py-1 text-xs transition-colors file:h-6 file:text-xs file:font-medium focus-visible:ring-1 aria-invalid:ring-1 md:text-xs file:text-foreground placeholder:text-muted-foreground w-full min-w-0 outline-none file:inline-flex file:border-0 file:bg-transparent disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+        "w-full min-w-0 bg-clip-padding font-mono text-[13px] leading-[1.3]",
+        "[font-variant-numeric:slashed-zero_tabular-nums]",
+        "px-[10px] py-[9px]",
+        "rounded-[var(--r-1)] border-[1.5px] border-[var(--border-2)]",
+        "bg-white text-[var(--fg-1)]",
+        "placeholder:text-[var(--fg-muted)] placeholder:not-italic",
+        // Keep ink border on focus; stack a 2px blood outline on top per design system spec.
+        "outline-none focus-visible:outline-2 focus-visible:outline-[var(--brand-blood)] focus-visible:[outline-offset:1px]",
+        "aria-invalid:border-[var(--brand-blood)] aria-invalid:focus-visible:outline-[var(--brand-blood)]",
+        "disabled:cursor-not-allowed disabled:opacity-60 disabled:bg-[var(--bg-2)]",
+        "file:inline-flex file:border-0 file:bg-transparent file:text-[13px] file:font-medium file:text-[var(--fg-1)]",
         className
       )}
       {...props}
