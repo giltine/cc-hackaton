@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import { useForm, useWatch, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Loading03Icon } from "@hugeicons/core-free-icons";
 
@@ -11,6 +13,12 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useTranslation } from "@/lib/hooks/useTranslation";
 import { safeAwait } from "@/lib/utils";
+import {
+  ENV_KINDS,
+  environmentFormSchema,
+  type EnvKind,
+  type EnvironmentFormData,
+} from "@/lib/validation";
 import { Button } from "@/lib/components/shadcn/button";
 import { Checkbox } from "@/lib/components/shadcn/checkbox";
 import { Input } from "@/lib/components/shadcn/input";
@@ -22,11 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/lib/components/shadcn/select";
-
-const ENV_KINDS = ["production", "dev", "local"] as const;
-type EnvKind = (typeof ENV_KINDS)[number];
-const isEnvKind = (v: unknown): v is EnvKind =>
-  typeof v === "string" && (ENV_KINDS as readonly string[]).includes(v);
 
 type DokployProject = { projectId: string; name: string };
 type DokployApplication = {
@@ -118,45 +121,49 @@ export function EnvironmentForm({
   const createEnvironment = useMutation(api.environments.create);
   const updateEnvironment = useMutation(api.environments.update);
 
-  const [target, setTarget] = useState<string | null>(
-    initialValues?.dokployTarget ?? null,
-  );
-  const [name, setName] = useState(initialValues?.name ?? "");
-  const [kind, setKind] = useState<EnvKind>(initialValues?.kind ?? "dev");
-  const [isPrBranchTarget, setIsPrBranchTarget] = useState(
-    initialValues?.isPrBranchTarget ?? false,
-  );
+  const form = useForm<EnvironmentFormData>({
+    resolver: zodResolver(environmentFormSchema),
+    mode: "onChange",
+    defaultValues: {
+      dokployTarget: initialValues?.dokployTarget ?? "",
+      name: initialValues?.name ?? "",
+      kind: initialValues?.kind ?? "dev",
+      isPrBranchTarget: initialValues?.isPrBranchTarget ?? false,
+      dokployProjectId: initialValues?.dokployProjectId ?? "",
+      dokployEnvironmentId: initialValues?.dokployEnvironmentId ?? "",
+      dokployNextjsServiceId: initialValues?.dokployNextjsServiceId ?? "",
+    },
+  });
+
+  const { setValue, formState, handleSubmit, control, trigger } = form;
+
+  const target = useWatch({ control, name: "dokployTarget" });
+  const dokployProjectId = useWatch({ control, name: "dokployProjectId" });
+  const dokployEnvironmentId = useWatch({
+    control,
+    name: "dokployEnvironmentId",
+  });
+  const serviceId = useWatch({ control, name: "dokployNextjsServiceId" });
 
   const [dokployProjects, setDokployProjects] = useState<
     DokployProject[] | null
   >(null);
-  const [dokployProjectId, setDokployProjectId] = useState<string | null>(
-    initialValues?.dokployProjectId ?? null,
-  );
-
   const [dokployEnvironments, setDokployEnvironments] = useState<
     DokployEnvironment[] | null
   >(null);
-  const [dokployEnvironmentId, setDokployEnvironmentId] = useState<
-    string | null
-  >(initialValues?.dokployEnvironmentId ?? null);
 
-  const [serviceId, setServiceId] = useState<string | null>(
-    initialValues?.dokployNextjsServiceId ?? null,
-  );
-  const [submitting, setSubmitting] = useState(false);
+  // Ensure isValid reflects the resolver's verdict on the initial defaults
+  // (edit mode mounts with all fields pre-filled).
+  useEffect(() => {
+    void trigger();
+  }, [trigger]);
 
   // Auto-select the only configured target in add mode.
   const [prevTargets, setPrevTargets] = useState<typeof targets>(undefined);
   if (targets !== prevTargets) {
     setPrevTargets(targets);
-    if (
-      mode === "add" &&
-      targets &&
-      targets.length === 1 &&
-      target === null
-    ) {
-      setTarget(targets[0].name);
+    if (mode === "add" && targets && targets.length === 1 && target === "") {
+      setValue("dokployTarget", targets[0].name, { shouldValidate: true });
     }
   }
 
@@ -168,19 +175,20 @@ export function EnvironmentForm({
   if (target !== prevTarget) {
     setPrevTarget(target);
     setDokployProjects(null);
-    setDokployProjectId(null);
     setDokployEnvironments(null);
-    setDokployEnvironmentId(null);
-    setServiceId(null);
+    setValue("dokployProjectId", "", { shouldValidate: true });
+    setValue("dokployEnvironmentId", "", { shouldValidate: true });
+    setValue("dokployNextjsServiceId", "", { shouldValidate: true });
   }
+
   // Project change invalidates the environment list and service selection.
   const [prevDokployProjectId, setPrevDokployProjectId] =
     useState(dokployProjectId);
   if (dokployProjectId !== prevDokployProjectId) {
     setPrevDokployProjectId(dokployProjectId);
     setDokployEnvironments(null);
-    setDokployEnvironmentId(null);
-    setServiceId(null);
+    setValue("dokployEnvironmentId", "", { shouldValidate: true });
+    setValue("dokployNextjsServiceId", "", { shouldValidate: true });
   }
 
   // The stored target was removed from `DOKPLOY_TARGETS` since this env
@@ -192,8 +200,7 @@ export function EnvironmentForm({
     !targets.some((t) => t.name === initialValues.dokployTarget)
       ? initialValues.dokployTarget
       : null;
-  const targetNotConfigured =
-    orphanTarget !== null && target === orphanTarget;
+  const targetNotConfigured = orphanTarget !== null && target === orphanTarget;
 
   useEffect(() => {
     if (!target) return;
@@ -243,84 +250,67 @@ export function EnvironmentForm({
     return () => {
       cancelled = true;
     };
-  }, [target, dokployProjectId, targets, listDokployEnvironments, translateError]);
+  }, [
+    target,
+    dokployProjectId,
+    targets,
+    listDokployEnvironments,
+    translateError,
+  ]);
 
   const loadingDokployProjects =
-    target !== null && !targetNotConfigured && dokployProjects === null;
+    target !== "" && !targetNotConfigured && dokployProjects === null;
   const loadingDokployEnvironments =
-    dokployProjectId !== null && dokployEnvironments === null;
+    dokployProjectId !== "" && dokployEnvironments === null;
 
-  // The stored ID isn't found in the freshly-fetched list. Either the
-  // resource was deleted in Dokploy or the listProjects/listEnvironments
-  // call returned a 404 (which we coalesce into an empty array above).
+  // A stored ID is "missing" when the freshly-fetched list loaded but
+  // doesn't contain it — the resource was deleted in Dokploy, or the
+  // upstream listProjects/listEnvironments call returned a 404 (which
+  // we coalesce into an empty array above).
+  const selectedDokployProject =
+    dokployProjectId !== "" && dokployProjects !== null
+      ? (dokployProjects.find((p) => p.projectId === dokployProjectId) ?? null)
+      : null;
   const projectMissing =
-    dokployProjectId !== null &&
+    dokployProjectId !== "" &&
     dokployProjects !== null &&
-    !dokployProjects.some((p) => p.projectId === dokployProjectId);
-
-  const environmentMissing =
-    dokployEnvironmentId !== null &&
-    dokployEnvironments !== null &&
-    !dokployEnvironments.some(
-      (e) => e.environmentId === dokployEnvironmentId,
-    );
+    selectedDokployProject === null;
 
   const selectedDokployEnvironment =
-    dokployEnvironments?.find((e) => e.environmentId === dokployEnvironmentId) ??
-    null;
+    dokployEnvironmentId !== "" && dokployEnvironments !== null
+      ? (dokployEnvironments.find(
+          (e) => e.environmentId === dokployEnvironmentId,
+        ) ?? null)
+      : null;
+  const environmentMissing =
+    dokployEnvironmentId !== "" &&
+    dokployEnvironments !== null &&
+    selectedDokployEnvironment === null;
 
   const applications = selectedDokployEnvironment?.applications ?? [];
 
-  // Auto-select the service when the selected environment exposes
-  // exactly one application. The change-trackers above clear `serviceId`
-  // when the environment changes, so we only need to set it here.
-  if (
-    dokployEnvironmentId &&
-    applications.length === 1 &&
-    serviceId === null
-  ) {
-    setServiceId(applications[0].applicationId);
+  // The upstream cascade clears dokployNextjsServiceId on environment
+  // change, so we only set it here when the sole candidate is obvious.
+  if (dokployEnvironmentId && applications.length === 1 && serviceId === "") {
+    setValue("dokployNextjsServiceId", applications[0].applicationId, {
+      shouldValidate: true,
+    });
   }
 
+  const selectedApplication =
+    serviceId !== ""
+      ? (applications.find((a) => a.applicationId === serviceId) ?? null)
+      : null;
   const serviceMissing =
-    !!serviceId &&
-    applications.length > 0 &&
-    !applications.some((a) => a.applicationId === serviceId);
+    serviceId !== "" && applications.length > 0 && selectedApplication === null;
 
-  const canSubmit =
-    !submitting &&
-    !targetNotConfigured &&
-    target !== null &&
-    name.trim().length > 0 &&
-    dokployProjectId !== null &&
-    dokployEnvironmentId !== null &&
-    serviceId !== null;
+  const onSubmit = async (data: EnvironmentFormData) => {
+    if (targetNotConfigured) return;
 
-  const handleSubmit = async () => {
-    if (
-      !canSubmit ||
-      !target ||
-      !dokployProjectId ||
-      !dokployEnvironmentId ||
-      !serviceId
-    ) {
-      return;
-    }
-    setSubmitting(true);
     if (mode === "add") {
       const [, error] = await safeAwait(
-        createEnvironment({
-          projectId,
-          name: name.trim(),
-          kind,
-          isPrBranchTarget,
-          dokployTarget: target,
-          dokployProjectId,
-          dokployEnvironmentId,
-          dokployNextjsServiceId: serviceId,
-        }),
+        createEnvironment({ projectId, ...data }),
       );
-      setSubmitting(false);
       if (error) {
         toast.error(translateError(error, "envCreateError"));
         return;
@@ -330,23 +320,10 @@ export function EnvironmentForm({
       return;
     }
 
-    if (!environmentId) {
-      setSubmitting(false);
-      return;
-    }
+    if (!environmentId) return;
     const [, error] = await safeAwait(
-      updateEnvironment({
-        id: environmentId,
-        name: name.trim(),
-        kind,
-        isPrBranchTarget,
-        dokployTarget: target,
-        dokployProjectId,
-        dokployEnvironmentId,
-        dokployNextjsServiceId: serviceId,
-      }),
+      updateEnvironment({ id: environmentId, ...data }),
     );
-    setSubmitting(false);
     if (error) {
       toast.error(translateError(error, "envUpdateError"));
       return;
@@ -361,166 +338,197 @@ export function EnvironmentForm({
   const submitLabel =
     mode === "add" ? projectCard("addEnvironment") : common("save");
 
+  const canSubmit =
+    !formState.isSubmitting && !targetNotConfigured && formState.isValid;
+
   return (
-    <div className="border-border flex flex-col gap-3 border-t pt-3">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="env-target">{projectCard("pickTarget")}</Label>
-        <Select
-          value={target ?? undefined}
-          onValueChange={(v) => setTarget(typeof v === "string" ? v : null)}
-          disabled={!targets || targets.length === 0}
-        >
-          <SelectTrigger id="env-target" className="w-full">
-            <SelectValue placeholder={projectCard("pickTarget")}>
-              {target}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {(targets ?? []).map((t) => (
-              <SelectItem key={t.name} value={t.name}>
-                {t.name}
-              </SelectItem>
-            ))}
-            {orphanTarget && (
-              <SelectItem key={orphanTarget} value={orphanTarget} disabled>
-                {orphanTarget}
-              </SelectItem>
-            )}
-          </SelectContent>
-        </Select>
-        {targetNotConfigured && orphanTarget && (
-          <div className="text-destructive text-xs">
-            {projectCard("envTargetNotConfigured").replace(
-              "{name}",
-              orphanTarget,
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="env-name">{projectCard("envName")}</Label>
-        <Input
-          id="env-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="env-kind">{projectCard("envKind")}</Label>
-        <Select
-          value={kind}
-          onValueChange={(v) => {
-            if (isEnvKind(v)) setKind(v);
-          }}
-        >
-          <SelectTrigger id="env-kind" className="w-full">
-            <SelectValue>{kindLabel(kind)}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {ENV_KINDS.map((k) => (
-              <SelectItem key={k} value={k}>
-                {kindLabel(k)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <label className="flex cursor-pointer items-center gap-2 text-xs">
-        <Checkbox
-          checked={isPrBranchTarget}
-          onCheckedChange={(checked) => setIsPrBranchTarget(checked === true)}
-        />
-        <span>{projectCard("envIsPrBranchTarget")}</span>
-      </label>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="env-dokploy-project">
-          {projectCard("pickDokployProject")}
-        </Label>
-        <Select
-          value={dokployProjectId ?? undefined}
-          onValueChange={(v) => {
-            if (typeof v === "string") setDokployProjectId(v);
-          }}
-          disabled={!target || targetNotConfigured || loadingDokployProjects}
-        >
-          <SelectTrigger id="env-dokploy-project" className="w-full">
-            <SelectValue
-              placeholder={
-                loadingDokployProjects
-                  ? projectCard("envLoadingProjects")
-                  : projectCard("pickDokployProject")
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="border-border flex flex-col gap-3 border-t pt-3"
+    >
+      <Controller
+        name="dokployTarget"
+        control={control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="env-target">{projectCard("pickTarget")}</Label>
+            <Select
+              value={field.value || undefined}
+              onValueChange={(v) =>
+                field.onChange(typeof v === "string" ? v : "")
               }
+              disabled={!targets || targets.length === 0}
             >
-              {dokployProjects?.find((p) => p.projectId === dokployProjectId)
-                ?.name ?? (projectMissing ? (dokployProjectId ?? undefined) : undefined)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {(dokployProjects ?? []).map((p) => (
-              <SelectItem key={p.projectId} value={p.projectId}>
-                {p.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {projectMissing && dokployProjectId && (
-          <div className="text-destructive text-xs">
-            {projectCard("envDokployResourceNotFound").replace(
-              "{id}",
-              dokployProjectId,
+              <SelectTrigger id="env-target" className="w-full">
+                <SelectValue placeholder={projectCard("pickTarget")}>
+                  {field.value}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {(targets ?? []).map((t) => (
+                  <SelectItem key={t.name} value={t.name}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+                {orphanTarget && (
+                  <SelectItem key={orphanTarget} value={orphanTarget} disabled>
+                    {orphanTarget}
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+            {targetNotConfigured && orphanTarget && (
+              <div className="text-destructive text-xs">
+                {projectCard("envTargetNotConfigured").replace(
+                  "{name}",
+                  orphanTarget,
+                )}
+              </div>
             )}
           </div>
         )}
-      </div>
+      />
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="env-dokploy-env">
-          {projectCard("pickDokployEnvironment")}
-        </Label>
-        <Select
-          value={dokployEnvironmentId ?? undefined}
-          onValueChange={(v) => {
-            if (typeof v === "string") setDokployEnvironmentId(v);
-          }}
-          disabled={!dokployProjectId || loadingDokployEnvironments}
-        >
-          <SelectTrigger id="env-dokploy-env" className="w-full">
-            <SelectValue
-              placeholder={
-                loadingDokployEnvironments
-                  ? projectCard("envLoadingEnvironments")
-                  : projectCard("pickDokployEnvironment")
-              }
+      <Controller
+        name="name"
+        control={control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="env-name">{projectCard("envName")}</Label>
+            <Input id="env-name" {...field} />
+          </div>
+        )}
+      />
+
+      <Controller
+        name="kind"
+        control={control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="env-kind">{projectCard("envKind")}</Label>
+            <Select value={field.value} onValueChange={field.onChange}>
+              <SelectTrigger id="env-kind" className="w-full">
+                <SelectValue>{kindLabel(field.value)}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {ENV_KINDS.map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {kindLabel(k)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      />
+
+      <Controller
+        name="isPrBranchTarget"
+        control={control}
+        render={({ field }) => (
+          <label className="flex cursor-pointer items-center gap-2 text-xs">
+            <Checkbox
+              checked={field.value}
+              onCheckedChange={(checked) => field.onChange(checked === true)}
+            />
+            <span>{projectCard("envIsPrBranchTarget")}</span>
+          </label>
+        )}
+      />
+
+      <Controller
+        name="dokployProjectId"
+        control={control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="env-dokploy-project">
+              {projectCard("pickDokployProject")}
+            </Label>
+            <Select
+              value={field.value || undefined}
+              onValueChange={(v) => {
+                if (typeof v === "string") field.onChange(v);
+              }}
+              disabled={!target || targetNotConfigured || loadingDokployProjects}
             >
-              {dokployEnvironments?.find(
-                (e) => e.environmentId === dokployEnvironmentId,
-              )?.name ??
-                (environmentMissing
-                  ? (dokployEnvironmentId ?? undefined)
-                  : undefined)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {(dokployEnvironments ?? []).map((e) => (
-              <SelectItem key={e.environmentId} value={e.environmentId}>
-                {e.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {environmentMissing && dokployEnvironmentId && (
-          <div className="text-destructive text-xs">
-            {projectCard("envDokployResourceNotFound").replace(
-              "{id}",
-              dokployEnvironmentId,
+              <SelectTrigger id="env-dokploy-project" className="w-full">
+                <SelectValue
+                  placeholder={
+                    loadingDokployProjects
+                      ? projectCard("envLoadingProjects")
+                      : projectCard("pickDokployProject")
+                  }
+                >
+                  {selectedDokployProject?.name ??
+                    (projectMissing ? field.value || undefined : undefined)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {(dokployProjects ?? []).map((p) => (
+                  <SelectItem key={p.projectId} value={p.projectId}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {projectMissing && field.value && (
+              <div className="text-destructive text-xs">
+                {projectCard("envDokployResourceNotFound").replace(
+                  "{id}",
+                  field.value,
+                )}
+              </div>
             )}
           </div>
         )}
-      </div>
+      />
+
+      <Controller
+        name="dokployEnvironmentId"
+        control={control}
+        render={({ field }) => (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="env-dokploy-env">
+              {projectCard("pickDokployEnvironment")}
+            </Label>
+            <Select
+              value={field.value || undefined}
+              onValueChange={(v) => {
+                if (typeof v === "string") field.onChange(v);
+              }}
+              disabled={!dokployProjectId || loadingDokployEnvironments}
+            >
+              <SelectTrigger id="env-dokploy-env" className="w-full">
+                <SelectValue
+                  placeholder={
+                    loadingDokployEnvironments
+                      ? projectCard("envLoadingEnvironments")
+                      : projectCard("pickDokployEnvironment")
+                  }
+                >
+                  {selectedDokployEnvironment?.name ??
+                    (environmentMissing ? field.value || undefined : undefined)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {(dokployEnvironments ?? []).map((e) => (
+                  <SelectItem key={e.environmentId} value={e.environmentId}>
+                    {e.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {environmentMissing && field.value && (
+              <div className="text-destructive text-xs">
+                {projectCard("envDokployResourceNotFound").replace(
+                  "{id}",
+                  field.value,
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      />
 
       {dokployEnvironmentId &&
         applications.length === 0 &&
@@ -532,31 +540,37 @@ export function EnvironmentForm({
         )}
 
       {dokployEnvironmentId && applications.length > 1 && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="env-service">
-            {projectCard("pickNextjsService")}
-          </Label>
-          <Select
-            value={serviceId ?? undefined}
-            onValueChange={(v) =>
-              setServiceId(typeof v === "string" ? v : null)
-            }
-          >
-            <SelectTrigger id="env-service" className="w-full">
-              <SelectValue placeholder={projectCard("pickNextjsService")}>
-                {applications.find((a) => a.applicationId === serviceId)
-                  ?.name ?? (serviceMissing ? (serviceId ?? undefined) : undefined)}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {applications.map((a) => (
-                <SelectItem key={a.applicationId} value={a.applicationId}>
-                  {a.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <Controller
+          name="dokployNextjsServiceId"
+          control={control}
+          render={({ field }) => (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="env-service">
+                {projectCard("pickNextjsService")}
+              </Label>
+              <Select
+                value={field.value || undefined}
+                onValueChange={(v) =>
+                  field.onChange(typeof v === "string" ? v : "")
+                }
+              >
+                <SelectTrigger id="env-service" className="w-full">
+                  <SelectValue placeholder={projectCard("pickNextjsService")}>
+                    {selectedApplication?.name ??
+                      (serviceMissing ? field.value || undefined : undefined)}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {applications.map((a) => (
+                    <SelectItem key={a.applicationId} value={a.applicationId}>
+                      {a.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        />
       )}
 
       {serviceMissing && serviceId && (
@@ -567,12 +581,12 @@ export function EnvironmentForm({
 
       <div className="flex justify-end gap-2 pt-1">
         {mode === "edit" && (
-          <Button variant="outline" onClick={onDone}>
+          <Button type="button" variant="outline" onClick={onDone}>
             {common("cancel")}
           </Button>
         )}
-        <Button onClick={() => void handleSubmit()} disabled={!canSubmit}>
-          {submitting ? (
+        <Button type="submit" disabled={!canSubmit}>
+          {formState.isSubmitting ? (
             <HugeiconsIcon
               icon={Loading03Icon}
               className="animate-spin"
@@ -582,6 +596,6 @@ export function EnvironmentForm({
           {submitLabel}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }
