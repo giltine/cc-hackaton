@@ -33,7 +33,7 @@ export default defineSchema({
     dokployNextjsServiceId: v.optional(v.string()),
     dokployConvexServiceId: v.optional(v.string()),
     dokployPostgresServiceId: v.optional(v.string()),
-    dokployTarget: v.optional(v.string()),
+    dokployTarget: v.string(),
 
     // Public URLs
     appUrl: v.optional(v.string()),
