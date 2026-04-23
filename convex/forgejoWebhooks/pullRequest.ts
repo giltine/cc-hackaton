@@ -267,6 +267,6 @@ async function maybeEnqueueAutoDeploy(
   });
   await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
   console.log(
-    `Auto-deploy enqueued: batchRun=${batchRunId} project=${org}/${repoName} pr=#${pr.number} branch=${branch} env=${target._id} target=${target.dokployTarget ?? "<unset>"}`,
+    `Auto-deploy enqueued: batchRun=${batchRunId} project=${org}/${repoName} pr=#${pr.number} branch=${branch} env=${target._id} target=${target.dokployTarget}`,
   );
 }
