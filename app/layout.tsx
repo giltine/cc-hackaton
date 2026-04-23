@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Inconsolata, JetBrains_Mono } from "next/font/google";
+import { Roboto_Mono } from "next/font/google";
 import { Providers } from "@/lib/components";
 import { Toaster } from "@/lib/components/shadcn/sonner";
 import { getToken } from "@/lib/auth-server";
 import "./globals.css";
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-sans",
+// Giltinė mono — carries latin-ext for Lithuanian diacritics (ė, ą, š, č).
+const robotoMono = Roboto_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono-next",
+  display: "swap",
 });
 
-const fontMono = Inconsolata({
-  subsets: ["latin"],
-  variable: "--font-mono",
-});
+// Giltinė display — RasterForge is loaded via @font-face in
+// styles/giltine-tokens.css (src: /giltine/fonts/RasterForge.ttf).
+// The display stack falls back to VT323/Roboto Mono until the TTF
+// is dropped into public/giltine/fonts/.
 
 export const metadata: Metadata = {
   title: "Giltinė Command Canvas",
@@ -21,7 +24,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF7F1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B0B" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -35,9 +41,7 @@ export default async function RootLayout({
   const token = await getToken();
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${jetbrainsMono.variable} ${fontMono.variable} antialiased`}
-      >
+      <body className={`${robotoMono.variable} antialiased`}>
         <Providers initialToken={token ?? null}>{children}</Providers>
         <Toaster />
       </body>
