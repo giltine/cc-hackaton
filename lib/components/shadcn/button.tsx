@@ -8,9 +8,18 @@ import { cn } from "@/lib/utils/index";
 // Stamped-paper press interaction: element translates halfway into its shadow
 // on hover and fully collapses onto it on active. `--btn-shadow-color` is set
 // per variant so hover/active states re-use the variant's color automatically.
-const pressable = (shadowCss: string) => [
-  `[--btn-shadow-color:${shadowCss}]`,
-  `[--btn-shadow-rest:4px_4px_0_${shadowCss}]`,
+//
+// NOTE: the color-specific class names must appear as source-code literals —
+// Tailwind v4's content scanner cannot detect class names constructed via
+// template literals, so `[--btn-shadow-rest:4px_4px_0_var(--brand-ink)]` etc.
+// must be written directly.
+const pressable = (color: "ink" | "blood") => [
+  color === "ink"
+    ? "[--btn-shadow-color:var(--brand-ink)]"
+    : "[--btn-shadow-color:var(--brand-blood)]",
+  color === "ink"
+    ? "[--btn-shadow-rest:4px_4px_0_var(--brand-ink)]"
+    : "[--btn-shadow-rest:4px_4px_0_var(--brand-blood)]",
   "shadow-[var(--btn-shadow-rest)]",
   "hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_var(--btn-shadow-color)]",
   "active:translate-x-[4px] active:translate-y-[4px] active:shadow-none",
@@ -31,8 +40,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: ["text-ink border-2 border-ink", ...pressable("var(--brand-ink)")],
-        outline: ["text-ink border-2 border-ink", ...pressable("var(--brand-ink)")],
+        default: ["text-ink border-2 border-ink", ...pressable("ink")],
+        outline: ["text-ink border-2 border-ink", ...pressable("ink")],
         secondary: [
           "text-ink border-2 border-ink",
           "[--btn-shadow-color:var(--brand-ink)]",
@@ -41,7 +50,7 @@ const buttonVariants = cva(
           "hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_var(--btn-shadow-color)]",
           "active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
         ],
-        destructive: ["text-blood border-2 border-blood", ...pressable("var(--brand-blood)")],
+        destructive: ["text-blood border-2 border-blood", ...pressable("blood")],
         ghost: [
           "text-ink border-0 shadow-none",
           "underline underline-offset-[4px]",
@@ -61,7 +70,7 @@ const buttonVariants = cva(
           "aria-expanded:bg-muted aria-expanded:text-foreground",
           "[--btn-shadow-rest:none]",
         ],
-        success: ["text-ink border-2 border-ink bg-success", ...pressable("var(--brand-ink)")],
+        success: ["text-ink border-2 border-ink bg-success", ...pressable("ink")],
       },
       size: {
         default: "pt-[10px] px-[20px] pb-[6px] text-[22px]",
