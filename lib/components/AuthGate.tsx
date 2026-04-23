@@ -16,7 +16,7 @@ function RedirectToSignIn() {
 
 function AuthLoadingState() {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center">
+    <div className="flex min-h-[200px] w-full items-center justify-center">
       <HugeiconsIcon
         icon={Loading03Icon}
         className="animate-spin text-muted-foreground"
