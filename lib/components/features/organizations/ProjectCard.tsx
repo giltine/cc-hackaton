@@ -17,7 +17,7 @@ import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
 import type { Org } from "@/lib/constants/orgs";
 import { useTranslation } from "@/lib/hooks/useTranslation";
-import { safeAwait } from "@/lib/utils";
+import { cn, safeAwait } from "@/lib/utils";
 import { Button } from "@/lib/components/shadcn/button";
 import {
   Card,
@@ -161,11 +161,19 @@ function EnvironmentsButton({ projectId, t }: EnvironmentsButtonProps) {
         variant="outline"
         onClick={() => setOpen(true)}
         aria-label={t("environments")}
-        className="w-8 h-8 @lg/card:h-6 @lg/card:w-fit"
+        className={cn(
+          "h-8 @lg/card:h-6 @lg/card:w-fit",
+          count > 0 ? "w-fit px-2" : "w-8",
+        )}
       >
         <HugeiconsIcon icon={CloudServerIcon} aria-hidden="true" />
         {count > 0 ? (
-          t("environmentsCount").replace("{n}", String(count))
+          <>
+            <span className="@lg/card:hidden">{count}</span>
+            <span className="hidden @lg/card:block">
+              {t("environmentsCount").replace("{n}", String(count))}
+            </span>
+          </>
         ) : (
           <span className="hidden @lg/card:block">{t("environments")}</span>
         )}
