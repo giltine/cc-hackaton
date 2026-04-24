@@ -1,9 +1,9 @@
-import { AdminPageWrapper, Logo } from "@/lib/components";
+import { AdminPageWrapper, LogoText } from "@/lib/components";
 
-export default function DashboardHome() {
+export default function Page() {
   return (
     <AdminPageWrapper className="min-h-svh grid place-items-center">
-      <Logo />
+      <LogoText className="max-w-xl" />
     </AdminPageWrapper>
   );
 }
