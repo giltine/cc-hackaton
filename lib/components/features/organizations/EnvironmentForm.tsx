@@ -58,7 +58,7 @@ type Props = {
   mode: "add" | "edit";
   initialValues?: EnvironmentFormInitialValues;
   environmentId?: Id<"environments">;
-  onDone: () => void;
+  onDoneAction: () => void;
 };
 
 const isDokployNotFound = (err: Error): boolean =>
@@ -72,7 +72,7 @@ export function EnvironmentForm({
   mode,
   initialValues,
   environmentId,
-  onDone,
+  onDoneAction,
 }: Props) {
   const { projectCard, common } = useTranslation();
 
@@ -316,7 +316,7 @@ export function EnvironmentForm({
         return;
       }
       toast.success(projectCard("envCreateSuccess"));
-      onDone();
+      onDoneAction();
       return;
     }
 
@@ -329,7 +329,7 @@ export function EnvironmentForm({
       return;
     }
     toast.success(projectCard("envUpdateSuccess"));
-    onDone();
+    onDoneAction();
   };
 
   const kindLabel = (k: EnvKind): string =>
@@ -614,7 +614,7 @@ export function EnvironmentForm({
 
       <div className="flex justify-end gap-2 pt-1">
         {mode === "edit" && (
-          <Button type="button" variant="outline" onClick={onDone}>
+          <Button type="button" variant="outline" onClick={onDoneAction}>
             {common("cancel")}
           </Button>
         )}

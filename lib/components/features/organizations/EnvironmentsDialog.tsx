@@ -175,14 +175,14 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
                 mode="edit"
                 environmentId={editingEnv._id}
                 initialValues={toInitialValues(editingEnv)}
-                onDone={() => setEditingId(null)}
+                onDoneAction={() => setEditingId(null)}
               />
             ) : (
               <EnvironmentForm
                 key="add"
                 projectId={projectId}
                 mode="add"
-                onDone={() => onOpenChange(false)}
+                onDoneAction={() => onOpenChange(false)}
               />
             )}
           </div>
