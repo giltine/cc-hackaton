@@ -23,20 +23,20 @@ export default function SignIn() {
       className="bg-base-200 sm:bg-base-100 flex items-center justify-center md:px-0"
       style={{ minHeight: "calc(100vh)" }}
     >
-      <Card className="px-6 min-h-full sm:min-h-fit mx-auto w-full max-w-sm">
+      <Card className="px-6 min-h-full sm:min-h-fit mx-auto w-full max-w-xl">
         <CardHeader>
           <h1 className="text-2xl font-bold text-center">{auth("signIn")}</h1>
         </CardHeader>
 
         <CardContent className="space-y-4">
           <Button
-            className="w-full font-head bg-(--bg-1)"
+            className="w-full font-display bg-(--bg-1)"
             onClick={handleSignIn}
           >
             <HugeiconsIcon
               icon={KeyIcon}
-              className="size-5 text-background mx-2"
-              strokeWidth={2}
+              className="size-8 mx-2"
+              strokeWidth={3}
             />
             {auth("signInWithEmail")}
           </Button>

@@ -18,7 +18,6 @@ import { Checkbox } from "@/lib/components/shadcn/checkbox";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/lib/components/shadcn/dialog";
@@ -133,10 +132,7 @@ export function IssuesDialog({
     <Dialog open={open} onOpenChange={onOpenChangeAction}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {org}/{repo}
-          </DialogDescription>
+          <DialogTitle className="font-head text-2xl">{title}</DialogTitle>
         </DialogHeader>
 
         <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
