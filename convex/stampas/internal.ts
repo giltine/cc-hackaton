@@ -196,13 +196,23 @@ export const telegramIdentitiesEnsure = internalMutation({
 // ---------- batchRuns ----------
 
 export const batchRunsListPending = internalQuery({
-  args: { limit: v.number() },
+  args: {
+    limit: v.number(),
+    excludeKinds: v.optional(v.array(kindValidator)),
+  },
   returns: v.array(batchRunValidator),
-  handler: async (ctx, { limit }) => {
-    return await ctx.db
+  handler: async (ctx, { limit, excludeKinds }) => {
+    const q = ctx.db
       .query("batchRuns")
       .withIndex("by_state_created", (q) => q.eq("state", "pending"))
-      .order("asc")
+      .order("asc");
+    if (!excludeKinds || excludeKinds.length === 0) {
+      return await q.take(limit);
+    }
+    return await q
+      .filter((qf) =>
+        qf.and(...excludeKinds.map((k) => qf.neq(qf.field("kind"), k))),
+      )
       .take(limit);
   },
 });
