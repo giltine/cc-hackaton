@@ -11,9 +11,9 @@ export default async function Page() {
       <div className="grid grid-cols-1 @2xl/main:grid-cols-2 @3xl/main:grid-cols-3 @5xl/main:grid-cols-4 gap-4 p-4 max-w-7xl">
         {ORGS.map((org) => (
           <Link key={org} href={`/in/organizations/${org}`}>
-            <Card className="hover:bg-stone-100 transition-colors">
+            <Card className="hover:bg-olive-50 transition-colors">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 font-button font-bold">
                   <HugeiconsIcon
                     icon={Folder01Icon}
                     strokeWidth={2}

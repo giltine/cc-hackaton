@@ -37,7 +37,10 @@ export function OrganizationProjects({ org }: Props) {
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-end gap-4">
-        <Button onClick={() => setDialogOpen(true)}>
+        <Button
+          onClick={() => setDialogOpen(true)}
+          className="font-display bg-(--bg-1)"
+        >
           {organizations("addProject")}
         </Button>
       </div>

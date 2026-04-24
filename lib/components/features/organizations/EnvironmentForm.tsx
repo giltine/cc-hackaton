@@ -21,11 +21,7 @@ import {
 } from "@/lib/validation";
 import { Button } from "@/lib/components/shadcn/button";
 import { Checkbox } from "@/lib/components/shadcn/checkbox";
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/lib/components/shadcn/field";
+import { Field, FieldError, FieldLabel } from "@/lib/components/shadcn/field";
 import { Input } from "@/lib/components/shadcn/input";
 import {
   Select,
@@ -398,9 +394,7 @@ export function EnvironmentForm({
                 )}
               </div>
             )}
-            {fieldState.invalid && (
-              <FieldError errors={[fieldState.error]} />
-            )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
@@ -411,14 +405,8 @@ export function EnvironmentForm({
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="env-name">{projectCard("envName")}</FieldLabel>
-            <Input
-              id="env-name"
-              aria-invalid={fieldState.invalid}
-              {...field}
-            />
-            {fieldState.invalid && (
-              <FieldError errors={[fieldState.error]} />
-            )}
+            <Input id="env-name" aria-invalid={fieldState.invalid} {...field} />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
@@ -445,9 +433,7 @@ export function EnvironmentForm({
                 ))}
               </SelectContent>
             </Select>
-            {fieldState.invalid && (
-              <FieldError errors={[fieldState.error]} />
-            )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
@@ -479,7 +465,9 @@ export function EnvironmentForm({
               onValueChange={(v) => {
                 if (typeof v === "string") field.onChange(v);
               }}
-              disabled={!target || targetNotConfigured || loadingDokployProjects}
+              disabled={
+                !target || targetNotConfigured || loadingDokployProjects
+              }
             >
               <SelectTrigger
                 id="env-dokploy-project"
@@ -513,9 +501,7 @@ export function EnvironmentForm({
                 )}
               </div>
             )}
-            {fieldState.invalid && (
-              <FieldError errors={[fieldState.error]} />
-            )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
@@ -567,9 +553,7 @@ export function EnvironmentForm({
                 )}
               </div>
             )}
-            {fieldState.invalid && (
-              <FieldError errors={[fieldState.error]} />
-            )}
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
@@ -616,9 +600,7 @@ export function EnvironmentForm({
                   ))}
                 </SelectContent>
               </Select>
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -636,7 +618,11 @@ export function EnvironmentForm({
             {common("cancel")}
           </Button>
         )}
-        <Button type="submit" disabled={!canSubmit}>
+        <Button
+          type="submit"
+          disabled={!canSubmit}
+          className="font-display bg-(--bg-1)"
+        >
           {formState.isSubmitting ? (
             <HugeiconsIcon
               icon={Loading03Icon}

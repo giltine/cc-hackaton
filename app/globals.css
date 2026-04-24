@@ -53,7 +53,7 @@
   /* Font stacks */
   --font-sans: var(--font-mono-next);
   --font-mono: var(--font-mono-next);
-  --font-display: var(--font-vt323-next);
+  --font-display: var(--font-raster-forge-next);
   --font-button: var(--font-vt323-next);
 
   /* Hard stamped shadows */

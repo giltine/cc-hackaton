@@ -134,7 +134,7 @@ function IssuesButton({
         org={org}
         repo={repo}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChangeAction={setOpen}
       />
     </>
   );
@@ -317,7 +317,7 @@ function FixButton({
         repo={repo}
         prNumber={prNumber}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChangeAction={setOpen}
       />
     </>
   );

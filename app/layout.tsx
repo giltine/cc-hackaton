@@ -1,22 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto_Mono, VT323 } from "next/font/google";
+import localFont from "next/font/local";
+import { Inconsolata, VT323 } from "next/font/google";
 import { Providers } from "@/lib/components";
 import { Toaster } from "@/lib/components/shadcn/sonner";
 import { getToken } from "@/lib/auth-server";
 import "./globals.css";
 
-// Giltinė mono — carries latin-ext for Lithuanian diacritics (ė, ą, š, č).
-const robotoMono = Roboto_Mono({
+const rasterForge = localFont({
+  src: [
+    {
+      path: "../lib/assets/fonts/RasterForge.ttf",
+      weight: "700", // font-bold
+      style: "normal",
+    },
+  ],
+  variable: "--font-raster-forge-next",
+});
+
+const inconsolata = Inconsolata({
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
   variable: "--font-mono-next",
-  display: "swap",
 });
 
 const vt323 = VT323({
   weight: ["400"],
   variable: "--font-vt323-next",
-  display: "swap",
 });
 
 // Giltinė display — RasterForge is loaded via @font-face in
@@ -47,7 +55,9 @@ export default async function RootLayout({
   const token = await getToken();
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${robotoMono.variable} ${vt323.variable} antialiased`}>
+      <body
+        className={`${inconsolata.variable} ${vt323.variable} ${rasterForge.variable} antialiased`}
+      >
         <Providers initialToken={token ?? null}>{children}</Providers>
         <Toaster />
       </body>

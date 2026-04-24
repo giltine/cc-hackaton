@@ -1,6 +1,6 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 function Card({
   className,
@@ -13,14 +13,14 @@ function Card({
       data-size={size}
       className={cn(
         "group/card flex flex-col rounded-none",
-        "bg-[var(--bg-1)] text-[var(--fg-1)]",
-        "border-2 border-[color:var(--border-2)]",
+        "bg-(--bg-1) text-(--fg-1)",
+        "border-2 border-(--border-2)",
         "shadow-hard-2",
         className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -28,14 +28,14 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "flex flex-col gap-[6px] pt-4 px-[18px] pb-3",
+        "flex flex-col gap-1.5 pt-4 px-4.5 pb-3",
         "has-data-[slot=card-action]:grid has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-action]:items-start",
         "group-data-[size=sm]/card:pt-3 group-data-[size=sm]/card:px-3 group-data-[size=sm]/card:pb-2 group-data-[size=sm]/card:gap-1",
         className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -43,12 +43,12 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-display text-[26px] leading-[1.05] text-[var(--fg-1)] m-0",
+        "font-display text-[26px] leading-[1.05] text-(--fg-1) m-0",
         className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
@@ -56,12 +56,12 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-description"
       className={cn(
-        "font-mono text-[12px] leading-[1.45] text-[var(--fg-2)]",
+        "font-mono text-[12px] leading-[1.45] text-(--fg-2)",
         className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
@@ -74,7 +74,7 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
@@ -82,13 +82,13 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-content"
       className={cn(
-        "font-mono px-[18px] pb-4",
+        "font-mono px-4.5 pb-4",
         "group-data-[size=sm]/card:px-3 group-data-[size=sm]/card:pb-3",
         className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -97,14 +97,14 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card-footer"
       className={cn(
         "flex items-center justify-end gap-3",
-        "pt-3 px-[18px] pb-[14px]",
-        "border-t-2 border-[color:var(--border-2)]",
+        "pt-3 px-4.5 pb-3.5",
+        "border-t-2 border-(--border-2)",
         "group-data-[size=sm]/card:pt-2 group-data-[size=sm]/card:px-3 group-data-[size=sm]/card:pb-3",
         className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -115,4 +115,4 @@ export {
   CardAction,
   CardDescription,
   CardContent,
-}
+};
