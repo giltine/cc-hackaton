@@ -18,7 +18,6 @@ import { Checkbox } from "@/lib/components/shadcn/checkbox";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/lib/components/shadcn/dialog";
@@ -29,7 +28,7 @@ type Props = {
   repo: string;
   prNumber?: number;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChangeAction: (open: boolean) => void;
 };
 
 export function IssuesDialog({
@@ -38,7 +37,7 @@ export function IssuesDialog({
   repo,
   prNumber,
   open,
-  onOpenChange,
+  onOpenChangeAction,
 }: Props) {
   const { projectCard } = useTranslation();
   const listOpenIssues = useAction(api.forgejo.listOpenIssues);
@@ -114,7 +113,7 @@ export function IssuesDialog({
         : projectCard("runEnqueued"),
     );
     setSelectedOrder([]);
-    onOpenChange(false);
+    onOpenChangeAction(false);
   };
 
   const title =
@@ -130,13 +129,10 @@ export function IssuesDialog({
   const sequence = selectedOrder.map((n) => `#${n}`).join(" → ");
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChangeAction}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {org}/{repo}
-          </DialogDescription>
+          <DialogTitle className="font-head text-2xl">{title}</DialogTitle>
         </DialogHeader>
 
         <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
@@ -176,7 +172,7 @@ export function IssuesDialog({
                   <span className="text-muted-foreground font-mono tabular-nums">
                     #{issue.number}
                   </span>
-                  <span className="flex-1 break-words">{issue.title}</span>
+                  <span className="flex-1 wrap-break-word">{issue.title}</span>
                   {issue.labels.length > 0 && (
                     <span className="flex flex-wrap gap-1">
                       {issue.labels.map((label) => (
@@ -205,6 +201,7 @@ export function IssuesDialog({
             <Button
               onClick={() => void handleRun()}
               disabled={selectedOrder.length === 0 || submitting}
+              className="font-display bg-(--bg-1)"
             >
               {submitting ? (
                 <HugeiconsIcon
@@ -213,9 +210,7 @@ export function IssuesDialog({
                   aria-hidden="true"
                 />
               ) : null}
-              {prNumber !== undefined
-                ? projectCard("fix")
-                : projectCard("run")}
+              {prNumber !== undefined ? projectCard("fix") : projectCard("run")}
             </Button>
           </div>
         </div>

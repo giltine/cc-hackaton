@@ -1,0 +1,21 @@
+/* Raster Forge Font Faces */
+@font-face {
+    font-family: "Raster Forge";
+    src: url("./RasterForge.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* CSS Custom Properties */
+:root {
+    --font-head: "Raster Forge", system-ui, -apple-system, sans-serif;
+    --font-sans: "VT323", system-ui, -apple-system, sans-serif;
+}
+
+/* Apply default font */
+body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}

@@ -8,85 +8,87 @@
      public/giltine/fonts/. Declaring it before the file exists
      triggers a 404 fetch on every page. When the TTF lands,
      restore the @font-face block and add 'RasterForge' to the
-     --font-display / --font-button stacks below.
+     --font-display / --font-head stacks below.
    ============================================================= */
 
 :root {
   /* --- brand ----------------------------------------------- */
-  --brand-ink:    #231F20;  /* ink */
-  --brand-paper:  #FAF7F1;  /* paper */
-  --brand-blood:  #ED1C24;  /* blood red */
-  --brand-bone:   #F5F1E8;  /* bone (dark-mode fg) */
-  --brand-void:   #0B0B0B;  /* void (dark-mode bg) */
+  --brand-ink: #231f20; /* ink */
+  --brand-paper: #faf7f1; /* paper */
+  --brand-blood: #ed1c24; /* blood red */
+  --brand-bone: #f5f1e8; /* bone (dark-mode fg) */
+  --brand-void: #0b0b0b; /* void (dark-mode bg) */
 
   /* --- neutral scale (warm paper-tinted) ------------------- */
-  --n-0:   #FAF7F1;
-  --n-50:  #F2EEE4;
-  --n-100: #E7E1D2;
-  --n-200: #CFC6AE;
-  --n-300: #B7AB8A;
-  --n-400: #978B6B;
-  --n-500: #6F6654;
-  --n-600: #4F4A3E;
+  --n-0: #faf7f1;
+  --n-50: #f2eee4;
+  --n-100: #e7e1d2;
+  --n-200: #cfc6ae;
+  --n-300: #b7ab8a;
+  --n-400: #978b6b;
+  --n-500: #6f6654;
+  --n-600: #4f4a3e;
   --n-700: #363228;
-  --n-800: #231F20;
+  --n-800: #231f20;
   --n-900: #141111;
 
   /* --- semantic fg / bg / border --------------------------- */
-  --bg-0:    var(--brand-paper);  /* canvas */
-  --bg-1:    #FFFFFF;              /* raised surface / card */
-  --bg-2:    var(--n-50);          /* sunken / muted block */
-  --bg-3:    var(--n-100);         /* accent block */
+  --bg-0: var(--brand-paper); /* canvas */
+  --bg-1: #ffffff; /* raised surface / card */
+  --bg-2: var(--n-50); /* sunken / muted block */
+  --bg-3: var(--n-100); /* accent block */
 
-  --fg-1:    var(--brand-ink);     /* primary text */
-  --fg-2:    var(--n-600);         /* secondary text */
-  --fg-3:    var(--n-500);         /* tertiary / meta */
+  --fg-1: var(--brand-ink); /* primary text */
+  --fg-2: var(--n-600); /* secondary text */
+  --fg-3: var(--n-500); /* tertiary / meta */
   --fg-muted: var(--n-400);
 
-  --border-1: var(--n-200);        /* default rule */
-  --border-2: var(--n-300);        /* strong rule */
-  --border-ink: var(--brand-ink);  /* stamp rule */
+  --border-1: var(--n-200); /* default rule */
+  --border-2: var(--n-300); /* strong rule */
+  --border-ink: var(--brand-ink); /* stamp rule */
 
   /* --- accents --------------------------------------------- */
   --accent-blood: var(--brand-blood);
-  --accent-blood-ink: #FFFFFF;
+  --accent-blood-ink: #ffffff;
 
   /* --- type scale (modular, mono-first) -------------------- */
-  --font-mono: var(--font-mono-next), 'Roboto Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-display: 'VT323', 'Roboto Mono', var(--font-mono-next), monospace;
-  --font-button: 'VT323', var(--font-mono-next), monospace;
+  --font-mono:
+    var(--font-mono-next), "Roboto Mono", "IBM Plex Mono", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Raster Forge", var(--font-raster-forge-next), monospace;
+  --font-head: "VT323", var(--font-vt323-next), monospace;
 
-  --fs-xs:    11px;
-  --fs-sm:    13px;
-  --fs-base:  14px;
-  --fs-md:    16px;
-  --fs-lg:    18px;
-  --fs-xl:    22px;
-  --fs-2xl:   28px;
-  --fs-3xl:   36px;
-  --fs-4xl:   48px;
+  --fs-xs: 11px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+  --fs-4xl: 48px;
   --fs-display: 64px;
 
-  --lh-tight:   1.1;
-  --lh-snug:    1.25;
-  --lh-normal:  1.45;
+  --lh-tight: 1.1;
+  --lh-snug: 1.25;
+  --lh-normal: 1.45;
   --lh-relaxed: 1.6;
 
-  --tracking-tight:  -0.01em;
+  --tracking-tight: -0.01em;
   --tracking-normal: 0;
-  --tracking-wide:   0.04em;
-  --tracking-wider:  0.08em;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.08em;
   --tracking-widest: 0.16em;
 
   /* --- spacing (4px grid) ---------------------------------- */
-  --sp-0:  0;
-  --sp-1:  4px;
-  --sp-2:  8px;
-  --sp-3:  12px;
-  --sp-4:  16px;
-  --sp-5:  20px;
-  --sp-6:  24px;
-  --sp-8:  32px;
+  --sp-0: 0;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
   --sp-10: 40px;
   --sp-12: 48px;
   --sp-16: 64px;
@@ -94,29 +96,29 @@
   --sp-24: 96px;
 
   /* --- radii (square-by-default) --------------------------- */
-  --r-0:   0;
-  --r-1:   2px;
-  --r-2:   4px;
+  --r-0: 0;
+  --r-1: 2px;
+  --r-2: 4px;
   --r-full: 999px;
 
   /* --- borders --------------------------------------------- */
-  --bw-hair:   1px;
-  --bw-rule:   2px;
-  --bw-stamp:  3px;
+  --bw-hair: 1px;
+  --bw-rule: 2px;
+  --bw-stamp: 3px;
 
   /* --- shadows (hard / stamped, no blur) ------------------- */
-  --shadow-hard-1:   2px 2px 0 0 var(--brand-ink);
-  --shadow-hard-2:   4px 4px 0 0 var(--brand-ink);
+  --shadow-hard-1: 2px 2px 0 0 var(--brand-ink);
+  --shadow-hard-2: 4px 4px 0 0 var(--brand-ink);
   --shadow-hard-red: 3px 3px 0 0 var(--brand-blood);
   --shadow-inset-ink: inset 0 0 0 2px var(--brand-ink);
 
   /* --- motion ---------------------------------------------- */
-  --dur-fast:   90ms;
-  --dur-base:   160ms;
-  --dur-slow:   240ms;
-  --ease-step:  steps(4, end);
-  --ease-out:   cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-in:    cubic-bezier(0.6, 0, 0.8, 0.2);
+  --dur-fast: 90ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
+  --ease-step: steps(4, end);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.6, 0, 0.8, 0.2);
 }
 
 .dark {
@@ -137,10 +139,10 @@
   --border-ink: var(--brand-bone);
 
   --accent-blood: var(--brand-blood);
-  --accent-blood-ink: #FFFFFF;
+  --accent-blood-ink: #ffffff;
 
-  --shadow-hard-1:   2px 2px 0 0 var(--brand-bone);
-  --shadow-hard-2:   4px 4px 0 0 var(--brand-bone);
+  --shadow-hard-1: 2px 2px 0 0 var(--brand-bone);
+  --shadow-hard-2: 4px 4px 0 0 var(--brand-bone);
   --shadow-hard-red: 3px 3px 0 0 var(--brand-blood);
   --shadow-inset-ink: inset 0 0 0 2px var(--brand-bone);
 }

@@ -73,6 +73,7 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
     return () => {
       // Cancel any in-flight fetch (effect-triggered or retry-triggered) by
       // bumping the shared token so its stale check short-circuits.
+      // eslint-disable-next-line
       fetchTokenRef.current++;
     };
   }, [open, fetchRepos]);
@@ -179,6 +180,7 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
             variant="outline"
             onClick={() => handleOpenChange(false)}
             disabled={submitting}
+            className="font-display bg-(--bg-1)"
           >
             {common("cancel")}
           </Button>
@@ -190,6 +192,7 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
               loading ||
               existingProjects === undefined
             }
+            className="font-display bg-(--bg-1)"
           >
             {submitting ? common("adding") : common("add")}
           </Button>

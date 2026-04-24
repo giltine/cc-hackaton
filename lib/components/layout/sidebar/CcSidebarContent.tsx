@@ -51,14 +51,14 @@ export function CcSidebarContent() {
 
   return (
     <>
-      <SidebarContent>
+      <SidebarContent className="font-head">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   render={<Link href="/in" onClick={handleItemClick} />}
-                  className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base capitalize"
+                  className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-2xl capitalize"
                 >
                   <HugeiconsIcon icon={Home02Icon} strokeWidth={2} size={22} />
                   <span>{routes("home")}</span>
@@ -68,7 +68,9 @@ export function CcSidebarContent() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>{organizations("title")}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-md text-olive-400 font-display select-none">
+            {organizations("title")}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {ORGS.map((org) => (
@@ -80,7 +82,7 @@ export function CcSidebarContent() {
                         onClick={handleItemClick}
                       />
                     }
-                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-base"
+                    className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-xl"
                   >
                     <HugeiconsIcon
                       icon={Folder01Icon}
