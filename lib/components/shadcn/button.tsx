@@ -13,6 +13,12 @@ import { cn } from "@/lib/utils/index";
 // Tailwind v4's content scanner cannot detect class names constructed via
 // template literals, so `[--btn-shadow-rest:4px_4px_0_var(--brand-ink)]` etc.
 // must be written directly.
+//
+// IMPORTANT: `--btn-shadow-rest` is owned by the `variant` axis only. Do NOT
+// reassign it from the `size` axis — variant and size classes have identical
+// specificity, so two utilities setting the same custom property would leave
+// the rendered shadow dependent on CSS source order in the compiled stylesheet.
+// Size modifiers should only control translate amounts, padding, and font size.
 const pressable = (color: "ink" | "blood") => [
   color === "ink"
     ? "[--btn-shadow-color:var(--brand-ink)]"
@@ -74,13 +80,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "pt-[10px] px-[20px] pb-[6px] text-[22px]",
-        sm: [
-          "pt-[8px] px-[16px] pb-[4px] text-[18px]",
-          "[--btn-shadow-rest:3px_3px_0_var(--btn-shadow-color,var(--brand-ink))]",
-          "shadow-[var(--btn-shadow-rest)]",
-          "hover:shadow-[1px_1px_0_var(--btn-shadow-color,var(--brand-ink))]",
-          "active:translate-x-[3px] active:translate-y-[3px]",
-        ],
+        sm: "pt-[8px] px-[16px] pb-[4px] text-[18px]",
         lg: "pt-[12px] px-[24px] pb-[8px] text-[26px]",
         icon: "size-[44px] p-0 justify-center [&_svg]:size-[22px]",
         xs: "pt-[4px] px-[8px] pb-[2px] text-[14px] gap-[6px] [&_svg:not([class*='size-'])]:size-[14px]",
