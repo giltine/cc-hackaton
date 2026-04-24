@@ -13,7 +13,7 @@ export default async function Page() {
           <Link key={org} href={`/in/organizations/${org}`}>
             <Card className="hover:bg-olive-50 transition-colors">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-button font-bold">
+                <CardTitle className="flex items-center gap-2 font-head font-bold">
                   <HugeiconsIcon
                     icon={Folder01Icon}
                     strokeWidth={2}

@@ -29,7 +29,10 @@ export default function SignIn() {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          <Button className="w-full" onClick={handleSignIn}>
+          <Button
+            className="w-full font-head bg-(--bg-1)"
+            onClick={handleSignIn}
+          >
             <HugeiconsIcon
               icon={KeyIcon}
               className="size-5 text-background mx-2"

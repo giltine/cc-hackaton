@@ -54,7 +54,7 @@
   --font-sans: var(--font-mono-next);
   --font-mono: var(--font-mono-next);
   --font-display: var(--font-raster-forge-next);
-  --font-button: var(--font-vt323-next);
+  --font-head: var(--font-vt323-next);
 
   /* Hard stamped shadows */
   --shadow-hard-1: var(--shadow-hard-1);

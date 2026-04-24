@@ -27,7 +27,7 @@ const pressable = (color: "ink" | "blood") => [
 
 const buttonVariants = cva(
   [
-    "font-button text-[22px] tracking-[0.06em] uppercase leading-none",
+    "font-head text-[22px] tracking-[0.06em] uppercase leading-none",
     "inline-flex items-center justify-center gap-[10px] whitespace-nowrap select-none shrink-0",
     "bg-transparent bg-clip-padding rounded-none",
     "[image-rendering:pixelated]",

@@ -51,7 +51,7 @@ export function CcSidebarContent() {
 
   return (
     <>
-      <SidebarContent className="font-button">
+      <SidebarContent className="font-head">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
