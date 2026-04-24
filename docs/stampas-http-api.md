@@ -173,9 +173,19 @@ Delegates to: `internal.stampas.projectsGetById`.
 
 #### `POST /api/stampas/batch-runs/list-pending`
 Delegates to: `internal.stampas.batchRunsListPending`.
+
+Optional `excludeKinds` filters rows matching any listed `kind` out
+server-side before `limit` is applied, so the caller still receives up
+to `limit` matching rows. Omitting the field (or passing `[]`) is
+equivalent to no filter. Intended for callers like stampas that skip
+`"deploy"` rows owned by presas without risking starvation when a
+cluster of excluded rows sits at the head of the queue.
+
 ```json
 // request
 { "limit": 10 }
+// request (filter out deploys)
+{ "limit": 5, "excludeKinds": ["deploy"] }
 // response 200
 { "runs": [ { ...batchRun }, ... ] }
 ```
