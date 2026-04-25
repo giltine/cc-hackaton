@@ -48,6 +48,7 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_project", ["projectId"])
+    .index("by_project_kind", ["projectId", "kind"])
     .index("by_pr_target", ["projectId", "isPrBranchTarget"]),
 
   // Links a Telegram chat to a better-auth user. Keycloak-sub lookups go
