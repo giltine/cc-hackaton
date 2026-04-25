@@ -30,6 +30,7 @@ const kindValidator = v.union(
   v.literal("unpack"),
   v.literal("deploy"),
   v.literal("rebuild"),
+  v.literal("provision"),
 );
 
 type Kind = Infer<typeof kindValidator>;
@@ -42,6 +43,7 @@ const KIND_LABELS: Record<Kind, string> = {
   unpack: "Unpack",
   deploy: "Deploy",
   rebuild: "Rebuild",
+  provision: "Provision",
 };
 
 const paramsValidator = v.object({
