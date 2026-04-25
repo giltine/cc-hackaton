@@ -42,6 +42,10 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
   ],
   ["/api/stampas/environments/get-by-id", stampas.environmentsGetById],
   ["/api/stampas/environments/record-deploy", stampas.environmentsRecordDeploy],
+  [
+    "/api/stampas/environments/record-provision",
+    stampas.environmentsRecordProvision,
+  ],
 ];
 
 for (const [path, handler] of stampasRoutes) {

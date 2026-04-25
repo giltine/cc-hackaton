@@ -112,6 +112,23 @@ export const environmentsRecordDeploy = internalMutation({
   },
 });
 
+export const environmentsRecordProvision = internalMutation({
+  args: {
+    id: v.id("environments"),
+    dokployProjectId: v.optional(v.string()),
+    dokployEnvironmentId: v.optional(v.string()),
+    dokployPostgresServiceId: v.optional(v.string()),
+    dokployConvexServiceId: v.optional(v.string()),
+    convexUrl: v.optional(v.string()),
+    appUrl: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, { id, ...patch }) => {
+    await ctx.db.patch(id, { ...patch, updatedAt: Date.now() });
+    return null;
+  },
+});
+
 // ---------- projects ----------
 
 export const projectsGetById = internalQuery({
