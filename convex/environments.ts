@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, type QueryCtx, query } from "./_generated/server";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { listDokployTargetSummaries } from "../lib/config/dokployTargets";
 
 export const envKindValidator = v.union(
@@ -16,6 +17,40 @@ const assertDokployTargetExists = (name: string) => {
       code: "UNKNOWN_DOKPLOY_TARGET",
       name,
       known: summaries.map((s) => s.name),
+    });
+  }
+};
+
+const assertProjectExists = async (
+  ctx: QueryCtx,
+  projectId: Id<"projects">,
+) => {
+  const project = await ctx.db.get(projectId);
+  if (!project) {
+    throw new ConvexError({ code: "PROJECT_NOT_FOUND" });
+  }
+};
+
+/**
+ * `production` must be unique per project — a second row would let two
+ * parallel deploys race for the same domain. `dev` and `local` are
+ * intentionally allowed to repeat.
+ */
+const assertNoDuplicateProductionEnv = async (
+  ctx: QueryCtx,
+  projectId: Id<"projects">,
+  kind: "production" | "dev" | "local",
+) => {
+  if (kind !== "production") return;
+  const existing = await ctx.db
+    .query("environments")
+    .withIndex("by_project", (q) => q.eq("projectId", projectId))
+    .filter((q) => q.eq(q.field("kind"), kind))
+    .first();
+  if (existing) {
+    throw new ConvexError({
+      code: "ENVIRONMENT_KIND_ALREADY_EXISTS",
+      kind,
     });
   }
 };
@@ -79,6 +114,10 @@ export const create = mutation({
   returns: v.id("environments"),
   handler: async (ctx, args) => {
     assertDokployTargetExists(args.dokployTarget);
+    await Promise.all([
+      assertProjectExists(ctx, args.projectId),
+      assertNoDuplicateProductionEnv(ctx, args.projectId, args.kind),
+    ]);
     const now = Date.now();
     return ctx.db.insert("environments", {
       ...args,
@@ -118,6 +157,10 @@ export const provision = mutation({
   returns: v.id("environments"),
   handler: async (ctx, args) => {
     assertDokployTargetExists(args.dokployTarget);
+    await Promise.all([
+      assertProjectExists(ctx, args.projectId),
+      assertNoDuplicateProductionEnv(ctx, args.projectId, args.kind),
+    ]);
     const now = Date.now();
     const environmentId = await ctx.db.insert("environments", {
       projectId: args.projectId,

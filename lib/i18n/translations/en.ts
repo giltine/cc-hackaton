@@ -200,6 +200,9 @@ export const en: Translations = {
     envLoadingEnvironments: "Loading environments…",
     envNoEnvironments: "No environments yet",
     envErrorUnknownTarget: "Unknown Dokploy target: {name}",
+    envErrorProjectNotFound: "Project not found",
+    envErrorKindAlreadyExists:
+      "A {kind} environment already exists for this project",
     envErrorDokployParse: "Dokploy {path}: invalid JSON response",
     envErrorDokployBadResponse: "Dokploy {path}: unexpected response shape",
     envErrorDokployApi: "Dokploy {path}: HTTP {statusCode}",
