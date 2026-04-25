@@ -173,14 +173,20 @@ export function EnvironmentForm({
   // (see CLAUDE.md "Effect Rules" — adjust during render, don't setState
   // inside useEffect). Initialize prev to current so edit mode does not
   // wipe its pre-filled state on first render.
+  //
+  // Reset writes intentionally omit `shouldValidate` so cleared fields
+  // don't surface "required" errors before the user has touched them
+  // (matches the `mode: "onTouched"` semantics from PR #241). The
+  // dependent <Select>s are disabled until their parent has a value, so
+  // the user must engage with each one in cascade order anyway.
   const [prevTarget, setPrevTarget] = useState(target);
   if (target !== prevTarget) {
     setPrevTarget(target);
     setDokployProjects(null);
     setDokployEnvironments(null);
-    setValue("dokployProjectId", "", { shouldValidate: true });
-    setValue("dokployEnvironmentId", "", { shouldValidate: true });
-    setValue("dokployNextjsServiceId", "", { shouldValidate: true });
+    setValue("dokployProjectId", "");
+    setValue("dokployEnvironmentId", "");
+    setValue("dokployNextjsServiceId", "");
   }
 
   // Project change invalidates the environment list and service selection.
@@ -189,8 +195,8 @@ export function EnvironmentForm({
   if (dokployProjectId !== prevDokployProjectId) {
     setPrevDokployProjectId(dokployProjectId);
     setDokployEnvironments(null);
-    setValue("dokployEnvironmentId", "", { shouldValidate: true });
-    setValue("dokployNextjsServiceId", "", { shouldValidate: true });
+    setValue("dokployEnvironmentId", "");
+    setValue("dokployNextjsServiceId", "");
   }
 
   // The stored target was removed from `DOKPLOY_TARGETS` since this env
