@@ -306,15 +306,13 @@ export function ProvisionEnvironmentForm({ projectId, onDoneAction }: Props) {
                   aria-invalid={fieldState.invalid}
                 >
                   <SelectValue
-                    placeholder={
-                      loadingDokployProjects
-                        ? projectCard("envLoadingProjects")
-                        : projectCard("pickOrCreateDokployProject")
-                    }
+                    placeholder={projectCard("pickOrCreateDokployProject")}
                   >
-                    {field.value === ""
-                      ? projectCard("createNewDokployProject")
-                      : (selected?.name ?? field.value)}
+                    {loadingDokployProjects
+                      ? projectCard("envLoadingProjects")
+                      : field.value === ""
+                        ? projectCard("createNewDokployProject")
+                        : (selected?.name ?? field.value)}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
