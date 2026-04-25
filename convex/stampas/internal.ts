@@ -123,8 +123,15 @@ export const environmentsRecordProvision = internalMutation({
     appUrl: v.optional(v.string()),
   },
   returns: v.null(),
+  // An explicit `undefined` in `db.patch` *clears* the field, so we drop
+  // undefined keys to avoid wiping previously-recorded Dokploy IDs when a
+  // future non-HTTP caller passes them as `undefined` (JSON.stringify
+  // already drops them, so HTTP callers are unaffected today).
   handler: async (ctx, { id, ...patch }) => {
-    await ctx.db.patch(id, { ...patch, updatedAt: Date.now() });
+    const definedPatch = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    );
+    await ctx.db.patch(id, { ...definedPatch, updatedAt: Date.now() });
     return null;
   },
 });
