@@ -169,25 +169,31 @@ export function IssuesDialog({
                     onCheckedChange={() => toggle(issue.number)}
                     className="mt-0.5"
                   />
-                  <span className="text-muted-foreground font-mono tabular-nums">
-                    #{issue.number}
-                  </span>
-                  <span className="flex-1 wrap-break-word">{issue.title}</span>
-                  {issue.labels.length > 0 && (
-                    <span className="flex flex-wrap gap-1">
-                      {issue.labels.map((label) => (
-                        <Badge
-                          key={label.name}
-                          style={{
-                            backgroundColor: `#${label.color}`,
-                            color: labelTextColor(label.color),
-                          }}
-                        >
-                          {label.name}
-                        </Badge>
-                      ))}
-                    </span>
-                  )}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex items-start gap-2">
+                      <span className="text-muted-foreground font-mono tabular-nums">
+                        #{issue.number}
+                      </span>
+                      <span className="flex-1 wrap-break-word">
+                        {issue.title}
+                      </span>
+                    </div>
+                    {issue.labels.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {issue.labels.map((label) => (
+                          <Badge
+                            key={label.name}
+                            style={{
+                              backgroundColor: `#${label.color}`,
+                              color: labelTextColor(label.color),
+                            }}
+                          >
+                            {label.name}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </label>
               );
             })}
