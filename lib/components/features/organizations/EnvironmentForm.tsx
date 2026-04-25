@@ -336,10 +336,21 @@ export function EnvironmentForm({
   const submitLabel =
     mode === "add" ? projectCard("addEnvironment") : common("save");
 
+  // When an environment is picked but no Controller for the service field
+  // is rendered (applications.length === 0, or === 1 before the auto-select
+  // effect populates serviceId), validation will fail on submit with no UI
+  // surface for the FieldError. Disable submit so the user gets clear
+  // feedback paired with the inline "no service found" hint.
+  const serviceFieldUnreachable =
+    !!dokployEnvironmentId &&
+    applications.length <= 1 &&
+    serviceId === "";
+
   const canSubmit =
     !formState.isSubmitting &&
     !targetNotConfigured &&
-    (mode === "add" || formState.isDirty);
+    (mode === "add" || formState.isDirty) &&
+    !serviceFieldUnreachable;
 
   return (
     <form
