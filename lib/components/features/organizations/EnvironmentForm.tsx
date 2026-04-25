@@ -123,7 +123,6 @@ export function EnvironmentForm({
 
   const form = useForm<EnvironmentFormData>({
     resolver: zodResolver(environmentFormSchema),
-    mode: "onTouched",
     defaultValues: {
       dokployTarget: initialValues?.dokployTarget ?? "",
       name: initialValues?.name ?? "",
@@ -135,7 +134,7 @@ export function EnvironmentForm({
     },
   });
 
-  const { setValue, formState, handleSubmit, control, trigger } = form;
+  const { setValue, formState, handleSubmit, control } = form;
 
   const target = useWatch({ control, name: "dokployTarget" });
   const dokployProjectId = useWatch({ control, name: "dokployProjectId" });
@@ -152,14 +151,6 @@ export function EnvironmentForm({
     DokployEnvironment[] | null
   >(null);
 
-  // Ensure isValid reflects the resolver's verdict on the initial defaults
-  // (edit mode mounts with all fields pre-filled). In add mode the defaults
-  // are empty, so triggering would surface "required" errors before the
-  // user has interacted with anything.
-  useEffect(() => {
-    if (mode === "edit") void trigger();
-  }, [mode, trigger]);
-
   // Auto-select the only configured target in add mode.
   const [prevTargets, setPrevTargets] = useState<typeof targets>(undefined);
   if (targets !== prevTargets) {
@@ -174,11 +165,10 @@ export function EnvironmentForm({
   // inside useEffect). Initialize prev to current so edit mode does not
   // wipe its pre-filled state on first render.
   //
-  // Reset writes intentionally omit `shouldValidate` so cleared fields
-  // don't surface "required" errors before the user has touched them
-  // (matches the `mode: "onTouched"` semantics from PR #241). The
-  // dependent <Select>s are disabled until their parent has a value, so
-  // the user must engage with each one in cascade order anyway.
+  // Reset writes omit `shouldValidate` so cleared fields don't force
+  // validation outside the submit flow. The dependent <Select>s are
+  // disabled until their parent has a value, so the user must engage
+  // with each one in cascade order anyway.
   const [prevTarget, setPrevTarget] = useState(target);
   if (target !== prevTarget) {
     setPrevTarget(target);
@@ -349,7 +339,6 @@ export function EnvironmentForm({
   const canSubmit =
     !formState.isSubmitting &&
     !targetNotConfigured &&
-    formState.isValid &&
     (mode === "add" || formState.isDirty);
 
   return (
