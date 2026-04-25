@@ -210,6 +210,15 @@ export const update = mutation({
     if (patch.dokployTarget !== undefined) {
       assertDokployTargetExists(patch.dokployTarget);
     }
+    if (patch.kind === "production") {
+      const current = await ctx.db.get(id);
+      if (!current) {
+        throw new ConvexError({ code: "NOT_FOUND", entity: "environment" });
+      }
+      if (current.kind !== "production") {
+        await assertNoDuplicateProductionEnv(ctx, current.projectId, "production");
+      }
+    }
     await ctx.db.patch(id, { ...patch, updatedAt: Date.now() });
     return null;
   },
