@@ -123,7 +123,7 @@ export function EnvironmentForm({
 
   const form = useForm<EnvironmentFormData>({
     resolver: zodResolver(environmentFormSchema),
-    mode: "onChange",
+    mode: "onTouched",
     defaultValues: {
       dokployTarget: initialValues?.dokployTarget ?? "",
       name: initialValues?.name ?? "",
@@ -153,10 +153,12 @@ export function EnvironmentForm({
   >(null);
 
   // Ensure isValid reflects the resolver's verdict on the initial defaults
-  // (edit mode mounts with all fields pre-filled).
+  // (edit mode mounts with all fields pre-filled). In add mode the defaults
+  // are empty, so triggering would surface "required" errors before the
+  // user has interacted with anything.
   useEffect(() => {
-    void trigger();
-  }, [trigger]);
+    if (mode === "edit") void trigger();
+  }, [mode, trigger]);
 
   // Auto-select the only configured target in add mode.
   const [prevTargets, setPrevTargets] = useState<typeof targets>(undefined);
