@@ -1,5 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { listDokployTargetSummaries } from "../lib/config/dokployTargets";
 
 export const envKindValidator = v.union(
@@ -84,6 +85,58 @@ export const create = mutation({
       createdAt: now,
       updatedAt: now,
     });
+  },
+});
+
+/**
+ * cc-side trigger for the provision flow: creates a placeholder env row
+ * with no Dokploy resource IDs and enqueues a `provision` batchRun that
+ * presas claims to actually provision the resources. presas fills in the
+ * Dokploy IDs / urls afterwards via `record-provision`.
+ *
+ * Unlike `create` (which registers already-provisioned resources by ID),
+ * this is for the UI/Telegram/CLI flow where the user kicks off
+ * provisioning from scratch.
+ *
+ * `dokployProjectId` is optional — pass it to reuse an existing Dokploy
+ * project (e.g. one that already holds prod); omit to let presas create a
+ * fresh one.
+ *
+ * Both writes happen in a single Convex transaction via `ctx.runMutation`
+ * so the env row and its batchRun land together or not at all.
+ */
+export const provision = mutation({
+  args: {
+    projectId: v.id("projects"),
+    name: v.string(),
+    kind: envKindValidator,
+    isPrBranchTarget: v.boolean(),
+    dokployTarget: v.string(),
+    dokployProjectId: v.optional(v.string()),
+    requestedBy: v.string(),
+  },
+  returns: v.id("environments"),
+  handler: async (ctx, args) => {
+    assertDokployTargetExists(args.dokployTarget);
+    const now = Date.now();
+    const environmentId = await ctx.db.insert("environments", {
+      projectId: args.projectId,
+      name: args.name,
+      kind: args.kind,
+      isPrBranchTarget: args.isPrBranchTarget,
+      dokployTarget: args.dokployTarget,
+      dokployProjectId: args.dokployProjectId,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await ctx.runMutation(internal.stampas.internal.batchRunsEnqueue, {
+      projectId: args.projectId,
+      kind: "provision",
+      params: { environmentId },
+      requestedBy: args.requestedBy,
+      requestedFrom: "cc",
+    });
+    return environmentId;
   },
 });
 

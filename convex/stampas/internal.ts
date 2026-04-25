@@ -30,6 +30,7 @@ const kindValidator = v.union(
   v.literal("unpack"),
   v.literal("deploy"),
   v.literal("rebuild"),
+  v.literal("provision"),
 );
 
 type Kind = Infer<typeof kindValidator>;
@@ -42,6 +43,7 @@ const KIND_LABELS: Record<Kind, string> = {
   unpack: "Unpack",
   deploy: "Deploy",
   rebuild: "Rebuild",
+  provision: "Provision",
 };
 
 const paramsValidator = v.object({
@@ -106,6 +108,23 @@ export const environmentsRecordDeploy = internalMutation({
       lastDeployStatus: status,
       updatedAt: Date.now(),
     });
+    return null;
+  },
+});
+
+export const environmentsRecordProvision = internalMutation({
+  args: {
+    id: v.id("environments"),
+    dokployProjectId: v.optional(v.string()),
+    dokployEnvironmentId: v.optional(v.string()),
+    dokployPostgresServiceId: v.optional(v.string()),
+    dokployConvexServiceId: v.optional(v.string()),
+    convexUrl: v.optional(v.string()),
+    appUrl: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, { id, ...patch }) => {
+    await ctx.db.patch(id, { ...patch, updatedAt: Date.now() });
     return null;
   },
 });

@@ -187,3 +187,9 @@ export const environmentsRecordDeploy = route(
   internal.stampas.internal.environmentsRecordDeploy,
   () => ({ ok: true }),
 );
+
+export const environmentsRecordProvision = route(
+  "mutation",
+  internal.stampas.internal.environmentsRecordProvision,
+  () => ({ ok: true }),
+);

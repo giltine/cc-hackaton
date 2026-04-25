@@ -73,6 +73,7 @@ export default defineSchema({
       v.literal("unpack"),
       v.literal("deploy"),
       v.literal("rebuild"),
+      v.literal("provision"),
     ),
     params: v.object({
       issues: v.optional(v.array(v.number())),
