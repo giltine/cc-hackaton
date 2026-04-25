@@ -345,15 +345,15 @@ function EnqueueButton({
       onClick={onClick}
       disabled={inFlight}
       aria-label={inFlight ? inFlightLabel : label}
+      className="relative"
     >
-      {inFlight ? (
+      <span className={inFlight ? "invisible" : undefined}>{label}</span>
+      {inFlight && (
         <HugeiconsIcon
           icon={Loading03Icon}
-          className="animate-spin"
+          className="animate-spin absolute inset-0 m-auto"
           aria-hidden="true"
         />
-      ) : (
-        label
       )}
     </Button>
   );
