@@ -44,8 +44,9 @@ const assertNoDuplicateProductionEnv = async (
   if (kind !== "production") return;
   const existing = await ctx.db
     .query("environments")
-    .withIndex("by_project", (q) => q.eq("projectId", projectId))
-    .filter((q) => q.eq(q.field("kind"), kind))
+    .withIndex("by_project_kind", (q) =>
+      q.eq("projectId", projectId).eq("kind", kind),
+    )
     .first();
   if (existing) {
     throw new ConvexError({
