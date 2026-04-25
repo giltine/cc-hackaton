@@ -37,6 +37,7 @@ import {
   EnvironmentForm,
   type EnvironmentFormInitialValues,
 } from "./EnvironmentForm";
+import { ProvisionEnvironmentForm } from "./ProvisionEnvironmentForm";
 
 type Props = {
   projectId: Id<"projects">;
@@ -65,6 +66,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
   const [editingId, setEditingId] = useState<Id<"environments"> | null>(null);
   const [pendingDeleteId, setPendingDeleteId] =
     useState<Id<"environments"> | null>(null);
+  const [provisionOpen, setProvisionOpen] = useState(false);
 
   // Reset edit state when dialog closes.
   const [prevOpen, setPrevOpen] = useState(open);
@@ -73,6 +75,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
     if (!open) {
       setEditingId(null);
       setPendingDeleteId(null);
+      setProvisionOpen(false);
     }
   }
 
@@ -178,14 +181,41 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
                 onDoneAction={() => setEditingId(null)}
               />
             ) : (
-              <EnvironmentForm
-                key="add"
-                projectId={projectId}
-                mode="add"
-                onDoneAction={() => onOpenChange(false)}
-              />
+              <>
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setProvisionOpen(true)}
+                  >
+                    {projectCard("provisionEnvironment")}
+                  </Button>
+                </div>
+                <EnvironmentForm
+                  key="add"
+                  projectId={projectId}
+                  mode="add"
+                  onDoneAction={() => onOpenChange(false)}
+                />
+              </>
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={provisionOpen} onOpenChange={setProvisionOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{projectCard("provisionFormTitle")}</DialogTitle>
+            <DialogDescription>
+              {projectCard("provisionEnvironment")}
+            </DialogDescription>
+          </DialogHeader>
+          <ProvisionEnvironmentForm
+            projectId={projectId}
+            onDoneAction={() => setProvisionOpen(false)}
+          />
         </DialogContent>
       </Dialog>
 
