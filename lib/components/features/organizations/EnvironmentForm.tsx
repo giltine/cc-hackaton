@@ -90,6 +90,13 @@ export function EnvironmentForm({
               "{name}",
               str(data.name),
             );
+          case "PROJECT_NOT_FOUND":
+            return projectCard("envErrorProjectNotFound");
+          case "ENVIRONMENT_KIND_ALREADY_EXISTS":
+            return projectCard("envErrorKindAlreadyExists").replace(
+              "{kind}",
+              str(data.kind),
+            );
           case "DOKPLOY_PARSE_ERROR":
             return projectCard("envErrorDokployParse").replace(
               "{path}",

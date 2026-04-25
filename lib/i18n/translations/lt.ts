@@ -198,6 +198,9 @@ export const lt = {
     envLoadingEnvironments: "Kraunamos aplinkos…",
     envNoEnvironments: "Aplinkų dar nėra",
     envErrorUnknownTarget: "Nežinomas Dokploy serveris: {name}",
+    envErrorProjectNotFound: "Projektas nerastas",
+    envErrorKindAlreadyExists:
+      "Šiame projekte „{kind}“ tipo aplinka jau egzistuoja",
     envErrorDokployParse: "Dokploy {path}: netinkamas JSON atsakymas",
     envErrorDokployBadResponse: "Dokploy {path}: netikėta atsakymo forma",
     envErrorDokployApi: "Dokploy {path}: HTTP {statusCode}",
