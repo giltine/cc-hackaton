@@ -66,6 +66,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
   const [editingId, setEditingId] = useState<Id<"environments"> | null>(null);
   const [pendingDeleteId, setPendingDeleteId] =
     useState<Id<"environments"> | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const [provisionOpen, setProvisionOpen] = useState(false);
 
   // Reset edit state when dialog closes.
@@ -75,6 +76,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
     if (!open) {
       setEditingId(null);
       setPendingDeleteId(null);
+      setAddOpen(false);
       setProvisionOpen(false);
     }
   }
@@ -104,21 +106,12 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
     toast.success(projectCard("envDeleteSuccess"));
   };
 
-  const dialogTitle = editingEnv
-    ? projectCard("envEditMode")
-    : projectCard("environmentsDialogTitle");
-
-  const dialogDescription = editingEnv
-    ? editingEnv.name
-    : projectCard("envAddMode");
-
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{dialogTitle}</DialogTitle>
-            <DialogDescription>{dialogDescription}</DialogDescription>
+            <DialogTitle>{projectCard("environmentsDialogTitle")}</DialogTitle>
           </DialogHeader>
 
           <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto">
@@ -154,7 +147,6 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
                     variant="outline"
                     onClick={() => setEditingId(env._id)}
                     aria-label={projectCard("edit")}
-                    disabled={editingId !== null}
                   >
                     <HugeiconsIcon icon={Edit02Icon} aria-hidden="true" />
                   </Button>
@@ -163,7 +155,6 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
                     variant="outline"
                     onClick={() => setPendingDeleteId(env._id)}
                     aria-label={projectCard("envDelete")}
-                    disabled={editingId !== null}
                   >
                     <HugeiconsIcon icon={Delete02Icon} aria-hidden="true" />
                   </Button>
@@ -171,36 +162,65 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
               ))}
             </div>
 
-            {editingEnv ? (
-              <EnvironmentForm
-                key={editingEnv._id}
-                projectId={projectId}
-                mode="edit"
-                environmentId={editingEnv._id}
-                initialValues={toInitialValues(editingEnv)}
-                onDoneAction={() => setEditingId(null)}
-              />
-            ) : (
-              <>
-                <div className="flex justify-end">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setProvisionOpen(true)}
-                  >
-                    {projectCard("provisionEnvironment")}
-                  </Button>
-                </div>
-                <EnvironmentForm
-                  key="add"
-                  projectId={projectId}
-                  mode="add"
-                  onDoneAction={() => onOpenChange(false)}
-                />
-              </>
-            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setAddOpen(true)}
+              >
+                {common("add")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setProvisionOpen(true)}
+              >
+                {projectCard("provision")}
+              </Button>
+            </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={addOpen || editingId !== null}
+        onOpenChange={(next) => {
+          if (!next) {
+            setAddOpen(false);
+            setEditingId(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {editingEnv
+                ? projectCard("envEditMode")
+                : projectCard("envAddMode")}
+            </DialogTitle>
+            {editingEnv && (
+              <DialogDescription>{editingEnv.name}</DialogDescription>
+            )}
+          </DialogHeader>
+          {editingEnv ? (
+            <EnvironmentForm
+              key={editingEnv._id}
+              projectId={projectId}
+              mode="edit"
+              environmentId={editingEnv._id}
+              initialValues={toInitialValues(editingEnv)}
+              onDoneAction={() => setEditingId(null)}
+            />
+          ) : (
+            <EnvironmentForm
+              key="add"
+              projectId={projectId}
+              mode="add"
+              onDoneAction={() => setAddOpen(false)}
+            />
+          )}
         </DialogContent>
       </Dialog>
 

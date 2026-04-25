@@ -162,6 +162,7 @@ export const lt = {
     environmentsCount: "Aplinkos ({n})",
     environmentsDialogTitle: "Aplinkos",
     addEnvironment: "Pridėti aplinką",
+    provision: "Sukurti",
     provisionEnvironment: "Sukurti naują aplinką",
     provisionFormTitle: "Sukurti naują aplinką",
     pickOrCreateDokployProject: "Pasirinkite Dokploy projektą (arba sukurkite naują)",

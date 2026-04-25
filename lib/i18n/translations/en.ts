@@ -164,6 +164,7 @@ export const en: Translations = {
     environmentsCount: "Environments ({n})",
     environmentsDialogTitle: "Environments",
     addEnvironment: "Add environment",
+    provision: "Provision",
     provisionEnvironment: "Provision new environment",
     provisionFormTitle: "Provision new environment",
     pickOrCreateDokployProject: "Pick a Dokploy project (or create new)",
