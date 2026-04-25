@@ -66,7 +66,9 @@ export function ProjectCard({ project }: Props) {
               activeRun={activeRun}
               t={projectCard}
             />
-            <EnvironmentsButton projectId={project._id} t={projectCard} />
+            {project.hasDokploy === true && (
+              <EnvironmentsButton projectId={project._id} t={projectCard} />
+            )}
             {project.rebuildable === true && (
               <RebuildButton projectId={project._id} t={projectCard} />
             )}
