@@ -302,9 +302,7 @@ export function ProvisionEnvironmentForm({ projectId, onDoneAction }: Props) {
               </FieldLabel>
               <Select
                 value={field.value === "" ? CREATE_NEW : field.value}
-                onValueChange={(v) =>
-                  field.onChange(v === CREATE_NEW ? "" : v)
-                }
+                onValueChange={(v) => field.onChange(v === CREATE_NEW ? "" : v)}
                 disabled={!target || loadingDokployProjects}
               >
                 <SelectTrigger
@@ -355,10 +353,9 @@ export function ProvisionEnvironmentForm({ projectId, onDoneAction }: Props) {
               aria-hidden="true"
             />
           ) : null}
-          {projectCard("provisionEnvironment")}
+          {projectCard("provision")}
         </Button>
       </div>
     </form>
   );
 }
-

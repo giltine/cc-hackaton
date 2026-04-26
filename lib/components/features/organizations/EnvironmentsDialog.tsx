@@ -114,7 +114,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
             <DialogTitle>{projectCard("environmentsDialogTitle")}</DialogTitle>
           </DialogHeader>
 
-          <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto">
+          <div className="flex max-h-[70vh] flex-col gap-4">
             <div className="flex flex-col gap-2">
               {environments === undefined && (
                 <HugeiconsIcon
@@ -165,17 +165,15 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
             <div className="flex justify-end gap-2">
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={() => setAddOpen(true)}
+                className="font-display bg-(--bg-1)"
               >
                 {common("add")}
               </Button>
               <Button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={() => setProvisionOpen(true)}
+                className="font-display bg-(--bg-1)"
               >
                 {projectCard("provision")}
               </Button>
