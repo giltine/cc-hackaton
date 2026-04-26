@@ -343,8 +343,8 @@ export function ProvisionEnvironmentForm({ projectId, onDoneAction }: Props) {
         </Button>
         <Button
           type="submit"
+          variant="display"
           disabled={formState.isSubmitting || !currentUserId}
-          className="font-display bg-(--bg-1)"
         >
           {formState.isSubmitting ? (
             <HugeiconsIcon

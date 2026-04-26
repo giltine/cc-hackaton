@@ -49,11 +49,7 @@ export default function AdminError({
       <p className="text-sm text-muted-foreground">
         {errors("pleaseTryAgain")}
       </p>
-      <Button
-        onClick={reset}
-        variant="outline"
-        className="font-display bg-(--bg-1)"
-      >
+      <Button onClick={reset} variant="display">
         {errors("tryAgain")}
       </Button>
     </div>

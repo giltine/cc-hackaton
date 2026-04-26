@@ -177,14 +177,14 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
 
         <DialogFooter>
           <Button
-            variant="outline"
+            variant="display"
             onClick={() => handleOpenChange(false)}
             disabled={submitting}
-            className="font-display bg-(--bg-1)"
           >
             {common("cancel")}
           </Button>
           <Button
+            variant="display"
             onClick={handleSubmit}
             disabled={
               !selectedRepo ||
@@ -192,7 +192,6 @@ export function AddProjectDialog({ org, open, onOpenChangeAction }: Props) {
               loading ||
               existingProjects === undefined
             }
-            className="font-display bg-(--bg-1)"
           >
             {submitting ? common("adding") : common("add")}
           </Button>

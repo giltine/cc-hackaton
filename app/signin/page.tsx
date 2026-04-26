@@ -30,7 +30,8 @@ export default function SignIn() {
 
         <CardContent className="space-y-4">
           <Button
-            className="w-full font-display bg-(--bg-1)"
+            variant="display"
+            className="w-full"
             onClick={handleSignIn}
           >
             <HugeiconsIcon

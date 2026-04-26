@@ -207,7 +207,7 @@ export function IssuesDialog({
             <Button
               onClick={() => void handleRun()}
               disabled={selectedOrder.length === 0 || submitting}
-              className="font-display bg-(--bg-1)"
+              variant="display"
             >
               {submitting ? (
                 <HugeiconsIcon

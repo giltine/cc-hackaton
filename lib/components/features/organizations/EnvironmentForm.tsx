@@ -633,11 +633,7 @@ export function EnvironmentForm({
             {common("cancel")}
           </Button>
         )}
-        <Button
-          type="submit"
-          disabled={!canSubmit}
-          className="font-display bg-(--bg-1)"
-        >
+        <Button type="submit" variant="display" disabled={!canSubmit}>
           {formState.isSubmitting ? (
             <HugeiconsIcon
               icon={Loading03Icon}

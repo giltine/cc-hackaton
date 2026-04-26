@@ -42,7 +42,7 @@ import { ProvisionEnvironmentForm } from "./ProvisionEnvironmentForm";
 type Props = {
   projectId: Id<"projects">;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onOpenChangeAction: (open: boolean) => void;
 };
 
 const toInitialValues = (
@@ -57,7 +57,11 @@ const toInitialValues = (
   dokployNextjsServiceId: env.dokployNextjsServiceId,
 });
 
-export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
+export function EnvironmentsDialog({
+  projectId,
+  open,
+  onOpenChangeAction,
+}: Props) {
   const { projectCard, common } = useTranslation();
 
   const environments = useQuery(api.environments.listByProject, { projectId });
@@ -92,7 +96,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
       : null;
 
   // AlertDialogAction closes the dialog on click, which fires
-  // onOpenChange(false) and clears pendingDeleteId — no manual reset
+  // onOpenChangeAction(false) and clears pendingDeleteId — no manual reset
   // needed here.
   const confirmDelete = async () => {
     if (!pendingDeleteEnv) return;
@@ -108,7 +112,7 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={onOpenChangeAction}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{projectCard("environmentsDialogTitle")}</DialogTitle>
@@ -165,15 +169,15 @@ export function EnvironmentsDialog({ projectId, open, onOpenChange }: Props) {
             <div className="flex justify-end gap-2">
               <Button
                 type="button"
+                variant="display"
                 onClick={() => setAddOpen(true)}
-                className="font-display bg-(--bg-1)"
               >
                 {common("add")}
               </Button>
               <Button
                 type="button"
+                variant="display"
                 onClick={() => setProvisionOpen(true)}
-                className="font-display bg-(--bg-1)"
               >
                 {projectCard("provision")}
               </Button>

@@ -183,7 +183,7 @@ function EnvironmentsButton({ projectId, t }: EnvironmentsButtonProps) {
       <EnvironmentsDialog
         projectId={projectId}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChangeAction={setOpen}
       />
     </>
   );

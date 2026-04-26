@@ -77,6 +77,10 @@ const buttonVariants = cva(
           "[--btn-shadow-rest:none]",
         ],
         success: ["text-ink border-2 border-ink bg-success", ...pressable("ink")],
+        display: [
+          "font-display text-ink border-2 border-ink bg-(--bg-1)",
+          ...pressable("ink"),
+        ],
       },
       size: {
         default: "pt-[10px] px-[20px] pb-[6px] text-[22px]",
