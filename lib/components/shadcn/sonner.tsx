@@ -61,6 +61,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "hsl(var(--popover-foreground))",
           "--normal-border": "hsl(var(--border))",
           "--border-radius": "var(--radius)",
+          fontFamily: "var(--font-mono)",
         } as React.CSSProperties
       }
       toastOptions={{
