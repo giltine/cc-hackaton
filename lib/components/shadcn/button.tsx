@@ -56,7 +56,10 @@ const buttonVariants = cva(
           "hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_var(--btn-shadow-color)]",
           "active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
         ],
-        destructive: ["text-blood border-2 border-blood", ...pressable("blood")],
+        destructive: [
+          "text-blood border-2 border-blood",
+          ...pressable("blood"),
+        ],
         ghost: [
           "text-ink border-0 shadow-none",
           "underline underline-offset-[4px]",
@@ -76,9 +79,12 @@ const buttonVariants = cva(
           "aria-expanded:bg-muted aria-expanded:text-foreground",
           "[--btn-shadow-rest:none]",
         ],
-        success: ["text-ink border-2 border-ink bg-success", ...pressable("ink")],
+        success: [
+          "text-ink border-2 border-ink bg-success",
+          ...pressable("ink"),
+        ],
         display: [
-          "font-display text-ink border-2 border-ink bg-(--bg-1)",
+          "font-display text-ink border-2 border-ink bg-popover",
           ...pressable("ink"),
         ],
       },

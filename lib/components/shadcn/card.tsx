@@ -13,7 +13,7 @@ function Card({
       data-size={size}
       className={cn(
         "group/card flex flex-col rounded-none",
-        "bg-(--bg-1) text-(--fg-1)",
+        "bg-card text-(--fg-1)",
         "border-2 border-(--border-2)",
         "shadow-hard-2",
         className,
