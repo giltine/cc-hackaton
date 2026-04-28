@@ -14,6 +14,7 @@ import {
 } from "../_generated/server";
 import { components, internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
+import { BATCH_RUN_IN_FLIGHT_STATES } from "../batchRuns";
 import { environmentValidator } from "../environments";
 import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 import { orgValidator } from "../orgs";
@@ -434,6 +435,96 @@ export const batchRunsComplete = internalMutation({
       args: rest,
       now,
     });
+
+    // Auto-deploy on `run`/`fix` success: query `environments.by_pr_target`
+    // directly (not `projects.hasDokploy`, which is a denormalized UI flag
+    // and can drift from the env table). Enqueue runs in the same
+    // transaction; on throw, stampas retries and hits the idempotency
+    // guard at the top of the handler.
+    if (
+      args.state === "completed" &&
+      (row.kind === "run" || row.kind === "fix") &&
+      args.branchName !== undefined &&
+      args.prNumber !== undefined
+    ) {
+      const prTargets = await ctx.db
+        .query("environments")
+        .withIndex("by_pr_target", (q) =>
+          q.eq("projectId", row.projectId).eq("isPrBranchTarget", true),
+        )
+        .collect();
+      // Schema has no uniqueness constraint on `isPrBranchTarget: true`, so if
+      // more than one env is flagged we can't pick a stable target — any edit
+      // to an old env row could silently flip auto-deploy to the wrong env.
+      // Refuse to enqueue and surface the misconfiguration instead.
+      if (prTargets.length > 1) {
+        console.warn(
+          `Auto-deploy skipped: ${prTargets.length} PR-branch-target environments found for ${slug} (pr=#${args.prNumber}); exactly one must be flagged. Candidates: ${prTargets.map((e) => e._id).join(", ")}`,
+        );
+      } else if (prTargets.length === 1) {
+        const target = prTargets[0];
+        // Index-fanout over `by_project_kind_state` to scan only in-flight
+        // rows; the env+branch match has no covered index so we filter
+        // in-memory. Same shape as the webhook path in
+        // convex/forgejoWebhooks/pullRequest.ts.
+        const candidates = (
+          await Promise.all(
+            BATCH_RUN_IN_FLIGHT_STATES.map((state) =>
+              ctx.db
+                .query("batchRuns")
+                .withIndex("by_project_kind_state", (q) =>
+                  q
+                    .eq("projectId", row.projectId)
+                    .eq("kind", "deploy")
+                    .eq("state", state),
+                )
+                .collect(),
+            ),
+          )
+        ).flat();
+        const inFlight = candidates.find(
+          (r) =>
+            r.params.environmentId === target._id &&
+            r.params.branch === args.branchName,
+        );
+        if (inFlight) {
+          console.log(
+            `Auto-deploy skipped: batchRun ${inFlight._id} already in-flight for env=${target._id} branch=${args.branchName}`,
+          );
+        } else {
+          await ctx.runMutation(internal.stampas.internal.batchRunsEnqueue, {
+            projectId: row.projectId,
+            kind: "deploy",
+            params: {
+              branch: args.branchName,
+              prNumber: args.prNumber,
+              environmentId: target._id,
+            },
+            requestedBy: "system",
+            requestedFrom: "cc-webhook",
+          });
+        }
+      }
+    }
+
+    // Auto-review on `run`/`fix` success: independent of the deploy branch
+    // above. Fires for every successful run/fix that produced a PR,
+    // regardless of dev-env config. Restricting to `run`/`fix` is the loop
+    // guard — without it, every auto-review completion would enqueue another
+    // review forever.
+    if (
+      args.state === "completed" &&
+      (row.kind === "run" || row.kind === "fix") &&
+      args.prNumber !== undefined
+    ) {
+      await ctx.runMutation(internal.stampas.internal.batchRunsEnqueue, {
+        projectId: row.projectId,
+        kind: "review",
+        params: { prNumber: args.prNumber },
+        requestedBy: "system",
+        requestedFrom: "cc-webhook",
+      });
+    }
     return null;
   },
 });
