@@ -436,6 +436,13 @@ export const batchRunsComplete = internalMutation({
       now,
     });
 
+    // Shared predicate for both auto-dispatch branches below. Restricting
+    // to `run`/`fix` is the loop guard — without it, every auto-review
+    // completion would enqueue another review forever.
+    const isSuccessfulRunOrFix =
+      args.state === "completed" &&
+      (row.kind === "run" || row.kind === "fix");
+
     // Auto-deploy on `run`/`fix` success: delegated to the shared
     // `enqueueDeployForPrTarget` helper, which queries
     // `environments.by_pr_target` directly (not `projects.hasDokploy`,
@@ -445,8 +452,7 @@ export const batchRunsComplete = internalMutation({
     // on throw, stampas retries and hits the idempotency guard at the
     // top of the handler.
     if (
-      args.state === "completed" &&
-      (row.kind === "run" || row.kind === "fix") &&
+      isSuccessfulRunOrFix &&
       args.branchName !== undefined &&
       args.prNumber !== undefined
     ) {
@@ -460,14 +466,8 @@ export const batchRunsComplete = internalMutation({
 
     // Auto-review on `run`/`fix` success: independent of the deploy branch
     // above. Fires for every successful run/fix that produced a PR,
-    // regardless of dev-env config. Restricting to `run`/`fix` is the loop
-    // guard — without it, every auto-review completion would enqueue another
-    // review forever.
-    if (
-      args.state === "completed" &&
-      (row.kind === "run" || row.kind === "fix") &&
-      args.prNumber !== undefined
-    ) {
+    // regardless of dev-env config.
+    if (isSuccessfulRunOrFix && args.prNumber !== undefined) {
       await ctx.runMutation(internal.stampas.internal.batchRunsEnqueue, {
         projectId: row.projectId,
         kind: "review",
