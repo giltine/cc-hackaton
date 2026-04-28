@@ -466,6 +466,25 @@ export const batchRunsComplete = internalMutation({
         });
       }
     }
+
+    // Auto-review on `run`/`fix` success: independent of the deploy branch
+    // above. Fires for every successful run/fix that produced a PR,
+    // regardless of dev-env config. Restricting to `run`/`fix` is the loop
+    // guard — without it, every auto-review completion would enqueue another
+    // review forever.
+    if (
+      args.state === "completed" &&
+      (row.kind === "run" || row.kind === "fix") &&
+      args.prNumber !== undefined
+    ) {
+      await ctx.runMutation(internal.stampas.internal.batchRunsEnqueue, {
+        projectId: row.projectId,
+        kind: "review",
+        params: { prNumber: args.prNumber },
+        requestedBy: "system",
+        requestedFrom: "cc-webhook",
+      });
+    }
     return null;
   },
 });
