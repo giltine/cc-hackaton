@@ -10,14 +10,12 @@
  */
 
 import { v } from "convex/values";
-import { internal } from "../_generated/api";
 import {
   internalMutation,
   type MutationCtx,
 } from "../_generated/server";
 import type { Doc } from "../_generated/dataModel";
-import { getAutoDeployUserId } from "../_constants";
-import { BATCH_RUN_IN_FLIGHT_STATES } from "../batchRuns";
+import { enqueueDeployForPrTarget } from "../autoDeploy";
 import { isOrg } from "../orgs";
 
 // Actions for which the PR should exist in our mirror. Anything not here
@@ -160,11 +158,11 @@ function isRepoPayload(x: unknown): x is RepoPayload {
 }
 
 /**
- * Enqueue a `deploy` batchRun for the project's PR-branch-target
- * environment if one is configured and no equivalent deploy is already
- * in-flight. Silently no-ops on missing config or duplicate; never throws
- * for a routine "skip" condition (the PR-row upsert above must not be
- * undone by an auto-deploy bail).
+ * Validate the PR's source branch and delegate to the shared
+ * `enqueueDeployForPrTarget` helper. The helper handles env lookup,
+ * multi-target guard, in-flight dedupe, `requestedBy` resolution, and
+ * the actual enqueue — all skip conditions are silent so the surrounding
+ * `pullRequests` upsert isn't rolled back.
  */
 async function maybeEnqueueAutoDeploy(
   ctx: MutationCtx,
@@ -185,88 +183,10 @@ async function maybeEnqueueAutoDeploy(
     return;
   }
 
-  // Treat a missing/reverted seed as a routine skip so the PR-row upsert
-  // above isn't rolled back with the mutation.
-  let requestedBy: string;
-  try {
-    requestedBy = getAutoDeployUserId();
-  } catch (error) {
-    console.warn(
-      `Auto-deploy skipped: AUTO_DEPLOY_USER_ID unavailable for ${org}/${repoName} (pr=#${pr.number}): ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return;
-  }
-
-  const prTargets = await ctx.db
-    .query("environments")
-    .withIndex("by_pr_target", (q) =>
-      q.eq("projectId", project._id).eq("isPrBranchTarget", true),
-    )
-    .collect();
-
-  if (prTargets.length === 0) {
-    console.log(
-      `Auto-deploy skipped: no PR-branch-target environment for ${org}/${repoName} (pr=#${pr.number} branch=${branch})`,
-    );
-    return;
-  }
-  // Schema has no uniqueness constraint on `isPrBranchTarget: true`, so if
-  // more than one env is flagged we can't pick a stable target — any edit
-  // to an old env row could silently flip auto-deploy to the wrong env.
-  // Refuse to enqueue and surface the misconfiguration instead.
-  if (prTargets.length > 1) {
-    console.warn(
-      `Auto-deploy skipped: ${prTargets.length} PR-branch-target environments found for ${org}/${repoName} (pr=#${pr.number}); exactly one must be flagged. Candidates: ${prTargets.map((e) => e._id).join(", ")}`,
-    );
-    return;
-  }
-  const target = prTargets[0];
-
-  // Index-fanout over `by_project_kind_state` to scan only in-flight rows;
-  // the env+branch match has no covered index so we filter in-memory. Same
-  // shape as `findMostRecentByProjectKindStates` in convex/batchRuns.ts.
-  const candidates = (
-    await Promise.all(
-      BATCH_RUN_IN_FLIGHT_STATES.map((state) =>
-        ctx.db
-          .query("batchRuns")
-          .withIndex("by_project_kind_state", (q) =>
-            q
-              .eq("projectId", project._id)
-              .eq("kind", "deploy")
-              .eq("state", state),
-          )
-          .collect(),
-      ),
-    )
-  ).flat();
-  const inFlight = candidates.find(
-    (r) =>
-      r.params.environmentId === target._id && r.params.branch === branch,
-  );
-  if (inFlight) {
-    console.log(
-      `Auto-deploy skipped: batchRun ${inFlight._id} already in-flight for env=${target._id} branch=${branch}`,
-    );
-    return;
-  }
-
-  const batchRunId = await ctx.db.insert("batchRuns", {
+  await enqueueDeployForPrTarget(ctx, {
     projectId: project._id,
-    kind: "deploy",
-    state: "pending",
-    requestedFrom: "cc-webhook",
-    requestedBy,
-    params: {
-      branch,
-      environmentId: target._id,
-    },
+    branch,
     prNumber: pr.number,
-    branchName: branch,
-    createdAt: Date.now(),
+    slug: `${org}/${repoName}`,
   });
-  await ctx.scheduler.runAfter(0, internal.stampas.webhook.kick, {});
-  console.log(
-    `Auto-deploy enqueued: batchRun=${batchRunId} project=${org}/${repoName} pr=#${pr.number} branch=${branch} env=${target._id} target=${target.dokployTarget}`,
-  );
 }
