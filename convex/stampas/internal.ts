@@ -436,23 +436,23 @@ export const batchRunsComplete = internalMutation({
       now,
     });
 
-    // Shared predicate for both auto-dispatch branches below. Restricting
-    // to `run`/`fix` is the loop guard — without it, every auto-review
+    // Predicate for the auto-review branch below. Restricting to
+    // `run`/`fix` is the loop guard — without it, every auto-review
     // completion would enqueue another review forever.
     const isSuccessfulRunOrFix =
       args.state === "completed" &&
       (row.kind === "run" || row.kind === "fix");
 
-    // Auto-deploy on `run`/`fix` success: delegated to the shared
-    // `enqueueDeployForPrTarget` helper, which queries
-    // `environments.by_pr_target` directly (not `projects.hasDokploy`,
-    // which is a denormalized UI flag that can drift from the env
-    // table), applies the multi-target guard, dedupes against in-flight
-    // deploys, and enqueues. The enqueue runs in the same transaction;
-    // on throw, stampas retries and hits the idempotency guard at the
-    // top of the handler.
+    // Auto-deploy on initial `run` success only: Dokploy's git
+    // integration auto-deploys on every push to a branch once the app
+    // is associated with that branch (which happens during the initial
+    // `run`'s deploy). A `fix` push lands on the same PR branch, so
+    // Dokploy redeploys automatically — a cc-enqueued deploy here is
+    // redundant and currently fails because vairas reports a wrong
+    // `branchName` on fix runs (see giltine/vairas#153).
     if (
-      isSuccessfulRunOrFix &&
+      args.state === "completed" &&
+      row.kind === "run" &&
       args.branchName !== undefined &&
       args.prNumber !== undefined
     ) {
