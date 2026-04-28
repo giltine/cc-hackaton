@@ -434,6 +434,38 @@ export const batchRunsComplete = internalMutation({
       args: rest,
       now,
     });
+
+    // Auto-deploy on `run`/`fix` success: query `environments.by_pr_target`
+    // directly (not `projects.hasDokploy`, which is a denormalized UI flag
+    // and can drift from the env table). Enqueue runs in the same
+    // transaction; on throw, stampas retries and hits the idempotency
+    // guard at the top of the handler.
+    if (
+      args.state === "completed" &&
+      (row.kind === "run" || row.kind === "fix") &&
+      args.branchName !== undefined &&
+      args.prNumber !== undefined
+    ) {
+      const prTargetEnv = await ctx.db
+        .query("environments")
+        .withIndex("by_pr_target", (q) =>
+          q.eq("projectId", row.projectId).eq("isPrBranchTarget", true),
+        )
+        .first();
+      if (prTargetEnv !== null) {
+        await ctx.runMutation(internal.stampas.internal.batchRunsEnqueue, {
+          projectId: row.projectId,
+          kind: "deploy",
+          params: {
+            branch: args.branchName,
+            prNumber: args.prNumber,
+            environmentId: prTargetEnv._id,
+          },
+          requestedBy: "system",
+          requestedFrom: "cc-webhook",
+        });
+      }
+    }
     return null;
   },
 });
