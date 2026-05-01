@@ -11,6 +11,7 @@
 import type * as _constants from "../_constants.js";
 import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
+import type * as autoDeploy from "../autoDeploy.js";
 import type * as batchRuns from "../batchRuns.js";
 import type * as crons from "../crons.js";
 import type * as dokploy from "../dokploy.js";
@@ -45,6 +46,7 @@ declare const fullApi: ApiFromModules<{
   _constants: typeof _constants;
   auth: typeof auth;
   authOptions: typeof authOptions;
+  autoDeploy: typeof autoDeploy;
   batchRuns: typeof batchRuns;
   crons: typeof crons;
   dokploy: typeof dokploy;
