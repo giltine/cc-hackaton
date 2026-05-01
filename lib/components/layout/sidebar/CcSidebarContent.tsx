@@ -78,7 +78,7 @@ export function CcSidebarContent() {
                   <SidebarMenuButton
                     render={
                       <Link
-                        href={`/in/organizations/${org}`}
+                        href={`/in/projects/${org}`}
                         onClick={handleItemClick}
                       />
                     }

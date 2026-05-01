@@ -4,7 +4,8 @@
 
 import { v, type Infer } from "convex/values";
 
-export const ORGS = ["giltine", "kmn", "ardi", "zoo"] as const;
+// export const ORGS = ["giltine", "kmn", "ardi", "zoo"] as const;
+export const ORGS = ["giltine"] as const;
 
 export const orgValidator = v.union(
   v.literal("giltine"),
