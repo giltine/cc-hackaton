@@ -210,6 +210,7 @@ export const en: Translations = {
     envErrorGeneric: "Unexpected error",
   },
   projects: {
+    title: "Projects",
     notFound: "Project not found.",
     modules: "Modules",
     noModulesYet: "No modules yet.",

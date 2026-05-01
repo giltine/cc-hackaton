@@ -165,7 +165,8 @@ export const lt = {
     provision: "Sukurti",
     provisionEnvironment: "Sukurti naują aplinką",
     provisionFormTitle: "Sukurti naują aplinką",
-    pickOrCreateDokployProject: "Pasirinkite Dokploy projektą (arba sukurkite naują)",
+    pickOrCreateDokployProject:
+      "Pasirinkite Dokploy projektą (arba sukurkite naują)",
     createNewDokployProject: "Sukurti naują Dokploy projektą",
     envProvisionSuccess: "Aplinkos kūrimas įtrauktas į eilę",
     envProvisionError: "Nepavyko įtraukti aplinkos kūrimo į eilę",
@@ -208,6 +209,7 @@ export const lt = {
     envErrorGeneric: "Netikėta klaida",
   },
   projects: {
+    title: "Projektai",
     notFound: "Projektas nerastas.",
     modules: "Moduliai",
     noModulesYet: "Modulių dar nėra.",

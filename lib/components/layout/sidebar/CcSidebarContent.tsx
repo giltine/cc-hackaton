@@ -27,7 +27,7 @@ import {
 
 export function CcSidebarContent() {
   const { setOpenMobile } = useSidebar();
-  const { routes, auth, organizations } = useTranslation();
+  const { routes, auth, projects } = useTranslation();
 
   const idToken = useQuery(api.auth.getKeycloakIdToken);
 
@@ -69,7 +69,7 @@ export function CcSidebarContent() {
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel className="text-md text-olive-400 font-display select-none">
-            {organizations("title")}
+            {projects("title")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
