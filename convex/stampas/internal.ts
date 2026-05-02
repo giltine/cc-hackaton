@@ -690,10 +690,16 @@ export const chatsGetDispatch = internalQuery({
       id: Id<"messages">;
       text: string;
     };
+    chatTypeSlug: string;
   }> => {
     const chat = await ctx.db.get(chatId);
     if (!chat) {
       throw new Error(`Chat ${chatId} not found`);
+    }
+
+    const chatType = await ctx.db.get(chat.typeId);
+    if (!chatType) {
+      throw new Error(`Chat type ${chat.typeId} not found`);
     }
 
     // Fetch latest user message
@@ -733,6 +739,7 @@ export const chatsGetDispatch = internalQuery({
         id: latestMessage._id,
         text: textBlock.text,
       },
+      chatTypeSlug: chatType.slug,
     };
   },
 });
