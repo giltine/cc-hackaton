@@ -703,9 +703,13 @@ export const chatsGetDispatch = internalQuery({
       .order("desc")
       .take(1);
     
+    if (messages.length === 0) {
+      throw new Error(`No messages found for chat ${chatId}`);
+    }
+
     const latestMessage = messages[0];
-    if (!latestMessage || latestMessage.role !== "user") {
-      throw new Error(`No user message found for chat ${chatId}`);
+    if (latestMessage.role !== "user") {
+      throw new Error(`Latest message for chat ${chatId} is not a user message`);
     }
 
     // Extract text from content blocks
