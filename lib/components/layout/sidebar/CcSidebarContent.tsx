@@ -5,6 +5,7 @@ import {
   Home02Icon,
   Folder01Icon,
 } from "@hugeicons/core-free-icons";
+import { MessageSquare } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -62,6 +63,15 @@ export function CcSidebarContent() {
                 >
                   <HugeiconsIcon icon={Home02Icon} strokeWidth={2} size={22} />
                   <span>{routes("home")}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={<Link href="/in/chats" onClick={handleItemClick} />}
+                  className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-2xl capitalize"
+                >
+                  <MessageSquare strokeWidth={2} size={22} />
+                  <span>Chats</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
