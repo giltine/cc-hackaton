@@ -10,11 +10,11 @@ type Props = {
 
 export default async function ChatDetailPage({ params }: Props) {
   const { id } = await params;
-  
+
   // Validate the ID format
-  if (!id.startsWith("j")) {
-    notFound();
-  }
+  // if (!id.startsWith("j")) {
+  //   notFound();
+  // }
 
   const chatId = id as Id<"chats">;
 
