@@ -14,6 +14,7 @@ import type * as authOptions from "../authOptions.js";
 import type * as autoDeploy from "../autoDeploy.js";
 import type * as batchRuns from "../batchRuns.js";
 import type * as chats_docs from "../chats/docs.js";
+import type * as chats_messages from "../chats/messages.js";
 import type * as chats_mutations from "../chats/mutations.js";
 import type * as chats_queries from "../chats/queries.js";
 import type * as chats_seed from "../chats/seed.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   autoDeploy: typeof autoDeploy;
   batchRuns: typeof batchRuns;
   "chats/docs": typeof chats_docs;
+  "chats/messages": typeof chats_messages;
   "chats/mutations": typeof chats_mutations;
   "chats/queries": typeof chats_queries;
   "chats/seed": typeof chats_seed;

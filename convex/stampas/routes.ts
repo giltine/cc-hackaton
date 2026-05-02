@@ -193,3 +193,43 @@ export const environmentsRecordProvision = route(
   internal.stampas.internal.environmentsRecordProvision,
   () => ({ ok: true }),
 );
+
+
+
+export const chatsGetDispatch = httpAction(async (ctx, req) => {
+  const unauth = withStampasAuth(req);
+  if (unauth) return unauth;
+
+  const url = new URL(req.url);
+  const chatId = url.searchParams.get("chatId");
+  if (!chatId) {
+    return jsonResponse(
+      { error: "validation", details: "chatId query parameter required" },
+      400,
+    );
+  }
+
+  try {
+    const result = await ctx.runQuery(internal.stampas.internal.chatsGetDispatch, {
+      chatId: chatId as any,
+    });
+    return jsonResponse(result);
+  } catch (err) {
+    if (isValidatorError(err)) {
+      return jsonResponse(
+        { error: "validation", details: errorMessage(err) },
+        400,
+      );
+    }
+    return jsonResponse(
+      { error: "internal", message: errorMessage(err) },
+      500,
+    );
+  }
+});
+
+export const chatsPostAssistantMessage = route(
+  "mutation",
+  internal.stampas.internal.chatsPostAssistantMessage,
+  (messageId) => ({ messageId }),
+);
