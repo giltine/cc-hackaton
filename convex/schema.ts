@@ -69,6 +69,31 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_chat", ["chatId", "createdAt"]),
 
+  batchProposals: defineTable({
+    chatId: v.id("chats"),
+    messageId: v.id("messages"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("approved"),
+      v.literal("rejected"),
+      v.literal("spawned"),
+    ),
+    // batchRun shape mirrors batchRuns
+    kind: v.string(),
+    org: v.string(),
+    repo: v.string(),
+    issues: v.optional(v.array(v.number())),
+    prNumber: v.optional(v.number()),
+    runner: v.string(),
+    // human-readable summary for the card
+    title: v.optional(v.string()),
+    rationale: v.optional(v.string()),
+    // set when status flips to "spawned"
+    batchRunId: v.optional(v.id("batchRuns")),
+  })
+    .index("by_message", ["messageId"])
+    .index("by_chat", ["chatId"]),
+
   injectedDocs: defineTable({
     repoSlug: v.string(),
     path: v.string(),
