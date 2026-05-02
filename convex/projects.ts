@@ -43,6 +43,9 @@ export const list = query({
   args: {},
   returns: v.array(projectValidator),
   handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Unauthorized");
+    
     const projects = await ctx.db.query("projects").collect();
     return projects.sort((a, b) => a.displayName.localeCompare(b.displayName));
   },
