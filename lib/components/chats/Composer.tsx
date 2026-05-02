@@ -8,7 +8,8 @@ import type { FunctionReturnType } from "convex/server";
 import { Button } from "@/lib/components/shadcn/button";
 import { Textarea } from "@/lib/components/shadcn/textarea";
 import { toast } from "sonner";
-import { Send } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { SentIcon } from "@hugeicons/core-free-icons";
 
 type Message = FunctionReturnType<typeof api.chats.messages.byChat>[number];
 
@@ -91,7 +92,7 @@ export function Composer({ chatId, messages }: Props) {
             size="icon"
             className="shrink-0"
           >
-            <Send size={18} />
+            <HugeiconsIcon icon={SentIcon} size={18} />
           </Button>
         </div>
       </div>

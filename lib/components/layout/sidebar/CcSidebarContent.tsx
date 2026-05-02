@@ -4,8 +4,8 @@ import {
   LogoutCircle01Icon,
   Home02Icon,
   Folder01Icon,
+  BubbleChatIcon,
 } from "@hugeicons/core-free-icons";
-import { MessageSquare } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -70,7 +70,7 @@ export function CcSidebarContent() {
                   render={<Link href="/in/chats" onClick={handleItemClick} />}
                   className="cursor-default flex justify-start items-center gap-2 px-4 tracking-wider text-2xl capitalize"
                 >
-                  <MessageSquare strokeWidth={2} size={22} />
+                  <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={2} size={22} />
                   <span>Chats</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>

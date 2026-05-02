@@ -6,7 +6,8 @@ import { Button } from "@/lib/components/shadcn/button";
 import { Card } from "@/lib/components/shadcn/card";
 import { Skeleton } from "@/lib/components/shadcn/skeleton";
 import { Badge } from "@/lib/components/shadcn/badge";
-import { Plus } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { NewChatDialog } from "./NewChatDialog";
 import { formatDistanceToNow } from "date-fns";
@@ -31,7 +32,7 @@ export function ChatList() {
           </p>
         </div>
         <Button size="lg" onClick={() => setIsDialogOpen(true)}>
-          <Plus className="mr-2 h-5 w-5" />
+          <HugeiconsIcon icon={PlusSignIcon} />
           New Chat
         </Button>
         <NewChatDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
@@ -44,7 +45,7 @@ export function ChatList() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold">Chats</h1>
         <Button onClick={() => setIsDialogOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <HugeiconsIcon icon={PlusSignIcon} />
           New Chat
         </Button>
       </div>

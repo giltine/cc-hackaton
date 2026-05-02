@@ -7,8 +7,7 @@ import { Badge } from "@/lib/components/shadcn/badge";
 import { Card } from "@/lib/components/shadcn/card";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Loading03Icon } from "@hugeicons/core-free-icons";
-import { ExternalLink } from "lucide-react";
+import { Loading03Icon, LinkSquare02Icon } from "@hugeicons/core-free-icons";
 
 type Props = {
   batchRunId: Id<"batchRuns">;
@@ -88,7 +87,7 @@ export function SpawnedBatchRunCard({ batchRunId }: Props) {
           className="inline-flex items-center gap-1 text-primary hover:underline"
         >
           View PR #{prNumber}
-          <ExternalLink size={14} />
+          <HugeiconsIcon icon={LinkSquare02Icon} size={14} />
         </a>
       )}
 

@@ -21,7 +21,12 @@ import {
   SelectValue,
 } from "@/lib/components/shadcn/select";
 import { Label } from "@/lib/components/shadcn/label";
-import { Lightbulb, MessageCircle, ArrowLeft } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  BulbIcon,
+  BubbleChatIcon,
+  ArrowLeft01Icon,
+} from "@hugeicons/core-free-icons";
 import type { Id } from "@/convex/_generated/dataModel";
 
 type Step = "type" | "confirm";
@@ -98,7 +103,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
                 <div className="text-center text-muted-foreground">Loading...</div>
               ) : (
                 chatTypes.map((chatType) => {
-                  const Icon = chatType.slug === "planning" ? Lightbulb : MessageCircle;
+                  const icon = chatType.slug === "planning" ? BulbIcon : BubbleChatIcon;
                   return (
                     <Card
                       key={chatType._id}
@@ -106,7 +111,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
                       onClick={() => handleTypeSelect(chatType.slug as "planning" | "general")}
                     >
                       <div className="flex items-start gap-3">
-                        <Icon className="h-6 w-6 mt-1 shrink-0" />
+                        <HugeiconsIcon icon={icon} size={24} className="mt-1 shrink-0" />
                         <div className="flex-1">
                           <h3 className="font-semibold mb-1">{chatType.label}</h3>
                           <p className="text-sm text-muted-foreground">
@@ -158,7 +163,7 @@ export function NewChatDialog({ open, onOpenChange }: NewChatDialogProps) {
             </div>
             <div className="flex justify-between">
               <Button variant="outline" onClick={handleBack}>
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <HugeiconsIcon icon={ArrowLeft01Icon} />
                 Back
               </Button>
               <Button onClick={handleCreate}>Start Chat</Button>
