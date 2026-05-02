@@ -385,6 +385,16 @@ type PrKind = (typeof PR_KINDS)[number];
  * enough that this scan is cheap, and it also correctly matches rows written
  * through any future code path that forgets to mirror the field.
  */
+export const byId = query({
+  args: { id: v.id("batchRuns") },
+  handler: async (ctx, { id }) => {
+    const run = await ctx.db.get(id);
+    if (!run) return null;
+    const project = await ctx.db.get(run.projectId);
+    return { ...run, project };
+  },
+});
+
 export const latestByProjectPrAllKinds = query({
   args: {
     projectId: v.id("projects"),

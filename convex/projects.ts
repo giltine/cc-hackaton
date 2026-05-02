@@ -36,6 +36,22 @@ export const getByOrgRepo = query({
 });
 
 /**
+ * List all projects across all orgs, sorted by displayName.
+ * Used by the chat creation dialog to select a project.
+ */
+export const list = query({
+  args: {},
+  returns: v.array(projectValidator),
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new Error("Unauthorized");
+    
+    const projects = await ctx.db.query("projects").collect();
+    return projects.sort((a, b) => a.displayName.localeCompare(b.displayName));
+  },
+});
+
+/**
  * List all projects registered under a Forgejo org, sorted by displayName.
  * Used by the Organizations sidebar and org page to render known repos.
  */
