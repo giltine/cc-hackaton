@@ -1,4 +1,4 @@
-import { ChatList } from "@/lib/components/chats/ChatList";
+import { ChatList } from "@/lib/components";
 
 export default function ChatsPage() {
   return (
