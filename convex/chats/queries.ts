@@ -13,19 +13,27 @@ export const byId = query({
 });
 
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    limit: v.optional(v.number()),
+    cursor: v.optional(v.string()),
+  },
+  handler: async (ctx, { limit = 50, cursor }) => {
+    // Implement cursor-based pagination
     const chats = await ctx.db
       .query("chats")
       .withIndex("by_state_lastMessage", (q) => q.eq("state", "active"))
       .order("desc")
-      .take(100);
-    // Join chatType + project for rendering
-    return await Promise.all(chats.map(async (chat) => ({
-      ...chat,
-      chatType: await ctx.db.get(chat.typeId),
-      project: chat.projectId ? await ctx.db.get(chat.projectId) : null,
-    })));
+      .paginate({ numItems: limit, cursor: cursor ?? null });
+    
+    return {
+      page: await Promise.all(chats.page.map(async (chat) => ({
+        ...chat,
+        chatType: await ctx.db.get(chat.typeId),
+        project: chat.projectId ? await ctx.db.get(chat.projectId) : null,
+      }))),
+      continueCursor: chats.continueCursor,
+      isDone: chats.isDone,
+    };
   },
 });
 

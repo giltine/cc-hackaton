@@ -13,11 +13,13 @@ import { formatDistanceToNow } from "date-fns";
 
 export function ChatList() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const chats = useQuery(api.chats.queries.list);
+  const chatsResult = useQuery(api.chats.queries.list, {});
 
-  if (chats === undefined) {
+  if (chatsResult === undefined) {
     return <ChatListSkeleton />;
   }
+
+  const chats = chatsResult.page;
 
   if (chats.length === 0) {
     return (
