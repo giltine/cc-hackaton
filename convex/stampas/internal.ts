@@ -32,6 +32,7 @@ const kindValidator = v.union(
   v.literal("deploy"),
   v.literal("rebuild"),
   v.literal("provision"),
+  v.literal("chat_message"),
 );
 
 type Kind = Infer<typeof kindValidator>;
@@ -45,6 +46,7 @@ const KIND_LABELS: Record<Kind, string> = {
   deploy: "Deploy",
   rebuild: "Rebuild",
   provision: "Provision",
+  chat_message: "Chat Message",
 };
 
 const paramsValidator = v.object({
@@ -56,6 +58,8 @@ const paramsValidator = v.object({
   environmentId: v.optional(v.id("environments")),
   resume: v.optional(v.boolean()),
   discard: v.optional(v.boolean()),
+  chatId: v.optional(v.id("chats")),
+  messageId: v.optional(v.id("messages")),
 });
 
 const batchRunValidator = v.object({
@@ -64,6 +68,8 @@ const batchRunValidator = v.object({
   projectId: v.id("projects"),
   kind: kindValidator,
   params: paramsValidator,
+  runner: v.optional(v.union(v.literal("claude"), v.literal("bob"))),
+  spawnedFromChatId: v.optional(v.id("chats")),
   state: v.union(
     v.literal("pending"),
     v.literal("claimed"),

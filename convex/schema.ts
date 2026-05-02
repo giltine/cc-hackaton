@@ -5,6 +5,81 @@ import { orgValidator } from "./orgs";
 import { requestedFromValidator } from "./schemas/batchRuns";
 
 export default defineSchema({
+  chatTypes: defineTable({
+    slug: v.string(),
+    label: v.string(),
+    description: v.string(),
+    icon: v.optional(v.string()),
+    systemPromptTemplate: v.string(),
+    defaultDocs: v.array(
+      v.object({
+        repoSlug: v.string(),
+        path: v.string(),
+        label: v.optional(v.string()),
+      }),
+    ),
+    mcpServers: v.array(v.string()),
+    allowedTools: v.optional(v.array(v.string())),
+    initDialog: v.union(
+      v.literal("none"),
+      v.literal("issue_picker"),
+      v.literal("pr_picker"),
+    ),
+    canSpawnAgents: v.boolean(),
+    sortOrder: v.number(),
+  }).index("by_slug", ["slug"]),
+
+  chats: defineTable({
+    title: v.string(),
+    typeId: v.id("chatTypes"),
+    projectId: v.optional(v.id("projects")),
+    tags: v.array(v.string()),
+    contextParams: v.optional(v.any()),
+    state: v.union(v.literal("active"), v.literal("archived")),
+    // Agent session state. Saved after first turn, resumed via --resume on subsequent turns.
+    sessionId: v.optional(v.string()),
+    runner: v.optional(v.union(v.literal("claude"), v.literal("bob"))),
+    lastMessageAt: v.number(),
+    lastMessagePreview: v.optional(v.string()),
+    messageCount: v.number(),
+    createdAt: v.number(),
+    createdBy: v.optional(v.string()),
+  })
+    .index("by_lastMessage", ["lastMessageAt"])
+    .index("by_project_lastMessage", ["projectId", "lastMessageAt"])
+    .index("by_type_lastMessage", ["typeId", "lastMessageAt"])
+    .index("by_state_lastMessage", ["state", "lastMessageAt"]),
+
+  messages: defineTable({
+    chatId: v.id("chats"),
+    role: v.union(v.literal("user"), v.literal("assistant"), v.literal("system")),
+    // Anthropic-shaped content blocks (text, tool_use, tool_result).
+    content: v.array(v.any()),
+    // For assistant messages that called spawn_agent: the resulting batchRun.
+    spawnedBatchRunId: v.optional(v.id("batchRuns")),
+    inputTokens: v.optional(v.number()),
+    outputTokens: v.optional(v.number()),
+    status: v.union(
+      v.literal("ok"),
+      v.literal("running"),
+      v.literal("error"),
+      v.literal("cancelled"),
+    ),
+    errorMessage: v.optional(v.string()),
+    createdAt: v.number(),
+  }).index("by_chat", ["chatId", "createdAt"]),
+
+  injectedDocs: defineTable({
+    repoSlug: v.string(),
+    path: v.string(),
+    ref: v.string(),
+    content: v.string(),
+    contentHash: v.string(),
+    byteSize: v.number(),
+    fetchedAt: v.number(),
+    fetchError: v.optional(v.string()),
+  }).index("by_path", ["repoSlug", "path", "ref"]),
+
   projects: defineTable({
     org: orgValidator,
     repo: v.string(),
@@ -75,6 +150,7 @@ export default defineSchema({
       v.literal("deploy"),
       v.literal("rebuild"),
       v.literal("provision"),
+      v.literal("chat_message"),
     ),
     params: v.object({
       issues: v.optional(v.array(v.number())),
@@ -85,7 +161,11 @@ export default defineSchema({
       environmentId: v.optional(v.id("environments")),
       resume: v.optional(v.boolean()),
       discard: v.optional(v.boolean()),
+      chatId: v.optional(v.id("chats")),
+      messageId: v.optional(v.id("messages")),
     }),
+    runner: v.optional(v.union(v.literal("claude"), v.literal("bob"))),
+    spawnedFromChatId: v.optional(v.id("chats")),
     state: v.union(
       v.literal("pending"),
       v.literal("claimed"),

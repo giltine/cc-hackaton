@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as authOptions from "../authOptions.js";
 import type * as autoDeploy from "../autoDeploy.js";
 import type * as batchRuns from "../batchRuns.js";
+import type * as chats_seed from "../chats/seed.js";
 import type * as crons from "../crons.js";
 import type * as dokploy from "../dokploy.js";
 import type * as environments from "../environments.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   authOptions: typeof authOptions;
   autoDeploy: typeof autoDeploy;
   batchRuns: typeof batchRuns;
+  "chats/seed": typeof chats_seed;
   crons: typeof crons;
   dokploy: typeof dokploy;
   environments: typeof environments;
