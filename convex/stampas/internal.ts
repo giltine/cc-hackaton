@@ -670,3 +670,131 @@ export const notificationsBackfillReadAt = internalMutation({
     return { scanned: unread.length, patched };
   },
 });
+
+
+
+// ---------- chats ----------
+
+/**
+ * Fetch the assembled system prompt and latest user message for a chat.
+ * Used by stampas when claiming a `kind: "chat_message"` batchRun.
+ */
+export const chatsGetDispatch = internalQuery({
+  args: { chatId: v.id("chats") },
+  handler: async (ctx, { chatId }): Promise<{
+    chatId: Id<"chats">;
+    runner?: "claude" | "bob";
+    sessionId?: string;
+    systemPrompt: string;
+    userMessage: {
+      id: Id<"messages">;
+      text: string;
+    };
+  }> => {
+    const chat = await ctx.db.get(chatId);
+    if (!chat) {
+      throw new Error(`Chat ${chatId} not found`);
+    }
+
+    // Fetch latest user message
+    const messages = await ctx.db
+      .query("messages")
+      .withIndex("by_chat", (q) => q.eq("chatId", chatId))
+      .order("desc")
+      .take(1);
+    
+    if (messages.length === 0) {
+      throw new Error(`No messages found for chat ${chatId}`);
+    }
+
+    const latestMessage = messages[0];
+    if (latestMessage.role !== "user") {
+      throw new Error(`Latest message for chat ${chatId} is not a user message`);
+    }
+
+    // Extract text from content blocks
+    const textBlock = latestMessage.content.find((block: any) => block.type === "text");
+    if (!textBlock) {
+      throw new Error(`User message ${latestMessage._id} has no text content`);
+    }
+
+    // Assemble system prompt
+    const systemPrompt = await ctx.runQuery(
+      internal.chats.systemPrompt.assemble,
+      { chatId },
+    );
+
+    return {
+      chatId,
+      runner: chat.runner,
+      sessionId: chat.sessionId,
+      systemPrompt,
+      userMessage: {
+        id: latestMessage._id,
+        text: textBlock.text,
+      },
+    };
+  },
+});
+
+/**
+ * Insert an assistant message and update chat counters.
+ * Used by stampas to post the agent's response back to cc.
+ */
+export const chatsPostAssistantMessage = internalMutation({
+  args: {
+    chatId: v.id("chats"),
+    content: v.array(v.any()),
+    spawnedBatchRunId: v.optional(v.id("batchRuns")),
+    status: v.union(
+      v.literal("ok"),
+      v.literal("running"),
+      v.literal("error"),
+      v.literal("cancelled"),
+    ),
+    errorMessage: v.optional(v.string()),
+    sessionId: v.optional(v.string()),
+  },
+  returns: v.id("messages"),
+  handler: async (ctx, args) => {
+    const { chatId, content, spawnedBatchRunId, status, errorMessage, sessionId } = args;
+    
+    const chat = await ctx.db.get(chatId);
+    if (!chat) {
+      throw new Error(`Chat ${chatId} not found`);
+    }
+
+    // Insert assistant message
+    const messageId = await ctx.db.insert("messages", {
+      chatId,
+      role: "assistant",
+      content,
+      spawnedBatchRunId,
+      status,
+      errorMessage,
+      createdAt: Date.now(),
+    });
+
+    // Extract preview text from first text block
+    let preview = "";
+    const textBlock = content.find((block: any) => block.type === "text");
+    if (textBlock && textBlock.text) {
+      preview = textBlock.text.slice(0, 200);
+    }
+
+    // Update chat counters and sessionId
+    const patch: any = {
+      lastMessageAt: Date.now(),
+      messageCount: chat.messageCount + 1,
+    };
+    if (preview) {
+      patch.lastMessagePreview = preview;
+    }
+    if (sessionId && !chat.sessionId) {
+      patch.sessionId = sessionId;
+    }
+    await ctx.db.patch(chatId, patch);
+
+    return messageId;
+  },
+});

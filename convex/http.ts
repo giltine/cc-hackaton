@@ -46,6 +46,8 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
     "/api/stampas/environments/record-provision",
     stampas.environmentsRecordProvision,
   ],
+  ["/api/stampas/chats/dispatch", stampas.chatsGetDispatch],
+  ["/api/stampas/chats/assistant-message", stampas.chatsPostAssistantMessage],
 ];
 
 for (const [path, handler] of stampasRoutes) {
