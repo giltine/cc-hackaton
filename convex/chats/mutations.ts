@@ -1,6 +1,8 @@
 import { internalMutation, mutation } from "../_generated/server";
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
+import { authComponent } from "../auth";
+import { ConvexError } from "convex/values";
 
 export const upsertDoc = internalMutation({
   args: {
@@ -82,6 +84,11 @@ export const create = mutation({
     projectId: v.optional(v.id("projects")),
   },
   handler: async (ctx, { typeSlug, projectId }) => {
+    const user = await authComponent.safeGetAuthUser(ctx);
+    if (!user) {
+      throw new ConvexError({ code: "UNAUTHENTICATED" });
+    }
+
     const chatType = await ctx.db
       .query("chatTypes")
       .withIndex("by_slug", (q) => q.eq("slug", typeSlug))
@@ -98,6 +105,7 @@ export const create = mutation({
       messageCount: 0,
       lastMessageAt: Date.now(),
       createdAt: Date.now(),
+      createdBy: user._id as string,
     });
 
     // Fire-and-forget doc refresh
