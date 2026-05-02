@@ -1,6 +1,17 @@
 import { internalQuery, query } from "../_generated/server";
 import { v } from "convex/values";
 
+export const byId = query({
+  args: { id: v.id("chats") },
+  handler: async (ctx, { id }) => {
+    const chat = await ctx.db.get(id);
+    if (!chat) return null;
+    const chatType = await ctx.db.get(chat.typeId);
+    const project = chat.projectId ? await ctx.db.get(chat.projectId) : null;
+    return { ...chat, chatType, project };
+  },
+});
+
 export const list = query({
   args: {},
   handler: async (ctx) => {
