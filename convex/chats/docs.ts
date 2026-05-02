@@ -41,8 +41,8 @@ async function fetchForgejoFileContent(
 
   const body = (await res.json()) as any;
 
-  // Forgejo returns 200 OK with error payload for missing files
-  if (!Array.isArray(body) && body.message) {
+  // Check for error payload first (Forgejo returns 200 with error body for missing files)
+  if (body.message && !Array.isArray(body)) {
     const errorDetail = body.errors ? ` - ${body.errors.join(', ')}` : '';
     throw new Error(`Forgejo API error: ${body.message}${errorDetail}`);
   }
