@@ -17,6 +17,7 @@ import type * as chats_docs from "../chats/docs.js";
 import type * as chats_mutations from "../chats/mutations.js";
 import type * as chats_queries from "../chats/queries.js";
 import type * as chats_seed from "../chats/seed.js";
+import type * as chats_systemPrompt from "../chats/systemPrompt.js";
 import type * as crons from "../crons.js";
 import type * as dokploy from "../dokploy.js";
 import type * as environments from "../environments.js";
@@ -56,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   "chats/mutations": typeof chats_mutations;
   "chats/queries": typeof chats_queries;
   "chats/seed": typeof chats_seed;
+  "chats/systemPrompt": typeof chats_systemPrompt;
   crons: typeof crons;
   dokploy: typeof dokploy;
   environments: typeof environments;
