@@ -805,3 +805,49 @@ export const chatsPostAssistantMessage = internalMutation({
     return messageId;
   },
 });
+
+// ---------- batchProposals ----------
+
+export const batchProposalsCreate = internalMutation({
+  args: {
+    chatId: v.id("chats"),
+    messageId: v.id("messages"),
+    kind: v.union(v.literal("run"), v.literal("fix"), v.literal("review")),
+    org: v.string(),
+    repo: v.string(),
+    issues: v.optional(v.array(v.number())),
+    prNumber: v.optional(v.number()),
+    runner: v.string(),
+    title: v.optional(v.string()),
+    rationale: v.optional(v.string()),
+  },
+  returns: v.id("batchProposals"),
+  handler: async (ctx, args) => {
+    const { kind, org, repo, issues, prNumber } = args;
+
+    // Validation
+    if (!org || org.trim() === "") {
+      throw new Error("org must be non-empty");
+    }
+    if (!repo || repo.trim() === "") {
+      throw new Error("repo must be non-empty");
+    }
+    if (kind === "run") {
+      if (!issues || issues.length === 0) {
+        throw new Error("kind 'run' requires non-empty issues array");
+      }
+    }
+    if (kind === "fix" || kind === "review") {
+      if (prNumber === undefined) {
+        throw new Error(`kind '${kind}' requires prNumber`);
+      }
+    }
+
+    const proposalId = await ctx.db.insert("batchProposals", {
+      ...args,
+      status: "pending",
+    });
+
+    return proposalId;
+  },
+});

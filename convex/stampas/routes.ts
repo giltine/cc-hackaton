@@ -207,3 +207,9 @@ export const chatsPostAssistantMessage = route(
   internal.stampas.internal.chatsPostAssistantMessage,
   (messageId) => ({ messageId }),
 );
+
+export const batchProposalsCreate = route(
+  "mutation",
+  internal.stampas.internal.batchProposalsCreate,
+  (proposalId) => ({ proposalId }),
+);
