@@ -1,0 +1,76 @@
+import { internalMutation } from "../_generated/server";
+import { v } from "convex/values";
+
+export const upsertDoc = internalMutation({
+  args: {
+    repoSlug: v.string(),
+    path: v.string(),
+    ref: v.string(),
+    content: v.string(),
+    contentHash: v.string(),
+    byteSize: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("injectedDocs")
+      .withIndex("by_path", (q) =>
+        q.eq("repoSlug", args.repoSlug).eq("path", args.path).eq("ref", args.ref)
+      )
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        content: args.content,
+        contentHash: args.contentHash,
+        byteSize: args.byteSize,
+        fetchedAt: Date.now(),
+        fetchError: undefined,
+      });
+    } else {
+      await ctx.db.insert("injectedDocs", {
+        repoSlug: args.repoSlug,
+        path: args.path,
+        ref: args.ref,
+        content: args.content,
+        contentHash: args.contentHash,
+        byteSize: args.byteSize,
+        fetchedAt: Date.now(),
+      });
+    }
+  },
+});
+
+export const upsertError = internalMutation({
+  args: {
+    repoSlug: v.string(),
+    path: v.string(),
+    ref: v.string(),
+    error: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const existing = await ctx.db
+      .query("injectedDocs")
+      .withIndex("by_path", (q) =>
+        q.eq("repoSlug", args.repoSlug).eq("path", args.path).eq("ref", args.ref)
+      )
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        fetchedAt: Date.now(),
+        fetchError: args.error,
+      });
+    } else {
+      await ctx.db.insert("injectedDocs", {
+        repoSlug: args.repoSlug,
+        path: args.path,
+        ref: args.ref,
+        content: "",
+        contentHash: "",
+        byteSize: 0,
+        fetchedAt: Date.now(),
+        fetchError: args.error,
+      });
+    }
+  },
+});
