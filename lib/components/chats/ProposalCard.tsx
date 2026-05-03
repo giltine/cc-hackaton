@@ -7,9 +7,12 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { Badge } from "@/lib/components/shadcn/badge";
 import { Button } from "@/lib/components/shadcn/button";
 import { Card } from "@/lib/components/shadcn/card";
-import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Loading03Icon, CheckmarkCircle02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import {
+  Loading03Icon,
+  CheckmarkCircle02Icon,
+  Cancel01Icon,
+} from "@hugeicons/core-free-icons";
 import Link from "next/link";
 
 type Proposal = {
@@ -59,7 +62,8 @@ export function ProposalCard({ proposal }: Props) {
   };
 
   const isPending = proposal.status === "pending";
-  const isSpawned = proposal.status === "spawned" || proposal.status === "approved";
+  const isSpawned =
+    proposal.status === "spawned" || proposal.status === "approved";
   const isRejected = proposal.status === "rejected";
   const inFlight = isApproving || isRejecting;
 
@@ -75,7 +79,10 @@ export function ProposalCard({ proposal }: Props) {
     <Card className="p-4 space-y-3 border-l-4 border-l-primary/50">
       {/* Header line */}
       <div className="text-sm">
-        <span className="font-medium">Claude wants to spawn a </span>
+        <span className="font-medium">
+          <span className="capitalize">{proposal.runner}</span> wants to spawn
+          a{" "}
+        </span>
         <Badge variant="secondary" className="mx-1">
           {proposal.kind}
         </Badge>
@@ -83,10 +90,6 @@ export function ProposalCard({ proposal }: Props) {
           on {proposal.org}/{proposal.repo}
         </span>
         {contextStr && <span>{contextStr}</span>}
-        <span className="text-muted-foreground"> · runner: </span>
-        <Badge variant="outline" className="font-mono">
-          {proposal.runner}
-        </Badge>
       </div>
 
       {/* Optional title */}
@@ -141,7 +144,11 @@ export function ProposalCard({ proposal }: Props) {
       {/* Spawned state */}
       {isSpawned && proposal.batchRunId && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-green-600" />
+          <HugeiconsIcon
+            icon={CheckmarkCircle02Icon}
+            size={16}
+            className="text-green-600"
+          />
           <span>Spawned →</span>
           <Link
             href={`/in/projects/${proposal.org}?run=${proposal.batchRunId}`}
@@ -155,7 +162,11 @@ export function ProposalCard({ proposal }: Props) {
       {/* Rejected state */}
       {isRejected && (
         <div className="flex items-center gap-2 text-sm">
-          <HugeiconsIcon icon={Cancel01Icon} size={16} className="text-muted-foreground" />
+          <HugeiconsIcon
+            icon={Cancel01Icon}
+            size={16}
+            className="text-muted-foreground"
+          />
           <Badge variant="secondary" className="text-muted-foreground">
             Cancelled
           </Badge>

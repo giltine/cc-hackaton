@@ -21,7 +21,7 @@ type Props = {
   messages: Message[];
 };
 
-export function MessageList({ chatId, messages }: Props) {
+export function MessageList({ messages }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevMessageCountRef = useRef(messages.length);
 
@@ -84,18 +84,11 @@ function MessageBubble({ message }: { message: Message }) {
   }
 
   return (
-    <div
-      className={cn(
-        "flex",
-        isUser ? "justify-end" : "justify-start",
-      )}
-    >
+    <div className={cn("flex", isUser ? "justify-end" : "justify-start")}>
       <div
         className={cn(
           "max-w-[80%] rounded-lg px-4 py-3 space-y-3",
-          isUser
-            ? "bg-primary text-primary-foreground"
-            : "bg-muted",
+          isUser ? "bg-primary text-primary-foreground" : "bg-muted",
         )}
       >
         {message.content.map((block, idx) => (
@@ -131,9 +124,7 @@ function ContentBlock({
       <div
         className={cn(
           "prose prose-sm max-w-none",
-          isUser
-            ? "prose-invert"
-            : "prose-slate dark:prose-invert",
+          isUser ? "prose-invert" : "prose-slate dark:prose-invert",
         )}
       >
         <ReactMarkdown>{block.text}</ReactMarkdown>
@@ -147,12 +138,7 @@ function ContentBlock({
       (b) => b.type === "tool_result" && b.toolUseId === block.id,
     ) as Extract<ContentBlock, { type: "tool_result" }> | undefined;
 
-    return (
-      <ToolCallCard
-        toolUse={block}
-        toolResult={result}
-      />
-    );
+    return <ToolCallCard toolUse={block} toolResult={result} />;
   }
 
   // tool_result blocks are rendered inline with their tool_use, so skip them here
@@ -162,7 +148,6 @@ function ContentBlock({
 
   return null;
 }
-
 
 function MessageProposals({ messageId }: { messageId: Id<"messages"> }) {
   const proposals = useQuery(api.batchProposals.byMessage, { messageId });
