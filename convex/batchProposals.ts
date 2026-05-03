@@ -10,6 +10,7 @@ import type { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import { authComponent } from "./auth";
 import { isOrg, type Org } from "./orgs";
+import { validateBatchProposalParams } from "./validation/batchProposals";
 
 /**
  * Approve a pending batchProposal, spawning a corresponding batchRun.
@@ -71,6 +72,9 @@ export const approve = mutation({
       throw new Error(`Invalid kind: ${proposal.kind}`);
     }
     const kind = proposal.kind as "run" | "fix" | "review";
+
+    // Validate kind-specific requirements using shared validation
+    validateBatchProposalParams(kind, proposal.issues, proposal.prNumber);
 
     // Validate runner before casting
     const validRunners = ["claude", "bob"];

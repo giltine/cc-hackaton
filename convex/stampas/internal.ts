@@ -20,6 +20,7 @@ import { ALL_CHANNELS, channelValidator } from "../notificationChannels";
 import { orgValidator } from "../orgs";
 import { projectValidator } from "../projects";
 import { requestedFromValidator } from "../schemas/batchRuns";
+import { validateBatchProposalParams } from "../validation/batchProposals";
 
 // ---------- shared validators ----------
 
@@ -817,7 +818,7 @@ export const batchProposalsCreate = internalMutation({
     repo: v.string(),
     issues: v.optional(v.array(v.number())),
     prNumber: v.optional(v.number()),
-    runner: v.string(),
+    runner: v.union(v.literal("claude"), v.literal("bob")),
     title: v.optional(v.string()),
     rationale: v.optional(v.string()),
   },
@@ -832,16 +833,8 @@ export const batchProposalsCreate = internalMutation({
     if (!repo || repo.trim() === "") {
       throw new Error("repo must be non-empty");
     }
-    if (kind === "run") {
-      if (!issues || issues.length === 0) {
-        throw new Error("kind 'run' requires non-empty issues array");
-      }
-    }
-    if (kind === "fix" || kind === "review") {
-      if (prNumber === undefined) {
-        throw new Error(`kind '${kind}' requires prNumber`);
-      }
-    }
+    // Validate kind-specific requirements using shared validation
+    validateBatchProposalParams(kind, issues, prNumber);
 
     const proposalId = await ctx.db.insert("batchProposals", {
       ...args,
