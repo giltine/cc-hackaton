@@ -62,8 +62,7 @@ export function ProposalCard({ proposal }: Props) {
   };
 
   const isPending = proposal.status === "pending";
-  const isSpawned =
-    proposal.status === "spawned" || proposal.status === "approved";
+  const isSpawned = proposal.status === "spawned";
   const isRejected = proposal.status === "rejected";
   const inFlight = isApproving || isRejecting;
 
