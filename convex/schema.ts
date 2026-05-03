@@ -79,12 +79,12 @@ export default defineSchema({
       v.literal("spawned"),
     ),
     // batchRun shape mirrors batchRuns
-    kind: v.string(),
+    kind: v.union(v.literal("run"), v.literal("fix"), v.literal("review")),
     org: v.string(),
     repo: v.string(),
     issues: v.optional(v.array(v.number())),
     prNumber: v.optional(v.number()),
-    runner: v.string(),
+    runner: v.union(v.literal("claude"), v.literal("bob")),
     // human-readable summary for the card
     title: v.optional(v.string()),
     rationale: v.optional(v.string()),

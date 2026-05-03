@@ -817,7 +817,7 @@ export const batchProposalsCreate = internalMutation({
     repo: v.string(),
     issues: v.optional(v.array(v.number())),
     prNumber: v.optional(v.number()),
-    runner: v.string(),
+    runner: v.union(v.literal("claude"), v.literal("bob")),
     title: v.optional(v.string()),
     rationale: v.optional(v.string()),
   },
