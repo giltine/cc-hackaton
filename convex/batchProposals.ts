@@ -65,10 +65,17 @@ export const approve = mutation({
       params.prNumber = proposal.prNumber;
     }
 
+    // Validate kind before casting
+    const validKinds = ["run", "fix", "review"] as const;
+    if (!validKinds.includes(proposal.kind as any)) {
+      throw new Error(`Invalid kind: ${proposal.kind}`);
+    }
+    const kind = proposal.kind as "run" | "fix" | "review";
+
     // Insert batchRun matching the shape from batchRuns.enqueueFromCC
     const batchRunId = await ctx.db.insert("batchRuns", {
       projectId: project._id,
-      kind: proposal.kind as "run" | "fix" | "review",
+      kind,
       params,
       runner: proposal.runner as "claude" | "bob" | undefined,
       spawnedFromChatId: proposal.chatId,
