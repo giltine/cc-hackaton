@@ -74,7 +74,7 @@ export default defineSchema({
     messageId: v.id("messages"),
     status: v.union(
       v.literal("pending"),
-      v.literal("approved"),
+      v.literal("approved"),  // Reserved for future delayed-spawn workflow
       v.literal("rejected"),
       v.literal("spawned"),
     ),
