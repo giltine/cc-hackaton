@@ -72,12 +72,19 @@ export const approve = mutation({
     }
     const kind = proposal.kind as "run" | "fix" | "review";
 
+    // Validate runner before casting
+    const validRunners = ["claude", "bob"];
+    if (proposal.runner && !validRunners.includes(proposal.runner)) {
+      throw new Error(`Invalid runner: ${proposal.runner}`);
+    }
+    const runner = proposal.runner as "claude" | "bob" | undefined;
+
     // Insert batchRun matching the shape from batchRuns.enqueueFromCC
     const batchRunId = await ctx.db.insert("batchRuns", {
       projectId: project._id,
       kind,
       params,
-      runner: proposal.runner as "claude" | "bob" | undefined,
+      runner,
       spawnedFromChatId: proposal.chatId,
       state: "pending",
       requestedBy: user._id as string,
