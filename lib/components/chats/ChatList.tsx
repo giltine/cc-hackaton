@@ -43,7 +43,7 @@ export function ChatList() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-end">
-        <Button onClick={() => setIsDialogOpen(true)}>
+        <Button onClick={() => setIsDialogOpen(true)} variant="display">
           <HugeiconsIcon icon={PlusSignIcon} />
           New Chat
         </Button>

@@ -17,10 +17,7 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
   ["/api/stampas/ping", stampas.ping],
   ["/api/stampas/projects/get-by-id", stampas.projectsGetById],
   ["/api/stampas/projects/ensure-by-org-repo", stampas.projectsEnsureByOrgRepo],
-  [
-    "/api/stampas/telegram-identities/ensure",
-    stampas.telegramIdentitiesEnsure,
-  ],
+  ["/api/stampas/telegram-identities/ensure", stampas.telegramIdentitiesEnsure],
   ["/api/stampas/batch-runs/list-pending", stampas.batchRunsListPending],
   [
     "/api/stampas/batch-runs/list-stuck-for-executor",
@@ -31,6 +28,7 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
   ["/api/stampas/batch-runs/complete", stampas.batchRunsComplete],
   ["/api/stampas/batch-runs/enqueue", stampas.batchRunsEnqueue],
   ["/api/stampas/batch-runs/halt", stampas.batchRunsHalt],
+  ["/api/stampas/batchProposals/create", stampas.batchProposalsCreate],
   ["/api/stampas/run-logs/append", stampas.runLogsAppend],
   [
     "/api/stampas/notifications/list-undelivered",

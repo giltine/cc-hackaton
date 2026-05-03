@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { preloadQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { ChatDetailClient } from "@/lib/components/chats/ChatDetailClient";
+import { ChatDetailClient, AdminPageWrapper } from "@/lib/components";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -29,5 +29,9 @@ export default async function ChatDetailPage({ params }: Props) {
     notFound();
   }
 
-  return <ChatDetailClient chatId={chatId} />;
+  return (
+    <AdminPageWrapper className="max-w-6xl" showLastBreadcrumb={false}>
+      <ChatDetailClient chatId={chatId} />;
+    </AdminPageWrapper>
+  );
 }

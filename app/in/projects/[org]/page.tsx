@@ -14,7 +14,7 @@ export default async function Page({ params }: Props) {
   }
 
   return (
-    <AdminPageWrapper>
+    <AdminPageWrapper className="max-w-6xl">
       <OrganizationProjects org={org} />
     </AdminPageWrapper>
   );
