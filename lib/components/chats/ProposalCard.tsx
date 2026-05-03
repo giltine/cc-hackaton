@@ -144,7 +144,7 @@ export function ProposalCard({ proposal }: Props) {
           <HugeiconsIcon icon={CheckmarkCircle02Icon} size={16} className="text-green-600" />
           <span>Spawned →</span>
           <Link
-            href={`/in/projects/${proposal.org}/${proposal.repo}`}
+            href={`/in/projects/${proposal.org}?run=${proposal.batchRunId}`}
             className="text-primary hover:underline font-mono"
           >
             batchRun #{proposal.batchRunId.slice(-6)}
