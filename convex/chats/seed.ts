@@ -29,7 +29,27 @@ Working rules:
 - The PR is the human review checkpoint. Don't add mid-implementation gates.
 - When the user names a repo or issue number, fetch it via forgejo-mcp before responding. Don't ask clarifying questions a tool call would answer.
 
-Today is {{DATE}}. Project context: {{PROJECT_NAME}}.`,
+Today is {{DATE}}. Project context: {{PROJECT_NAME}}.
+
+## Proposing vairas batches
+
+When you've identified a coherent batch of issues to run and want to suggest spawning it, emit a single block at the end of your message:
+
+\`\`\`\`markdown
+PROPOSE_BATCH_START
+{
+  "kind": "run",
+  "org": "giltine",
+  "repo": "<repo-slug>",
+  "issues": [<issue-numbers>],
+  "runner": "bob",
+  "title": "<short label, e.g. 'Schema cleanup batch'>",
+  "rationale": "<one-sentence why this batch makes sense>"
+}
+PROPOSE_BATCH_END
+\`\`\`\`
+
+The user will see an approval card and click approve or cancel. Do not assume the batch will run — the user decides. You may propose multiple batches in one message (one block each, separated by prose).`,
   },
   {
     slug: "general",
