@@ -1,0 +1,14 @@
+{
+  "sessionId": "d5c4e968-b0a1-45f6-8d96-9cab10414b69",
+  "projectHash": "cf3eb83beef7e9a88a660ed58d6d151843380057f42b4ad6ef919cdd0eaac1a7",
+  "startTime": "2026-05-02T09:04:44.628Z",
+  "lastUpdated": "2026-05-02T09:04:44.628Z",
+  "messages": [
+    {
+      "id": "eea09646-d00b-46ed-93a5-5e25b9cecb5c",
+      "timestamp": "2026-05-02T09:04:44.628Z",
+      "type": "user",
+      "content": "bob"
+    }
+  ]
+}

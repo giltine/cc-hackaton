@@ -73,6 +73,15 @@ If you see `NOT_ORG_MEMBER` for users you expect to have access, check
 the Convex logs for the one-shot warning emitted by
 `fetchForgejoUsernameByEmail` — it surfaces a mis-scoped token.
 
+## Hackathon evaluation: bob runner artifacts
+
+The `bob/` folder contains artifacts from `bob`, the alternative agent runner used by stampas for chat dispatch (default runner for new chats — see `runner: "bob"` in the dispatch flow).
+
+- `bob/custom_modes.yaml` — the custom modes bob runs against the giltine pipeline (`giltine-reviewer`, `giltine-triager`, planner modes, etc.). These define role definitions, tool groups, and per-mode instructions used by the autonomous workflow.
+- `bob/tmp/<session-hash>/chats/session-*.json` — raw chat session transcripts captured while bob was driving the typed-chat surface end-to-end. Useful for inspecting how the agent handled real planning rounds, tool calls, and `PROPOSE_BATCH` emissions.
+
+These are checked in for hackathon reviewers and are not consumed by the running app.
+
 ## Running it
 
 Standard cycle:
