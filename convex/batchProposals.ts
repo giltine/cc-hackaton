@@ -72,6 +72,18 @@ export const approve = mutation({
     }
     const kind = proposal.kind as "run" | "fix" | "review";
 
+    // Validate kind-specific requirements
+    if (kind === "run") {
+      if (!proposal.issues || proposal.issues.length === 0) {
+        throw new Error("kind 'run' requires non-empty issues array");
+      }
+    }
+    if (kind === "fix" || kind === "review") {
+      if (proposal.prNumber === undefined) {
+        throw new Error(`kind '${kind}' requires prNumber`);
+      }
+    }
+
     // Validate runner before casting
     const validRunners = ["claude", "bob"];
     if (proposal.runner && !validRunners.includes(proposal.runner)) {
