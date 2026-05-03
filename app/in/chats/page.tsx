@@ -1,9 +1,9 @@
-import { ChatList } from "@/lib/components";
+import { AdminPageWrapper, ChatList } from "@/lib/components";
 
 export default function ChatsPage() {
   return (
-    <div className="container mx-auto p-6">
+    <AdminPageWrapper className="max-w-5xl">
       <ChatList />
-    </div>
+    </AdminPageWrapper>
   );
 }
