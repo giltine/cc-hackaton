@@ -7,10 +7,12 @@ import type { Id } from "@/convex/_generated/dataModel";
 import ReactMarkdown from "react-markdown";
 import { ToolCallCard } from "./ToolCallCard";
 import { SpawnedBatchRunCard } from "./SpawnedBatchRunCard";
+import { ProposalCard } from "./ProposalCard";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/lib/components/shadcn/alert";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Loading03Icon } from "@hugeicons/core-free-icons";
+import { useQuery } from "convex/react";
 
 type Message = FunctionReturnType<typeof api.chats.messages.byChat>[number];
 
@@ -107,6 +109,7 @@ function MessageBubble({ message }: { message: Message }) {
         {!isUser && message.spawnedBatchRunId && (
           <SpawnedBatchRunCard batchRunId={message.spawnedBatchRunId} />
         )}
+        {!isUser && <MessageProposals messageId={message._id} />}
       </div>
     </div>
   );
@@ -158,4 +161,21 @@ function ContentBlock({
   }
 
   return null;
+}
+
+
+function MessageProposals({ messageId }: { messageId: Id<"messages"> }) {
+  const proposals = useQuery(api.batchProposals.byMessage, { messageId });
+
+  if (!proposals || proposals.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-2 mt-3">
+      {proposals.map((proposal) => (
+        <ProposalCard key={proposal._id} proposal={proposal} />
+      ))}
+    </div>
+  );
 }
