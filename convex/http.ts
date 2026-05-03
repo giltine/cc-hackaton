@@ -28,7 +28,7 @@ const stampasRoutes: Array<[string, PublicHttpAction]> = [
   ["/api/stampas/batch-runs/complete", stampas.batchRunsComplete],
   ["/api/stampas/batch-runs/enqueue", stampas.batchRunsEnqueue],
   ["/api/stampas/batch-runs/halt", stampas.batchRunsHalt],
-  ["/api/stampas/batchProposals/create", stampas.batchProposalsCreate],
+  ["/api/stampas/batch-proposals/create", stampas.batchProposalsCreate],
   ["/api/stampas/run-logs/append", stampas.runLogsAppend],
   [
     "/api/stampas/notifications/list-undelivered",
