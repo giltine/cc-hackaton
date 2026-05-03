@@ -29,7 +29,7 @@ export function ChatDetailClient({ chatId }: Props) {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)]">
+    <div className="flex flex-col h-[calc(100vh-12rem)]">
       <ChatHeader chat={chat} />
       <MessageList chatId={chatId} messages={messages} />
       <Composer chatId={chatId} messages={messages} />

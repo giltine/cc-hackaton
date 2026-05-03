@@ -29,8 +29,7 @@ export function Composer({ chatId, messages }: Props) {
   const waitingForResponse =
     lastMessage?.role === "user" &&
     !messages.some(
-      (m, idx) =>
-        idx > messages.indexOf(lastMessage) && m.role === "assistant",
+      (m, idx) => idx > messages.indexOf(lastMessage) && m.role === "assistant",
     );
 
   const disabled = hasRunningMessage || waitingForResponse;
@@ -40,7 +39,7 @@ export function Composer({ chatId, messages }: Props) {
     if (!trimmed || disabled) return;
 
     setText("");
-    
+
     try {
       await sendMessage({ chatId, text: trimmed });
     } catch (error) {
@@ -69,9 +68,9 @@ export function Composer({ chatId, messages }: Props) {
   }, [text]);
 
   return (
-    <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex gap-2 items-end">
+    <div className="border-t bg-background/95 backdrop-blur">
+      <div className="mx-auto px-4 py-4">
+        <div className="flex gap-2 items-center">
           <Textarea
             ref={textareaRef}
             value={text}
@@ -83,7 +82,7 @@ export function Composer({ chatId, messages }: Props) {
                 : "Type your message… (Cmd/Ctrl+Enter to send)"
             }
             disabled={disabled}
-            className="min-h-[60px] max-h-[200px] resize-none"
+            className="min-h-15 max-h-50 resize-none"
             rows={1}
           />
           <Button

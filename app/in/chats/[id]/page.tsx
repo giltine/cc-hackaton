@@ -31,7 +31,7 @@ export default async function ChatDetailPage({ params }: Props) {
 
   return (
     <AdminPageWrapper className="max-w-6xl" showLastBreadcrumb={false}>
-      <ChatDetailClient chatId={chatId} />;
+      <ChatDetailClient chatId={chatId} />
     </AdminPageWrapper>
   );
 }
