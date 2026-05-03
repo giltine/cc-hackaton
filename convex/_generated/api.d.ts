@@ -42,6 +42,7 @@ import type * as stampas_internal from "../stampas/internal.js";
 import type * as stampas_routes from "../stampas/routes.js";
 import type * as stampas_webhook from "../stampas/webhook.js";
 import type * as systemUsers from "../systemUsers.js";
+import type * as validation_batchProposals from "../validation/batchProposals.js";
 
 import type {
   ApiFromModules,
@@ -84,6 +85,7 @@ declare const fullApi: ApiFromModules<{
   "stampas/routes": typeof stampas_routes;
   "stampas/webhook": typeof stampas_webhook;
   systemUsers: typeof systemUsers;
+  "validation/batchProposals": typeof validation_batchProposals;
 }>;
 
 /**
