@@ -135,7 +135,7 @@ function ContentBlock({
   if (block.type === "tool_use") {
     // Find the matching tool_result
     const result = allBlocks.find(
-      (b) => b.type === "tool_result" && b.toolUseId === block.id,
+      (b) => b.type === "tool_result" && b.tool_use_id === block.id,
     ) as Extract<ContentBlock, { type: "tool_result" }> | undefined;
 
     return <ToolCallCard toolUse={block} toolResult={result} />;

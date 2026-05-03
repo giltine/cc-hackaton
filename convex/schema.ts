@@ -4,6 +4,22 @@ import { channelValidator } from "./notificationChannels";
 import { orgValidator } from "./orgs";
 import { requestedFromValidator } from "./schemas/batchRuns";
 
+// Anthropic-shaped content blocks for chat messages
+const contentBlockValidator = v.union(
+  v.object({ type: v.literal("text"), text: v.string() }),
+  v.object({ 
+    type: v.literal("tool_use"), 
+    id: v.string(), 
+    name: v.string(), 
+    input: v.any() 
+  }),
+  v.object({ 
+    type: v.literal("tool_result"), 
+    tool_use_id: v.string(), 
+    content: v.string() 
+  }),
+);
+
 export default defineSchema({
   chatTypes: defineTable({
     slug: v.string(),
@@ -54,7 +70,7 @@ export default defineSchema({
     chatId: v.id("chats"),
     role: v.union(v.literal("user"), v.literal("assistant"), v.literal("system")),
     // Anthropic-shaped content blocks (text, tool_use, tool_result).
-    content: v.array(v.any()),
+    content: v.array(contentBlockValidator),
     // For assistant messages that called spawn_agent: the resulting batchRun.
     spawnedBatchRunId: v.optional(v.id("batchRuns")),
     inputTokens: v.optional(v.number()),

@@ -720,8 +720,8 @@ export const chatsGetDispatch = internalQuery({
     }
 
     // Extract text from content blocks
-    const textBlock = latestMessage.content.find((block: any) => block.type === "text");
-    if (!textBlock) {
+    const textBlock = latestMessage.content.find((block) => block.type === "text");
+    if (!textBlock || textBlock.type !== "text") {
       throw new Error(`User message ${latestMessage._id} has no text content`);
     }
 

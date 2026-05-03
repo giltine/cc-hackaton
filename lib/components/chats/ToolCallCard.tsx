@@ -11,7 +11,7 @@ type ToolUse = {
 
 type ToolResult = {
   type: "tool_result";
-  toolUseId: string;
+  tool_use_id: string;
   content: string;
   isError?: boolean;
 };
